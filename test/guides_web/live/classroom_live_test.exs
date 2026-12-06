@@ -18,6 +18,8 @@ defmodule GuidesWeb.ClassroomLiveTest do
   } do
     {:ok, view, html} = live(conn, "/learn/#{path.id}/values-and-functions")
     assert has_element?(view, "#lesson-code")
+    assert has_element?(view, "#lesson-content[phx-hook=LessonPosition][data-lesson-key]")
+    assert has_element?(view, "#lesson-content h1[tabindex=\"-1\"]")
     refute html =~ "Calling it does not change the value bound to original."
     view |> form("#quiz-form", answers: %{q1: "b"}) |> render_submit()
     assert has_element?(view, "#quiz-feedback", "1 / 1")

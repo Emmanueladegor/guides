@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.5.0 learning workspace preview
+## Current version: 0.5.1 learning workspace preview
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -45,6 +45,7 @@ Development mailbox and dashboard routes are not enabled in production. No real 
 
 ```sh
 mix test
+node --test assets/test/*.test.mjs
 mix format --check-formatted
 mix compile --warnings-as-errors
 mix assets.build
@@ -80,4 +81,4 @@ On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its
 
 Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
 
-Release checks: 150 tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+Release checks: 150 Elixir tests and 2 JavaScript navigation tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.

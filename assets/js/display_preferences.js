@@ -16,6 +16,13 @@ export default {
     this.onClick = e => {
       if (e.target.closest("[data-app-motion]")) { this.reduced = !this.reduced; write("guides-reduced-motion", String(this.reduced)); this.applyMotion() }
     }
+    this.onLessonNavigation = event => {
+      const target = event.detail?.target
+      if (!target || !this.el.contains(target) || !this.lenis) return
+      this.lenis.scrollTo(target, {immediate: true, force: true, offset: -24})
+      event.preventDefault()
+    }
+    window.addEventListener("guides-lesson-navigation", this.onLessonNavigation)
     this.onSystemTheme = () => this.applyTheme()
     this.onSystemMotion = () => this.applyMotion()
     this.el.addEventListener("change", this.onChange)
@@ -51,6 +58,7 @@ export default {
   updated() { this.applyTheme(); const b = this.el.querySelector("[data-app-motion]"); const r = this.reduced || this.motionQuery.matches; b.setAttribute("aria-pressed", String(r)); b.textContent = r ? "Motion reduced" : "Reduce motion" },
   destroyed() {
     this.stopScroll()
+    window.removeEventListener("guides-lesson-navigation", this.onLessonNavigation)
     this.el.removeEventListener("change", this.onChange)
     this.el.removeEventListener("click", this.onClick)
     this.darkQuery.removeEventListener("change", this.onSystemTheme)

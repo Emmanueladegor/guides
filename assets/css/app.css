@@ -154,7 +154,9 @@
 .workspace-nav{padding:24px 16px;background:var(--g-soft);border-right:1px solid var(--g-line);display:flex;flex-direction:column;gap:8px;}
 .workspace-nav h2{font-size:14px;font-weight:700;margin:0 12px 20px;}
 .workspace-nav a{display:flex;align-items:center;gap:10px;font-size:13px;padding:12px;border-radius:6px;}
-.workspace-nav a:hover,.workspace-nav a[aria-current]{background:var(--g-action);color:#fff;}
+.workspace-nav a[aria-current="page"]{background:var(--g-action);color:#fff;}
+@media(hover:hover){.workspace-nav a:hover:not([aria-current="page"]){background:var(--g-highlight);color:var(--g-ink);}}
+.lesson-content h1{scroll-margin-top:24px;}
 .workspace-nav-note{margin-top:auto;padding:32px 12px 0;font-size:12px;line-height:1.7;color:var(--g-muted);}
 .conversation-pane{display:flex;flex-direction:column;min-width:0;}
 .conversation-header{padding:24px 28px;border-bottom:1px solid var(--g-line);}

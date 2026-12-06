@@ -146,11 +146,16 @@ defmodule GuidesWeb.ClassroomLive do
               class="back-link"
             >View progress <.icon name="hero-chart-bar" class="size-4" /></.link>
           </aside>
-          <article class="lesson-content">
+          <article
+            class="lesson-content"
+            id="lesson-content"
+            phx-hook="LessonPosition"
+            data-lesson-key={@data.lesson.id}
+          >
             <header>
               <div class="path-meta">
                 <span>Authored sample · AI disconnected</span><span>About {@data.step["minutes"]} min</span>
-              </div><h1>{@data.step["title"]}</h1><p class="lesson-objective">
+              </div><h1 tabindex="-1">{@data.step["title"]}</h1><p class="lesson-objective">
                 {@data.step["outcome"]}
               </p>
             </header>

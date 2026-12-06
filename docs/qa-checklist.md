@@ -23,3 +23,11 @@
 - Browser: theme persists between routes; manual reduced motion removes Lenis classes and re-enabling restores them. Learning motion is lifecycle-scoped; physical mobile and live system-preference changes remain unverified.
 - Review regressions: repeated browser event payloads save once; intentional new quiz attempts remain distinct; roadmap resumes the last unfinished visited lesson. Tests failed before fixes and passed afterward. Post-fix browser replay was not separately performed.
 - Automated: 150 tests pass; production assets build. AI remains disconnected; sample content is authored and labelled. No live personalized generation or external-video discovery verified.
+
+## Full journey regression — v0.5.1
+- Desktop: workspace artifact → accepted roadmap → resumed classroom; saved exercise, scored quiz, explicit completion → 2/2 progress.
+- Mobile: workspace → roadmap → classroom → reopen step → 1/2 progress with prior evidence retained. Saved a question and reloaded; text and offline provenance persisted.
+- Found and fixed: Next/Previous lesson retained bottom-of-page scroll on LiveView patch. New lesson heading now receives focus and is visible with Lenis enabled and with reduced motion. Save events do not reset reading position.
+- Responsive measurement: viewport and document widths both 1440px on desktop and 390px on mobile; browser viewport override compensated for existing browser zoom. Temporary overrides reset afterward.
+- Light/dark states remained readable; persistent preference and reduced-motion control verified. Roadmap photo transform changed during actual scroll. Active navigation styling now differs from hover.
+- Checks: 150 Elixir tests, 2 JavaScript hook tests, format/compile checks and asset build pass. Browser console continues to report an unattributed MutationObserver error; no source location or flow interruption observed. Physical phone input and OS preference changes remain unverified.

@@ -83,3 +83,11 @@
 - Browser: accepted revision preserves history, completion changes remaining effort, display choice persists, manual motion control removes/restores Lenis. Real mobile hardware and live OS preference changes remain unverified.
 - Agent practice: Codex implemented the slice and a separate review agent checked code and captures. UI verdict: ship captured layouts; two functional findings fixed with regression coverage.
 - Remaining: real goal/gap/path/lesson generation, provider-failure evaluation and hosted deployment are pending. Sample content is not a completed live agent feature.
+
+## D10 — Preserve reading orientation across lesson navigation
+- Browser finding: Next/Previous lesson patched content but retained the old scroll position, hiding the new heading on mobile.
+- Choice: a lesson-identity hook moves focus and scroll only when the lesson changes; the existing Lenis owner handles an immediate jump, with native scrolling under reduced motion. Saving work does not reposition the page.
+- Navigation hover now differs from the selected page and applies only to hover-capable devices, preventing a second apparent active item.
+- Validation: 150 Elixir tests and 2 JavaScript navigation tests pass; assets build. Browser replay verified heading focus/visibility on desktop and mobile, with motion enabled and reduced.
+- Full journey: workspace → roadmap → classroom → progress at measured 1440px and 390px; saved exercise/quiz/completion, reopening/history, question reload, themes and scroll-linked photography checked. No measured page overflow.
+- Limits: real device touch/keyboard and live OS preference changes untested. Unattributed MutationObserver console errors persist without observed flow failure. LLM remains disconnected.
