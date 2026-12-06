@@ -1,6 +1,6 @@
 defmodule GuidesWeb.WorkspaceLive do
   use GuidesWeb, :live_view
-  alias Guides.{AI, Profiles, Skills}
+  alias Guides.{AI, Profiles, Skills, Learning}
 
   def mount(_params, _session, socket) do
     scope = socket.assigns.current_scope
@@ -13,6 +13,7 @@ defmodule GuidesWeb.WorkspaceLive do
      |> assign(
        page_title: "Your workspace",
        profile: profile,
+       learning_path: Learning.current_path(scope),
        skills: if(profile, do: profile.skills, else: []),
        dirty: false,
        busy: Enum.any?(requests, &(&1.status in ["queued", "running"])),
@@ -229,7 +230,7 @@ defmodule GuidesWeb.WorkspaceLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div id="workspace" class="learning-workspace">
+      <div id="workspace" phx-hook="LearningMotion" class="learning-workspace">
         <aside class="workspace-nav" aria-label="Workspace navigation">
           <h2>Your space</h2>
           <a href="#conversation" aria-current="page"><.icon
@@ -258,6 +259,17 @@ defmodule GuidesWeb.WorkspaceLive do
                 </p>
               </div>
             </div>
+            <.link navigate={~p"/roadmap"} class="workspace-artifact" id="roadmap-artifact"><span class="artifact-icon"><.icon
+              name="hero-map"
+              class="size-6"
+            /></span><span><strong>{if @learning_path,
+              do: @learning_path.title,
+              else: "Explore your learning workspace"}</strong><small>{if @learning_path,
+              do: "Open saved sample roadmap",
+              else: "Try the sample roadmap and classroom · AI disconnected"}</small></span><.icon
+              name="hero-arrow-up-right"
+              class="size-5"
+            /></.link>
             <div id="requests" phx-update="stream">
               <article
                 :for={{dom_id, request} <- @streams.requests}

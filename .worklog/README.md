@@ -5,7 +5,7 @@
 | Stack | Elixir, Phoenix, LiveView; PostgreSQL |
 | Interface | Web |
 | Coding agent | Codex; session model recorded in available session metadata |
-| Product LLM | Pending provider access verification |
+| Product LLM | Disconnected by participant request; integration comes last |
 
 ## D1. Build with Elixir and Phoenix LiveView
 - **When:** December 6, before implementation.
@@ -71,3 +71,15 @@
 - Decision: persist one sample lesson per step/criteria fingerprint; keep quiz keys server-side and score submitted choices deterministically.
 - Why: saved content stays usable without AI; exercise storage, quiz results and self-reported completion are separate evidence types. Code is never executed.
 - Validation: 143 tests pass; browser checked quiz result and saved exercise. Coach questions persist without claiming a response.
+
+## D9 — Completion, revisions and display modes
+- Decision: completion/reopening append events; progress counts current step criteria only. Revisions are drafts until accepted, with stale-version rejection.
+- Why: preserve evidence and explain denominator changes; avoid treating quiz results or page visits as mastery.
+- UI steering: participant requests GSAP/Lenis motion, light/dark modes, lemon-green/orange accents and licensed Pexels photography. Extend Gamma base rather than replacing navigation.
+- References: Google Material 3 foundations/motion, Apple HIG design principles, Microsoft Fluent 2 motion. Use visible state, restrained focused motion, readable content and reduced-motion controls.
+
+- Review fixes: browser-submitted operation tokens make repeated saves idempotent; resume prefers the last unfinished lesson, preserving exploration out of order.
+- Validation: both regression tests failed before fixes; 150 tests pass afterward; asset build passes. Desktop 1440px dark and mobile 390px light captures reviewed across roadmap, classroom, progress and workspace.
+- Browser: accepted revision preserves history, completion changes remaining effort, display choice persists, manual motion control removes/restores Lenis. Real mobile hardware and live OS preference changes remain unverified.
+- Agent practice: Codex implemented the slice and a separate review agent checked code and captures. UI verdict: ship captured layouts; two functional findings fixed with regression coverage.
+- Remaining: real goal/gap/path/lesson generation, provider-failure evaluation and hosted deployment are pending. Sample content is not a completed live agent feature.

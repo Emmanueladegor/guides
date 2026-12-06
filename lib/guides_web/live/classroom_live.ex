@@ -8,6 +8,8 @@ defmodule GuidesWeb.ClassroomLive do
   def handle_params(%{"path_id" => id, "step_key" => key}, _, socket) do
     case Learning.open_lesson(socket.assigns.current_scope, id, key) do
       {:ok, data} ->
+        {:ok, progress} = Learning.progress(socket.assigns.current_scope, id)
+        done = Enum.find(progress.steps, &(&1["key"] == key))["done"]
         index = Enum.find_index(data.version.steps, &(&1["key"] == key))
         entries = Learning.lesson_entries(socket.assigns.current_scope, data.lesson.id)
 
@@ -15,6 +17,7 @@ defmodule GuidesWeb.ClassroomLive do
          socket
          |> assign(
            data: data,
+           completed: done,
            error: nil,
            page_title: data.step["title"],
            previous: if(index > 0, do: Enum.at(data.version.steps, index - 1)),
@@ -35,12 +38,37 @@ defmodule GuidesWeb.ClassroomLive do
     end
   end
 
+  def handle_event(action, params, socket) when action in ["complete", "reopen"] do
+    data = socket.assigns.data
+    fun = if action == "complete", do: &Learning.complete_step/4, else: &Learning.reopen_step/4
+
+    case fun.(socket.assigns.current_scope, data.path.id, data.step["key"], %{
+           client_id: params["operation_token"],
+           expected_version: data.version.number
+         }) do
+      {:ok, entry} ->
+        {:noreply,
+         socket
+         |> assign(completed: action == "complete", entry_key: Ecto.UUID.generate())
+         |> stream_insert(:history, entry)
+         |> push_event("learning-completed", %{completed: action == "complete"})}
+
+      _ ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "The active path changed. Reopen the roadmap before updating progress."
+         )}
+    end
+  end
+
   def handle_event("quiz", params, socket) do
     case Learning.score_quiz(
            socket.assigns.current_scope,
            socket.assigns.data.lesson.id,
            params["answers"] || %{},
-           socket.assigns.entry_key
+           params["operation_token"]
          ) do
       {:ok, entry} ->
         {:noreply,
@@ -54,20 +82,20 @@ defmodule GuidesWeb.ClassroomLive do
     end
   end
 
-  def handle_event("evidence", %{"evidence" => %{"text" => text}}, socket),
-    do: save_text(socket, text, :evidence)
+  def handle_event("evidence", %{"evidence" => %{"text" => text}} = params, socket),
+    do: save_text(socket, text, :evidence, params["operation_token"])
 
-  def handle_event("coach", %{"coach" => %{"text" => text}}, socket),
-    do: save_text(socket, text, :coach)
+  def handle_event("coach", %{"coach" => %{"text" => text}} = params, socket),
+    do: save_text(socket, text, :coach, params["operation_token"])
 
-  defp save_text(socket, text, kind) do
+  defp save_text(socket, text, kind, token) do
     fun = if kind == :evidence, do: &Learning.submit_evidence/4, else: &Learning.save_question/4
 
     case fun.(
            socket.assigns.current_scope,
            socket.assigns.data.lesson.id,
            text,
-           socket.assigns.entry_key
+           token
          ) do
       {:ok, entry} ->
         {:noreply,
@@ -97,7 +125,7 @@ defmodule GuidesWeb.ClassroomLive do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <%= if @data do %>
-        <div class="classroom-shell" id="classroom">
+        <div class="classroom-shell" id="classroom" phx-hook="LearningMotion">
           <aside class="lesson-outline">
             <.link navigate={~p"/workspace"} class="back-link"><.icon
               name="hero-arrow-left"
@@ -140,6 +168,7 @@ defmodule GuidesWeb.ClassroomLive do
                 phx-submit="evidence"
                 phx-hook="SavedForm"
               >
+                <input type="hidden" name="operation_token" value={@entry_key} />
                 <.input
                   field={@evidence_form[:text]}
                   type="textarea"
@@ -160,6 +189,7 @@ defmodule GuidesWeb.ClassroomLive do
                 id="quiz-form"
                 phx-submit="quiz"
               >
+                <input type="hidden" name="operation_token" value={@entry_key} />
                 <fieldset :for={question <- @data.lesson.content["quiz"]}>
                   <legend>{question["question"]}</legend><label
                     :for={option <- question["options"]}
@@ -183,8 +213,26 @@ defmodule GuidesWeb.ClassroomLive do
             </section>
             <section class="lesson-completion" id="lesson-completion">
               <h2>Before you move on</h2><p>{@data.step["criteria"]}</p><p class="fine-print">
-                Completion tracking is being added next. Navigation alone does not count as completion.
+                Mark completion only when you have worked through the criteria. This is your own assessment, not AI-reviewed mastery.
               </p>
+              <div :if={@completed} id="completion-status" role="status" class="completion-saved">
+                <.icon name="hero-check-circle" class="size-5" /> Self-reported completion saved
+              </div>
+              <button
+                :if={!@completed}
+                id="complete-step"
+                phx-click="complete"
+                phx-value-operation_token={@entry_key}
+                phx-disable-with="Saving…"
+                class="learning-button"
+              >Mark complete · self-reported</button>
+              <button
+                :if={@completed}
+                id="reopen-step"
+                phx-click="reopen"
+                phx-value-operation_token={@entry_key}
+                class="learning-button secondary"
+              >Reopen this step</button>
             </section>
             <footer class="lesson-footer">
               <.link
@@ -206,6 +254,7 @@ defmodule GuidesWeb.ClassroomLive do
             <h2>Your lesson companion</h2><p id="coach-status">
               AI is disconnected. Save a question here for later; nothing is sent or answered automatically.
             </p><.form for={@coach_form} id="coach-form" phx-submit="coach" phx-hook="SavedForm">
+              <input type="hidden" name="operation_token" value={@entry_key} />
               <.input
                 field={@coach_form[:text]}
                 type="textarea"
@@ -244,5 +293,6 @@ defmodule GuidesWeb.ClassroomLive do
   defp entry_label("evidence"), do: "Saved exercise · not reviewed"
   defp entry_label("question"), do: "Saved question · not sent to AI"
   defp entry_label("quiz"), do: "Quiz attempt"
+  defp entry_label("reopened"), do: "Step reopened · history retained"
   defp entry_label("completion"), do: "Completed · self-reported"
 end

@@ -4,9 +4,9 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.2.0 workspace preview
+## Current version: 0.5.0 learning workspace preview
 
-Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. Generated goals, gaps, roadmaps and lessons are still being built.
+Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
 **Live AI is intentionally disconnected.** The default `DisabledProvider` never makes network calls, even when API environment variables exist. Fake providers run only in automated tests. The production OpenAI adapter is implemented but not enabled or live-verified.
 
@@ -68,7 +68,16 @@ Work is delivered in normal commits on `feat/learning-workspace`; history is not
 Run `npm ci --prefix assets` before `mix assets.build`. Auth uses GSAP and Lenis with reduced-motion support. Desktop (1440px) and mobile (390px) layouts, scroll-linked motion, manual reduced-motion switching, auth navigation and local email signup were browser-tested. Live OS preference switching remains untested; an unattributed browser MutationObserver console error remains under investigation. See [verification notes](docs/qa-checklist.md).
 
 ### Roadmap preview (v0.3)
-Open `/roadmap` after login, choose **Explore sample path**, review the steps and effort, then accept explicitly. This is labelled authored preview content; AI remains disconnected. Classroom and progress follow in the next milestones.
+Open `/roadmap` after login, choose **Explore sample path**, review the steps and effort, then accept explicitly. This is labelled authored preview content; AI remains disconnected. Continue into the saved classroom and progress screens after accepting.
 
 ### Classroom preview (v0.4)
 Accept the sample path, then open its classroom. Read the authored explanations/examples, save an exercise, answer the quiz, and save a coach question. Lessons and attempts survive reload; correct answers are revealed only after submission. AI review/tutoring and video discovery remain disconnected.
+
+### Progress and display modes (v0.5)
+Mark a classroom step complete explicitly, then open `/progress` to see what is done, remaining effort and the next step. Reopen a step to retain its history while removing its completion. The roadmap resumes your last unfinished lesson.
+
+On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its changes and accept to activate it; completion evidence stays in history, and changed criteria require a fresh completion. The sample shortening control is for testing revision behavior, not an AI recommendation.
+
+Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
+
+Release checks: 150 tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.

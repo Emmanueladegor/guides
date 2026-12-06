@@ -200,6 +200,109 @@ defmodule Guides.Learning do
 
   defp save_entry(_, _, _, _), do: {:error, :invalid_key}
 
+  def draft_revision(%Scope{user: user} = scope, path_id, steps, expected_revision) do
+    Repo.transaction(fn ->
+      lock_user(user.id)
+
+      with {:ok, %{path: path, version: latest}} <- get_path(scope, path_id),
+           true <- path.revision == expected_revision,
+           :ok <- validate_steps(steps) do
+        version =
+          Repo.insert!(%PathVersion{path_id: path.id, number: latest.number + 1, steps: steps})
+
+        Repo.update!(Ecto.Changeset.change(path, revision: path.revision + 1))
+        version
+      else
+        false -> Repo.rollback(:stale)
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  def complete_step(scope, path_id, key, attrs),
+    do: record_completion(scope, path_id, key, attrs, "completion")
+
+  def reopen_step(scope, path_id, key, attrs),
+    do: record_completion(scope, path_id, key, attrs, "reopened")
+
+  defp record_completion(%Scope{user: user} = scope, path_id, key, attrs, kind) do
+    Repo.transaction(fn ->
+      lock_user(user.id)
+
+      with {:ok, data} <- active_path(scope, path_id),
+           true <- data.path.active_version == attrs[:expected_version],
+           {:ok, %{lesson: lesson}} <- open_lesson(scope, path_id, key),
+           {:ok, entry} <-
+             save_entry(
+               scope,
+               lesson,
+               %{kind: kind, text: "Self-reported; not an AI assessment."},
+               attrs[:client_id]
+             ) do
+        entry
+      else
+        false -> Repo.rollback(:stale)
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  def progress(scope, path_id) do
+    with {:ok, %{path: path, version: version}} <- active_path(scope, path_id) do
+      history =
+        Repo.all(
+          from e in Entry,
+            join: l in Lesson,
+            on: e.lesson_id == l.id,
+            where: e.path_id == ^path.id and e.user_id == ^scope.user.id,
+            order_by: [asc: e.inserted_at, asc: e.id],
+            select: %{
+              id: e.id,
+              kind: e.kind,
+              text: e.text,
+              score: e.score,
+              total: e.total,
+              inserted_at: e.inserted_at,
+              step_key: l.step_key,
+              fingerprint: l.fingerprint
+            }
+        )
+
+      states =
+        history
+        |> Enum.filter(&(&1.kind in ["completion", "reopened"]))
+        |> Enum.reduce(%{}, fn e, acc -> Map.put(acc, {e.step_key, e.fingerprint}, e.kind) end)
+
+      steps =
+        Enum.map(version.steps, fn s ->
+          Map.put(s, "done", states[{s["key"], fingerprint(s)}] == "completion")
+        end)
+
+      next = Enum.find(steps, &(not &1["done"]))
+      current = Enum.find(steps, &(&1["key"] == path.last_step_key and not &1["done"])) || next
+      valid = MapSet.new(steps, &{&1["key"], fingerprint(&1)})
+
+      archived =
+        Enum.count(states, fn {identity, state} ->
+          state == "completion" and not MapSet.member?(valid, identity)
+        end)
+
+      {:ok,
+       %{
+         path: path,
+         version: version,
+         steps: steps,
+         completed: Enum.count(steps, & &1["done"]),
+         total: length(steps),
+         next: next,
+         current: current,
+         remaining_minutes: steps |> Enum.reject(& &1["done"]) |> total_minutes(),
+         archived_completions: archived,
+         history: Enum.reverse(history)
+       }}
+    end
+  end
+
   def total_minutes(steps), do: Enum.sum(Enum.map(steps, & &1["minutes"]))
 
   def validate_steps(steps) when is_list(steps) and length(steps) in 1..40 do

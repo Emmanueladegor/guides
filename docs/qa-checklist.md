@@ -16,3 +16,10 @@
 - Fixed message reset after durable save; input retained on failed persistence.
 - Automated: ownership, stale profile prevention, invalid skills, explicit AI proposal confirmation, editable levels, durable requests and auth regression.
 - Live AI intentionally disabled at user request. No real API calls performed. Generated goal/path/lesson interfaces remain pending.
+
+## Roadmap, classroom and progress — v0.5
+- Browser: opt-in sample draft, explicit acceptance, quiz scoring, saved exercise reload, explicit self-reported completion, progress counts and shorter-path acceptance preserving history.
+- Eight captures reviewed: roadmap, classroom, progress and workspace at 1440px dark desktop and 390px light mobile. No blocking overflow/readability findings.
+- Browser: theme persists between routes; manual reduced motion removes Lenis classes and re-enabling restores them. Learning motion is lifecycle-scoped; physical mobile and live system-preference changes remain unverified.
+- Review regressions: repeated browser event payloads save once; intentional new quiz attempts remain distinct; roadmap resumes the last unfinished visited lesson. Tests failed before fixes and passed afterward. Post-fix browser replay was not separately performed.
+- Automated: 150 tests pass; production assets build. AI remains disconnected; sample content is authored and labelled. No live personalized generation or external-video discovery verified.

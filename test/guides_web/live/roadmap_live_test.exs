@@ -25,4 +25,43 @@ defmodule GuidesWeb.RoadmapLiveTest do
     assert has_element?(view, "#path-unavailable")
     refute render(view) =~ path.title
   end
+
+  test "accepting a revision resumes the first unfinished step", %{conn: conn, user: user} do
+    scope = Scope.for_user(user)
+    {:ok, path} = Learning.create_preview(scope)
+    {:ok, %{version: v}} = Learning.get_path(scope, path.id)
+    {:ok, _} = Learning.accept_path(scope, path.id, v.id, 0)
+
+    {:ok, _} =
+      Learning.complete_step(scope, path.id, "values-and-functions", %{
+        client_id: "first",
+        expected_version: 1
+      })
+
+    {:ok, view, _} = live(conn, "/roadmap/#{path.id}")
+    view |> element("#shorter-path") |> render_click()
+    assert has_element?(view, "#revision-preview", "removes 1")
+    view |> element("#accept-path") |> render_click()
+
+    assert has_element?(
+             view,
+             "a[href='/learn/#{path.id}/pattern-matching']",
+             "Continue to classroom"
+           )
+  end
+
+  test "resume preserves an unfinished lesson opened out of order", %{conn: conn, user: user} do
+    scope = Scope.for_user(user)
+    {:ok, path} = Learning.create_preview(scope)
+    {:ok, %{version: v}} = Learning.get_path(scope, path.id)
+    {:ok, _} = Learning.accept_path(scope, path.id, v.id, 0)
+    {:ok, _} = Learning.open_lesson(scope, path.id, "pattern-matching")
+    {:ok, view, _} = live(conn, "/roadmap/#{path.id}")
+
+    assert has_element?(
+             view,
+             "a[href='/learn/#{path.id}/pattern-matching']",
+             "Continue to classroom"
+           )
+  end
 end

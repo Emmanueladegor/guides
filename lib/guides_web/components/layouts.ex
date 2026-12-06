@@ -35,25 +35,36 @@ defmodule GuidesWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="flex items-center justify-between border-b border-stone-200 px-6 py-4 text-stone-800">
-      <.link href={~p"/"} class="text-xl font-bold tracking-tight">Gu!des</.link>
-      <nav class="flex items-center gap-5 text-sm" aria-label="Account">
-        <%= if @current_scope do %>
-          <span class="hidden text-stone-500 sm:inline">{@current_scope.user.email}</span>
-          <.link navigate={~p"/workspace"}>Workspace</.link>
-          <.link navigate={~p"/users/settings"}>Settings</.link>
-          <.link href={~p"/users/log-out"} method="delete">Log out</.link>
-        <% else %>
-          <.link navigate={~p"/users/register"}>Create account</.link>
-          <.link navigate={~p"/users/log-in"}>Log in</.link>
-        <% end %>
-      </nav>
-    </header>
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      {render_slot(@inner_block)}
-    </main>
+    <div id="guides-app" class="guides-app" phx-hook="DisplayPreferences">
+      <header class="app-header">
+        <.link href={~p"/"} class="text-xl font-bold tracking-tight">Gu!des</.link>
+        <nav class="flex items-center gap-5 text-sm" aria-label="Account">
+          <%= if @current_scope do %>
+            <span class="sr-only">Signed in as {@current_scope.user.email}</span>
+            <.link navigate={~p"/workspace"}>Workspace</.link>
+            <.link navigate={~p"/users/settings"}>Settings</.link>
+            <.link href={~p"/users/log-out"} method="delete">Log out</.link>
+          <% else %>
+            <.link navigate={~p"/users/register"}>Create account</.link>
+            <.link navigate={~p"/users/log-in"}>Log in</.link>
+          <% end %>
+        </nav>
+      </header>
+      <div class="display-toolbar">
+        <label for="display-mode">Display</label><select
+          id="display-mode"
+          data-display-mode
+          aria-label="Display color mode"
+        ><option value="light">Light</option><option value="dark">Dark</option><option value="system">
+          System
+        </option></select><button type="button" data-app-motion aria-pressed="false">Reduce motion</button>
+      </div>
+      <main class="app-main">
+        {render_slot(@inner_block)}
+      </main>
 
-    <.flash_group flash={@flash} />
+      <.flash_group flash={@flash} />
+    </div>
     """
   end
 

@@ -4,7 +4,15 @@ defmodule GuidesWeb.RoadmapLive do
   alias Guides.Learning
 
   def mount(_params, _session, socket),
-    do: {:ok, assign(socket, page_title: "Your learning path", data: nil, unavailable: false)}
+    do:
+      {:ok,
+       assign(socket,
+         page_title: "Your learning path",
+         data: nil,
+         unavailable: false,
+         revision_changes: nil,
+         resume_key: nil
+       )}
 
   def handle_params(params, _url, socket) do
     scope = socket.assigns.current_scope
@@ -18,18 +26,72 @@ defmodule GuidesWeb.RoadmapLive do
 
     case id && Learning.get_path(scope, id) do
       {:ok, data} ->
+        active =
+          case Learning.active_path(scope, id) do
+            {:ok, a} -> a
+            _ -> nil
+          end
+
+        changes =
+          if active && active.version.number != data.version.number do
+            old_keys = Enum.map(active.version.steps, & &1["key"])
+            new_keys = Enum.map(data.version.steps, & &1["key"])
+
+            %{
+              removed: old_keys -- new_keys,
+              added: new_keys -- old_keys,
+              retained: Enum.count(new_keys, &(&1 in old_keys))
+            }
+          end
+
+        resume_key =
+          if active do
+            {:ok, progress} = Learning.progress(scope, id)
+            (progress.current || progress.next || hd(progress.steps))["key"]
+          end
+
         {:noreply,
          socket
-         |> assign(data: data, unavailable: false)
+         |> assign(
+           data: data,
+           unavailable: false,
+           revision_changes: changes,
+           resume_key: resume_key
+         )
          |> stream(:steps, Enum.map(data.version.steps, &Map.put(&1, :id, &1["key"])),
            reset: true
          )}
 
       nil ->
-        {:noreply, assign(socket, data: nil, unavailable: false)}
+        {:noreply,
+         assign(socket, data: nil, unavailable: false, revision_changes: nil, resume_key: nil)}
 
       _ ->
         {:noreply, assign(socket, data: nil, unavailable: true)}
+    end
+  end
+
+  def handle_event("shorter", _, socket) do
+    data = socket.assigns.data
+
+    if data && data.path.source == "preview" && length(data.version.steps) > 1 do
+      steps = Enum.drop(data.version.steps, -1)
+
+      case Learning.draft_revision(
+             socket.assigns.current_scope,
+             data.path.id,
+             steps,
+             data.path.revision
+           ) do
+        {:ok, _} ->
+          {:noreply, push_patch(socket, to: ~p"/roadmap/#{data.path.id}")}
+
+        _ ->
+          {:noreply,
+           put_flash(socket, :error, "This path changed. Reload before making a revision.")}
+      end
+    else
+      {:noreply, socket}
     end
   end
 
@@ -43,8 +105,15 @@ defmodule GuidesWeb.RoadmapLive do
   def handle_event("accept", _, %{assigns: %{data: %{path: path, version: version}}} = socket) do
     case Learning.accept_path(socket.assigns.current_scope, path.id, version.id, path.revision) do
       {:ok, accepted} ->
+        {:ok, progress} = Learning.progress(socket.assigns.current_scope, path.id)
+        resume = (progress.current || progress.next || hd(progress.steps))["key"]
+
         {:noreply,
-         assign(socket, data: %{path: accepted, version: version})
+         assign(socket,
+           data: %{path: accepted, version: version},
+           revision_changes: nil,
+           resume_key: resume
+         )
          |> put_flash(:info, "Your path is saved. You can start whenever you're ready.")}
 
       _ ->
@@ -93,7 +162,7 @@ defmodule GuidesWeb.RoadmapLive do
                   About {Learning.total_minutes(@data.version.steps)} minutes · {length(
                     @data.version.steps
                   )} steps</span>
-                  <%= if @data.path.active_version do %>
+                  <%= if @data.path.active_version == @data.version.number do %>
                     <span id="accepted-path" class="status-label">Accepted</span>
                   <% else %>
                     <span class="status-label">Draft · review before accepting</span>
@@ -102,7 +171,18 @@ defmodule GuidesWeb.RoadmapLive do
               </header>
               <div class="roadmap-body">
                 <section>
-                  <h2>Your route</h2><p class="section-description">
+                  <div :if={@revision_changes} class="revision-preview" id="revision-preview">
+                    <h2>Review this change</h2><p>
+                      This manual sample revision keeps {@revision_changes.retained} steps and removes {length(
+                        @revision_changes.removed
+                      )}. Saved work is preserved. Completed work counts only when its step and criteria are unchanged.
+                    </p><p :if={@revision_changes.removed != []}>
+                      Removed: {Enum.join(@revision_changes.removed, ", ")}
+                    </p><p>Your current path stays active until you accept this draft.</p><.link
+                      navigate={~p"/progress"}
+                      class="text-action"
+                    >Keep learning on the current path</.link>
+                  </div><h2>Your route</h2><p class="section-description">
                     Each step gives you something concrete to practice. Time estimates are a guide, not a deadline.
                   </p><ol id="roadmap-steps" phx-update="stream" class="roadmap-steps">
                     <li :for={{id, step} <- @streams.steps} id={id} data-path-step>
@@ -124,23 +204,40 @@ defmodule GuidesWeb.RoadmapLive do
                     </li>
                   </ol>
                 </section><aside class="path-aside">
-                  <h2>Make room for learning</h2><p>
+                  <figure class="study-photo">
+                    <img
+                      src={~p"/images/study-session.jpg"}
+                      alt="A learner using a laptop beside an open planner"
+                      width="500"
+                      height="750"
+                      loading="lazy"
+                    /><figcaption>Photo: Vlada Karpovich / Pexels</figcaption>
+                  </figure><h2>Make room for learning</h2><p>
                     Try one focused session at a time. If you miss a day, your place will still be here.
                   </p><p class="preview-notice">
                     This sample helps you test the screens. It does not evaluate your skills or claim that these are your gaps.
                   </p>
-                  <%= if @data.path.active_version do %>
-                    <p>Your accepted path is saved.</p><.link
-                      navigate={~p"/learn/#{@data.path.id}/#{hd(@data.version.steps)["key"]}"}
+                  <%= if @data.path.active_version == @data.version.number do %>
+                    <p>Your accepted path is saved.</p><button
+                      :if={length(@data.version.steps) > 1}
+                      phx-click="shorter"
+                      id="shorter-path"
+                      class="text-action"
+                    >Preview a shorter sample</button><p class="fine-print">
+                      Test a revision that removes the final step. This is a manual preview, not an AI suggestion.
+                    </p><.link
+                      navigate={
+                        ~p"/learn/#{@data.path.id}/#{@resume_key || hd(@data.version.steps)["key"]}"
+                      }
                       class="learning-button"
-                    >Open classroom <.icon name="hero-arrow-right" class="size-4" /></.link>
+                    >Continue to classroom <.icon name="hero-arrow-right" class="size-4" /></.link>
                   <% else %>
                     <button
                       id="accept-path"
                       phx-click="accept"
                       phx-disable-with="Saving…"
                       class="learning-button"
-                    >Accept sample path</button><p class="fine-print">
+                    >{if @revision_changes, do: "Accept revised sample", else: "Accept sample path"}</button><p class="fine-print">
                       Opening a roadmap never accepts it automatically.
                     </p>
                   <% end %>

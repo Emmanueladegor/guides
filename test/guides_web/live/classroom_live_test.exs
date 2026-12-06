@@ -34,4 +34,35 @@ defmodule GuidesWeb.ClassroomLiveTest do
     assert has_element?(view, "#lesson-history", "Help me understand")
     assert has_element?(view, "#coach-status", "AI is disconnected")
   end
+
+  test "replayed submissions retain their operation token", %{
+    conn: conn,
+    path: path,
+    scope: scope
+  } do
+    {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+    token = Ecto.UUID.generate()
+    payload = %{"operation_token" => token, "answers" => %{"q1" => "b"}}
+    render_submit(view, "quiz", payload)
+    render_submit(view, "quiz", payload)
+    {:ok, data} = Learning.open_lesson(scope, path.id, "values-and-functions")
+    entries = Learning.lesson_entries(scope, data.lesson.id)
+    assert Enum.count(entries, &(&1.kind == "quiz")) == 1
+    render_submit(view, "quiz", %{payload | "operation_token" => Ecto.UUID.generate()})
+    assert Enum.count(Learning.lesson_entries(scope, data.lesson.id), &(&1.kind == "quiz")) == 2
+
+    for {action, field} <- [{"evidence", "evidence"}, {"coach", "coach"}] do
+      payload = %{"operation_token" => Ecto.UUID.generate(), field => %{"text" => "Saved once"}}
+      render_submit(view, action, payload)
+      render_submit(view, action, payload)
+    end
+
+    payload = %{"operation_token" => Ecto.UUID.generate()}
+    render_click(view, "complete", payload)
+    render_click(view, "complete", payload)
+    entries = Learning.lesson_entries(scope, data.lesson.id)
+
+    for kind <- ["evidence", "question", "completion"],
+        do: assert(Enum.count(entries, &(&1.kind == kind)) == 1)
+  end
 end

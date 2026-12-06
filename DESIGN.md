@@ -135,3 +135,11 @@ Inputs, buttons and the local development mail notice share gently rounded contr
 - Don't imply illustrative route markers are saved progress or mastery.
 - Don't add invented testimonials, adoption metrics, or personal account identifiers.
 - Don't apply this auth composition as an approved design for unfinished learning surfaces.
+
+
+## Learning workspace extension — v0.5
+The authenticated workspace extends the Gamma-derived base with a persistent conversation sidebar, roadmap artifact cards, a focused classroom and explicit progress evidence. It does not reuse the authentication story composition.
+
+Light mode uses cream `#faf9f5`, navy `#002253` and action blue `#0540ad`. Dark mode uses canvas `#101b2b`, surface `#152338`, text `#e5efff` and action `#295dc4`. Lemon `#dbf58a` identifies roadmap artifacts; orange `#ffad76` highlights effort. Neither accent implies mastery.
+
+Display choice supports Light, Dark and System. Manual reduced motion respects the system preference and persists locally. LearningMotion owns scoped GSAP entrance, step-marker and photo ScrollTrigger effects; DisplayPreferences owns one Lenis instance with ticker teardown. Keep reading, typing and completion controls stable. Source photography and design references are documented in docs/design-references.md.
