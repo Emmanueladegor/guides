@@ -147,3 +147,7 @@ Display choice supports Light, Dark and System. Manual reduced motion respects t
 
 ## Conversation workspace — v0.6
 Keep the existing Gamma-derived palette and motion language. The desktop workspace uses a persistent left rail, a central independently scrolling message history above a stationary composer, and a right learning board. The board contains only saved account data and links to learning artifacts. Profile editing replaces that right panel; drafts remain mounted during switches. Mobile presents one content panel at a time with explicit Conversation, Learning board and Skill profile controls. Native nested scrolling protects message reading and text entry from root smooth scrolling.
+
+
+## Goals and display controls — v0.7
+Goal selection uses native radio choices for role/project/stack and a visible text label. Gap analysis places reviewed requirements beside a compact add form, stacking the form above the list on narrow screens. Status copy distinguishes self-reported coverage from missing or uncertain skills. Use the existing surface and action tokens; orange is reserved for uncertainty. Display mode uses named sun, moon and system icon buttons with persistent aria-pressed state and tooltips, replacing the dropdown.

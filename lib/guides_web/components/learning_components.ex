@@ -9,6 +9,10 @@ defmodule GuidesWeb.LearningComponents do
         name="hero-chat-bubble-left-right"
         class="size-4"
       /> Conversation</.link>
+      <.link navigate={~p"/gaps"} aria-current={@active == "goals" && "page"}><.icon
+        name="hero-adjustments-horizontal"
+        class="size-4"
+      /> Goals & gaps</.link>
       <.link navigate={~p"/roadmap"} aria-current={@active == "roadmap" && "page"}><.icon
         name="hero-map"
         class="size-4"

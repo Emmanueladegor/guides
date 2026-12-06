@@ -7,6 +7,7 @@ defmodule Guides.Learning.Path do
     field :title, :string
     field :goal, :string
     field :source, :string
+    field :selected, :boolean, default: false
     field :active_version, :integer
     field :revision, :integer, default: 0
     field :last_step_key, :string

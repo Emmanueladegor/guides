@@ -3,13 +3,17 @@ defmodule GuidesWeb.ProgressLive do
   import GuidesWeb.LearningComponents
   alias Guides.Learning
 
-  def mount(_, _, socket) do
+  def mount(params, _, socket) do
     scope = socket.assigns.current_scope
 
     result =
-      case Learning.current_path(scope) do
-        nil -> nil
-        path -> Learning.progress(scope, path.id)
+      if params["path_id"] do
+        Learning.progress(scope, params["path_id"])
+      else
+        case Learning.current_path(scope) do
+          nil -> nil
+          path -> Learning.progress(scope, path.id)
+        end
       end
 
     case result do
@@ -33,13 +37,18 @@ defmodule GuidesWeb.ProgressLive do
           <%= if @summary do %>
             <header class="path-heading">
               <h1>Look how far you've come.</h1><p>
-                Your completed work, your next step, and the evidence behind it.
+                {@summary.path.title} · Your completed work, next step and evidence.
               </p><div id="progress-summary" class="progress-summary">
                 <strong>{@summary.completed} of {@summary.total} steps complete</strong><span>About {@summary.remaining_minutes} minutes remaining</span><progress
                   value={@summary.completed}
                   max={@summary.total}
                   aria-label="Completed learning steps"
-                >{@summary.completed} of {@summary.total}</progress><small>Self-reported progress · Sample path version {@summary.version.number}</small>
+                >{@summary.completed} of {@summary.total}</progress><small>Self-reported progress · {if @summary.path.source ==
+                                                                                                          "preview",
+                                                                                                        do:
+                                                                                                          "Sample",
+                                                                                                        else:
+                                                                                                          "Manual"} path version {@summary.version.number}</small>
               </div>
             </header>
             <div class="progress-body">

@@ -156,8 +156,12 @@ defmodule GuidesWeb.RoadmapLive do
             <% true -> %>
               <header class="path-heading">
                 <div class="path-meta" id="path-source">
-                  <span>Sample path · AI disconnected</span><span>Version {@data.version.number}</span>
-                </div><h1>{@data.path.title}</h1><p>{@data.path.goal}</p><div class="path-actions">
+                  <span>{if @data.path.source == "preview",
+                    do: "Sample path · AI disconnected",
+                    else: "Manual path · AI disconnected"}</span><span>Version {@data.version.number}</span>
+                </div><h1>{@data.path.title}</h1><p :if={@data.path.goal != @data.path.title}>
+                  {@data.path.goal}
+                </p><div class="path-actions">
                   <span id="path-total"><.icon name="hero-clock" class="size-4" />
                   About {Learning.total_minutes(@data.version.steps)} minutes · {length(
                     @data.version.steps
@@ -196,7 +200,11 @@ defmodule GuidesWeb.RoadmapLive do
                             {step["criteria"]}
                           </dd><dt>Before you start</dt><dd>
                             {if step["requires"] == [],
-                              do: "No earlier steps required",
+                              do:
+                                if(@data.path.source == "preview",
+                                  do: "No earlier steps required",
+                                  else: "No prerequisites recorded; review before starting"
+                                ),
                               else: "Complete the preceding step"}
                           </dd>
                         </dl>
@@ -212,32 +220,51 @@ defmodule GuidesWeb.RoadmapLive do
                       height="750"
                       loading="lazy"
                     /><figcaption>Photo: Vlada Karpovich / Pexels</figcaption>
-                  </figure><h2>Make room for learning</h2><p>
+                  </figure><h2>Make room for learning</h2><.link
+                    navigate={~p"/gaps"}
+                    class="text-action"
+                  >Review goals & gaps</.link><p>
                     Try one focused session at a time. If you miss a day, your place will still be here.
                   </p><p class="preview-notice">
-                    This sample helps you test the screens. It does not evaluate your skills or claim that these are your gaps.
+                    {if @data.path.source == "preview",
+                      do:
+                        "This sample helps you test the screens. It does not evaluate your skills or claim that these are your gaps.",
+                      else:
+                        "Built from requirements you chose and your confirmed skill levels. Effort and completion criteria are yours. AI has not validated this plan."}
                   </p>
                   <%= if @data.path.active_version == @data.version.number do %>
                     <p>Your accepted path is saved.</p><button
-                      :if={length(@data.version.steps) > 1}
+                      :if={@data.path.source == "preview" && length(@data.version.steps) > 1}
                       phx-click="shorter"
                       id="shorter-path"
                       class="text-action"
-                    >Preview a shorter sample</button><p class="fine-print">
+                    >Preview a shorter sample</button><p
+                      :if={@data.path.source == "preview"}
+                      class="fine-print"
+                    >
                       Test a revision that removes the final step. This is a manual preview, not an AI suggestion.
                     </p><.link
                       navigate={
                         ~p"/learn/#{@data.path.id}/#{@resume_key || hd(@data.version.steps)["key"]}"
                       }
                       class="learning-button"
-                    >Continue to classroom <.icon name="hero-arrow-right" class="size-4" /></.link>
+                    >{if @data.path.source == "preview",
+                      do: "Continue to classroom",
+                      else: "Open practice workspace"}
+                    <.icon name="hero-arrow-right" class="size-4" /></.link>
                   <% else %>
                     <button
                       id="accept-path"
                       phx-click="accept"
                       phx-disable-with="Saving…"
                       class="learning-button"
-                    >{if @revision_changes, do: "Accept revised sample", else: "Accept sample path"}</button><p class="fine-print">
+                    >{if @revision_changes,
+                      do: "Accept revised sample",
+                      else:
+                        if(@data.path.source == "preview",
+                          do: "Accept sample path",
+                          else: "Accept manual path"
+                        )}</button><p class="fine-print">
                       Opening a roadmap never accepts it automatically.
                     </p>
                   <% end %>

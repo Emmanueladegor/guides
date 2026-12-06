@@ -58,6 +58,8 @@ defmodule GuidesWeb.Router do
     live_session :require_authenticated_user,
       on_mount: [{GuidesWeb.UserAuth, :require_authenticated}] do
       live "/workspace", WorkspaceLive, :index
+      live "/goals", GoalsLive, :goal
+      live "/gaps", GoalsLive, :gaps
       live "/roadmap", RoadmapLive, :index
       live "/roadmap/:id", RoadmapLive, :show
       live "/learn/:path_id/:step_key", ClassroomLive, :show

@@ -39,3 +39,11 @@
 - Desktop: persistent sidebar, scrollable conversation, stationary composer, saved learning board; message submission follows latest saved request. Mobile at measured 390px: no horizontal overflow, Conversation/Board/Profile switching and dark mode verified. Profile draft survives panel switches; reload intentionally restores confirmed data.
 - Saved board numbers come from account-scoped contexts. Automated coverage includes active path summary, draft retention and direct profile links. 152 Elixir and 3 JS tests pass; assets build.
 - Actual provider calls, generated gaps/goals/content, physical touch keyboard and live OS preference switching remain unverified.
+
+## Goals, gaps and theme icons — v0.7
+- Desktop: selected a project goal, saved it, added PostgreSQL from the graph at intermediate target against a beginner profile; status correctly showed below target. Added a custom Elixir skill; status showed missing from profile.
+- Mobile at 390px: reviewed 50-minute/two-step manual roadmap, accepted explicitly, opened manual practice brief, completed one step and saw 1/2 manual progress. No horizontal overflow measured on roadmap.
+- Prior sample progress remained available with its saved question, quiz and completion/reopening evidence. Saved goals and requirements survived reload.
+- Sun/moon/system icons replace the select. Dark mode worked on mobile; system-mode pressed state persisted after reload. Live OS theme changes are not separately emulated.
+- Automated: 158 Elixir tests, 3 JS tests; format/compile/assets pass. Covers scoped data, stale writes/profile versions, invalid requirements, duplicate build reuse, no-gap state, manual lesson provenance, path selection and preserved history.
+- No error logs observed in the browser during this flow. Live LLM calls remain disabled.

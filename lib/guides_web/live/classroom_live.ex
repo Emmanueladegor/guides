@@ -130,7 +130,11 @@ defmodule GuidesWeb.ClassroomLive do
             <.link navigate={~p"/workspace"} class="back-link"><.icon
               name="hero-arrow-left"
               class="size-4"
-            /> Back to conversation</.link><h2>Your learning path</h2><p>Sample Elixir classroom</p><ol
+            /> Back to conversation</.link><h2>Your learning path</h2><p>
+              {if @data.path.source == "preview",
+                do: "Sample Elixir classroom",
+                else: "Your manual practice path"}
+            </p><ol
               id="lesson-outline"
               phx-update="stream"
             >
@@ -142,7 +146,7 @@ defmodule GuidesWeb.ClassroomLive do
               </li>
             </ol><.link navigate={~p"/roadmap/#{@data.path.id}"} class="back-link">View roadmap
             <.icon name="hero-map" class="size-4" /></.link><.link
-              navigate={~p"/progress"}
+              navigate={~p"/progress?path_id=#{@data.path.id}"}
               class="back-link"
             >View progress <.icon name="hero-chart-bar" class="size-4" /></.link>
           </aside>
@@ -154,13 +158,20 @@ defmodule GuidesWeb.ClassroomLive do
           >
             <header>
               <div class="path-meta">
-                <span>Authored sample · AI disconnected</span><span>About {@data.step["minutes"]} min</span>
+                <span>{if @data.path.source == "preview",
+                  do: "Authored sample · AI disconnected",
+                  else: "Manual practice brief · AI disconnected"}</span><span>About {@data.step[
+                  "minutes"
+                ]} min</span>
               </div><h1 tabindex="-1">{@data.step["title"]}</h1><p class="lesson-objective">
                 {@data.step["outcome"]}
               </p>
             </header>
             <section>
-              <h2>The idea</h2><p>{@data.lesson.content["explanation"]}</p><pre id="lesson-code"><code>{@data.lesson.content["code"]}</code></pre><p>
+              <h2>The idea</h2><p>{@data.lesson.content["explanation"]}</p><pre
+                :if={@data.lesson.content["code"] != ""}
+                id="lesson-code"
+              ><code>{@data.lesson.content["code"]}</code></pre><p>
                 {@data.lesson.content["walkthrough"]}
               </p>
             </section>
@@ -188,7 +199,7 @@ defmodule GuidesWeb.ClassroomLive do
                 </div>
               </.form>
             </section>
-            <section>
+            <section :if={@data.lesson.content["quiz"] != []}>
               <h2>Check your understanding</h2><.form
                 for={@quiz_form}
                 id="quiz-form"
@@ -250,7 +261,7 @@ defmodule GuidesWeb.ClassroomLive do
                 class="learning-button"
               >Next lesson <.icon name="hero-arrow-right" class="size-4" /></.link><.link
                 :if={!@next}
-                navigate={~p"/progress"}
+                navigate={~p"/progress?path_id=#{@data.path.id}"}
                 class="learning-button"
               >View progress</.link>
             </footer>

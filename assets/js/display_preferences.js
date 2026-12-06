@@ -10,10 +10,9 @@ export default {
     this.reduced = read("guides-reduced-motion", "false") === "true"
     this.darkQuery = matchMedia("(prefers-color-scheme: dark)")
     this.motionQuery = matchMedia("(prefers-reduced-motion: reduce)")
-    this.onChange = e => {
-      if (e.target.matches("[data-display-mode]")) { this.theme = e.target.value; write("guides-display", this.theme); this.applyTheme() }
-    }
     this.onClick = e => {
+      const mode = e.target.closest("[data-display-mode]")?.dataset.displayMode
+      if (["light", "dark", "system"].includes(mode)) { this.theme = mode; write("guides-display", mode); this.applyTheme() }
       if (e.target.closest("[data-app-motion]")) { this.reduced = !this.reduced; write("guides-reduced-motion", String(this.reduced)); this.applyMotion() }
     }
     this.onLessonNavigation = event => {
@@ -25,7 +24,6 @@ export default {
     window.addEventListener("guides-lesson-navigation", this.onLessonNavigation)
     this.onSystemTheme = () => this.applyTheme()
     this.onSystemMotion = () => this.applyMotion()
-    this.el.addEventListener("change", this.onChange)
     this.el.addEventListener("click", this.onClick)
     this.darkQuery.addEventListener("change", this.onSystemTheme)
     this.motionQuery.addEventListener("change", this.onSystemMotion)
@@ -34,7 +32,7 @@ export default {
   applyTheme() {
     const dark = this.theme === "dark" || (this.theme === "system" && this.darkQuery.matches)
     document.documentElement.dataset.guidesTheme = dark ? "dark" : "light"
-    this.el.querySelector("[data-display-mode]").value = this.theme
+    this.el.querySelectorAll("[data-display-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.displayMode === this.theme)))
   },
   applyMotion() {
     this.stopScroll()
@@ -59,7 +57,6 @@ export default {
   destroyed() {
     this.stopScroll()
     window.removeEventListener("guides-lesson-navigation", this.onLessonNavigation)
-    this.el.removeEventListener("change", this.onChange)
     this.el.removeEventListener("click", this.onClick)
     this.darkQuery.removeEventListener("change", this.onSystemTheme)
     this.motionQuery.removeEventListener("change", this.onSystemMotion)

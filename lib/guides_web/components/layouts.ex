@@ -51,13 +51,22 @@ defmodule GuidesWeb.Layouts do
         </nav>
       </header>
       <div class="display-toolbar">
-        <label for="display-mode">Display</label><select
-          id="display-mode"
-          data-display-mode
-          aria-label="Display color mode"
-        ><option value="light">Light</option><option value="dark">Dark</option><option value="system">
-          System
-        </option></select><button type="button" data-app-motion aria-pressed="false">Reduce motion</button>
+        <div class="theme-icons" role="group" aria-label="Display color mode">
+          <button
+            :for={
+              {mode, label, icon} <- [
+                {"light", "Light mode", "hero-sun"},
+                {"dark", "Dark mode", "hero-moon"},
+                {"system", "Use system theme", "hero-computer-desktop"}
+              ]
+            }
+            type="button"
+            data-display-mode={mode}
+            aria-label={label}
+            title={label}
+            aria-pressed="false"
+          ><.icon name={icon} class="size-5" /></button>
+        </div><button type="button" data-app-motion aria-pressed="false">Reduce motion</button>
       </div>
       <main class="app-main">
         {render_slot(@inner_block)}

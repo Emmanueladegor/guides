@@ -20,6 +20,7 @@ defmodule GuidesWeb.WorkspaceLive do
      |> assign(
        page_title: "Your workspace",
        profile: profile,
+       selected_goal: Guides.Goals.get(scope),
        learning_path: path,
        learning_progress: progress,
        panel: "conversation",
@@ -282,6 +283,7 @@ defmodule GuidesWeb.WorkspaceLive do
             phx-value-panel="profile"
             aria-pressed={@panel == "profile"}
           ><.icon name="hero-user" class="size-5" />Skill profile</button>
+          <.link navigate={~p"/gaps"}><.icon name="hero-adjustments-horizontal" class="size-4" />Goals & gaps</.link>
           <.link navigate={~p"/roadmap"}><.icon name="hero-map" class="size-4" /> Learning path</.link>
           <.link navigate={~p"/progress"}><.icon name="hero-chart-bar" class="size-4" /> Progress</.link>
           <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-5" />Account settings</.link>
@@ -316,7 +318,7 @@ defmodule GuidesWeb.WorkspaceLive do
             /></span><span><strong>{if @learning_path,
               do: @learning_path.title,
               else: "Explore your learning workspace"}</strong><small>{if @learning_path,
-              do: "Open saved sample roadmap",
+              do: "Open saved roadmap",
               else: "Try the sample roadmap and classroom · AI disconnected"}</small></span><.icon
               name="hero-arrow-up-right"
               class="size-5"
@@ -407,7 +409,7 @@ defmodule GuidesWeb.WorkspaceLive do
             <h2 id="board-title">Learning board</h2><span>Saved items</span>
           </header>
           <section class="board-section">
-            <h3>Your goal</h3><p>
+            <h3>Your goal</h3><.link navigate={~p"/gaps"} class="text-action">Choose goal & review gaps</.link><p>
               {if @profile && @profile.goal != "", do: @profile.goal, else: "No confirmed goal yet"}
             </p><p class="message-note">
               Your confirmed intent. AI goal suggestions will come when connected.
@@ -431,7 +433,9 @@ defmodule GuidesWeb.WorkspaceLive do
               <.link navigate={~p"/roadmap/#{@learning_path.id}"} class="board-path"><.icon
                 name="hero-map"
                 class="size-5"
-              /><span>{@learning_path.title}<small>Authored sample · AI disconnected</small></span><.icon
+              /><span>{@learning_path.title}<small>{if @learning_path.source == "preview",
+                do: "Authored sample · AI disconnected",
+                else: "Manual path · AI disconnected"}</small></span><.icon
                 name="hero-arrow-up-right"
                 class="size-4"
               /></.link>

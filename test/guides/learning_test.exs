@@ -37,4 +37,18 @@ defmodule Guides.LearningTest do
 
     assert {:error, :invalid_steps} = Learning.validate_steps([first, first])
   end
+
+  test "accepting a revision retains the selected path flag" do
+    scope = user_scope_fixture()
+    {:ok, path} = Learning.create_preview(scope)
+    {:ok, %{version: version}} = Learning.get_path(scope, path.id)
+    {:ok, accepted} = Learning.accept_path(scope, path.id, version.id, 0)
+
+    {:ok, _} =
+      Learning.draft_revision(scope, path.id, Enum.take(version.steps, 2), accepted.revision)
+
+    {:ok, data} = Learning.get_path(scope, path.id)
+    {:ok, _} = Learning.accept_path(scope, path.id, data.version.id, data.path.revision)
+    assert Learning.current_path(scope).selected
+  end
 end

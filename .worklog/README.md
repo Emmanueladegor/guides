@@ -100,3 +100,13 @@
 - New messages follow the bottom; reading earlier messages does not trigger an automatic jump. Disabled AI requests show connection pending instead of a futile retry.
 - Verification: 152 Elixir tests and 3 JavaScript tests pass; assets build. Browser checked desktop/mobile panels, saved message follow, profile draft retention and dark mode. Fresh workspace tab has no console errors with reload frame disabled.
 - Remaining live AI work: goal suggestions, editable generated gaps, personalized path/lesson generation, tutor and real provider failure evaluation. User explicitly keeps the LLM disconnected.
+
+## D12 — Saved goals, gap comparison and manual roadmap fallback
+- User request: goal-selection and gap-analysis screens connected to roadmap, keeping AI disconnected and current visual design.
+- Choice: store role/project/stack intent plus user-confirmed requirements. Match starter graph identities (or exact custom names) against confirmed profile levels. Distinguish missing, below-target, unconfirmed and covered-by-self-report; never claim mastery or infer taxonomy prerequisites.
+- Offline flow: user supplies skill, target level, practice criteria and estimate. Uncovered requirements become an explicitly manual draft. No AI suggestions, explanations or quizzes are fabricated; accepted manual paths open practice briefs with evidence and self-reported completion.
+- Data: retain multiple roadmaps and their evidence; only explicit acceptance changes the selected path. Previous paths/progress remain accessible from saved-roadmap links. Optimistic goal/profile checks reject stale plans; repeated build requests reuse equivalent drafts.
+- UI: replace display dropdown with sun/moon/system icon buttons, accessible names and pressed states. Preferences remain persistent. Goal/gap pages reuse the existing palette, sidebar and motion lifecycle.
+- Validation: 158 Elixir tests and 3 JS tests pass. Browser verified desktop goal save, graph/custom gap comparison, mobile manual draft acceptance, practice completion, old-path evidence and system-theme persistence. No browser console errors during this flow.
+- Regression fixed: accepting a revision must not unset its own selected-path flag. Failing test reproduced it before the fix.
+- Limit: requirements and study estimates are manual fallback choices, not validated curricula. AI goal suggestions and personalized teaching remain deferred by participant request.

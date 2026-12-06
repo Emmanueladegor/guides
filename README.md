@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.6.0 conversation workspace preview
+## Current version: 0.7.0 goals and learning workspace preview
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -81,7 +81,7 @@ On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its
 
 Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
 
-Release checks: 152 Elixir tests and 3 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+Release checks: 158 Elixir tests and 3 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
 
 ### Conversation workspace (v0.6)
 `/workspace` now keeps navigation on the left, conversation and composer in the center, and a saved learning board on the right. Switch to Skill profile to edit; switching panels preserves unsaved drafts. On mobile, use Conversation, Learning board and Skill profile to switch views. `/workspace?panel=profile` opens the editor directly.
@@ -90,3 +90,10 @@ The board shows confirmed goal intent, skills, sample path and current progress.
 
 ### Local browser reload
 Server code reload remains active. Automatic browser refresh is off by default because the embedded preview browser emits an observer error around Phoenix's hidden live-reload iframe. Refresh manually after edits. Developers who want Phoenix browser live reload can start with `GUIDES_BROWSER_RELOAD=1 mix phx.server`; the embedded-browser error may return. This development workaround does not alter production behavior or suppress console errors. See the diagnostic evidence in `docs/qa-checklist.md`.
+
+### Goals → gaps → roadmap (v0.7)
+Open `/goals` (or **Goals & gaps** in the workspace). Save a role, project or stack goal, then add graph-backed or custom requirements with a target level, completion criteria and your time estimate. `/gaps` compares them with your confirmed profile and shows missing, below-target, unconfirmed or covered-by-self-report status.
+
+**Review manual roadmap** creates a labelled draft from uncovered requirements in the order shown. Accept it explicitly to select it; previous paths and progress remain available under Saved roadmaps. The manual classroom contains your practice brief and saved-work controls; AI lessons and quizzes are not invented. Updating a goal clears its requirements for review without deleting earlier roadmaps.
+
+Theme controls now use sun, moon and system icons with accessible labels. Run `mix ecto.migrate` after pulling this version, then refresh the browser.

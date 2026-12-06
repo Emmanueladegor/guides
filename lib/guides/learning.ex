@@ -4,12 +4,24 @@ defmodule Guides.Learning do
   alias Guides.{Repo, Accounts.Scope}
   alias Guides.Learning.{Path, PathVersion, Lesson, Entry, PreviewContent}
 
-  def current_path(%Scope{user: user}), do: Repo.get_by(Path, user_id: user.id)
+  def list_paths(%Scope{user: user}),
+    do: Repo.all(from p in Path, where: p.user_id == ^user.id, order_by: [desc: p.inserted_at])
 
-  def create_preview(%Scope{user: user} = scope) do
+  def current_path(%Scope{user: user}) do
+    Repo.one(
+      from p in Path,
+        where: p.user_id == ^user.id,
+        order_by: [desc: p.selected, desc: p.inserted_at, desc: p.id],
+        limit: 1
+    )
+  end
+
+  def create_preview(%Scope{user: user}) do
     Repo.transaction(fn ->
       lock_user(user.id)
-      current_path(scope) || create_preview_path(user.id)
+
+      Repo.one(from p in Path, where: p.user_id == ^user.id and p.source == "preview", limit: 1) ||
+        create_preview_path(user.id)
     end)
   end
 
@@ -50,8 +62,17 @@ defmodule Guides.Learning do
 
           if validate_steps(version.steps) != :ok, do: Repo.rollback(:invalid_steps)
 
+          Repo.update_all(
+            from(p in Path, where: p.user_id == ^user.id and p.selected and p.id != ^path.id),
+            set: [selected: false]
+          )
+
           path
-          |> Ecto.Changeset.change(active_version: version.number, revision: path.revision + 1)
+          |> Ecto.Changeset.change(
+            selected: true,
+            active_version: version.number,
+            revision: path.revision + 1
+          )
           |> Repo.update!()
 
         _ ->
@@ -89,7 +110,7 @@ defmodule Guides.Learning do
 
         lesson =
           Repo.get_by(Lesson, path_id: path.id, step_key: step_key, fingerprint: hash) ||
-            case path.source == "preview" && PreviewContent.lesson(step_key) do
+            case lesson_content(path, step, step_key) do
               {content, key} ->
                 Repo.insert!(%Lesson{
                   user_id: user.id,
@@ -112,6 +133,21 @@ defmodule Guides.Learning do
       end
     end)
   end
+
+  defp lesson_content(%{source: "preview"}, _, key), do: PreviewContent.lesson(key)
+
+  defp lesson_content(%{source: "manual"}, step, _) do
+    {%{
+       "explanation" =>
+         "This is your saved practice brief. AI explanations and tutoring are disconnected. Use your own resources and save evidence against the criteria you chose.",
+       "code" => "",
+       "walkthrough" => step["why"],
+       "exercise" => step["criteria"],
+       "quiz" => []
+     }, %{}}
+  end
+
+  defp lesson_content(_, _, _), do: nil
 
   defp owned_lesson(%Scope{user: user}, lesson_id) do
     with {:ok, id} <- Ecto.UUID.cast(lesson_id),
