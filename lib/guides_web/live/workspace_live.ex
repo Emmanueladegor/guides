@@ -19,6 +19,7 @@ defmodule GuidesWeb.WorkspaceLive do
      socket
      |> assign(
        page_title: "Your workspace",
+       discovery_enabled: Application.get_env(:guides, :ai_provider) == Guides.AI.OpenAIProvider,
        profile: profile,
        selected_goal: Guides.Goals.get(scope),
        learning_path: path,
@@ -261,7 +262,9 @@ defmodule GuidesWeb.WorkspaceLive do
         <section id="conversation" class="conversation-pane" aria-labelledby="conversation-title">
           <header class="conversation-header">
             <h1 id="conversation-title">Your learning conversation</h1><p>
-              Saved to your workspace · AI disconnected
+              Saved to your workspace · {if @discovery_enabled,
+                do: "OpenAI skill discovery enabled",
+                else: "AI disconnected"}
             </p>
           </header>
           <div
@@ -321,7 +324,7 @@ defmodule GuidesWeb.WorkspaceLive do
                         </p>
                       <% "failed" -> %>
                         <p role="status">
-                          <%= if request.error_category == "disabled" do %>
+                          <%= if request.error_category == "disabled" && !@discovery_enabled do %>
                             Your message is saved. Live AI is not connected in this preview. You can add and confirm your skills in the profile panel.
                           <% else %>
                             Your message is saved, but your guide couldn't respond. Add your skills manually in the profile panel, or try again.
@@ -332,8 +335,10 @@ defmodule GuidesWeb.WorkspaceLive do
                           type="button"
                           phx-click="retry"
                           phx-value-id={request.id}
-                          disabled={@busy || request.error_category == "disabled"}
-                        >{if request.error_category == "disabled",
+                          disabled={
+                            @busy || (request.error_category == "disabled" && !@discovery_enabled)
+                          }
+                        >{if request.error_category == "disabled" && !@discovery_enabled,
                           do: "AI connection pending",
                           else: "Try again"}</button>
                       <% _ -> %>

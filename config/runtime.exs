@@ -144,3 +144,23 @@ if config_env() == :prod do
 end
 
 config :guides, :llm_model, System.get_env("LLM_MODEL")
+
+# Tests never opt into a network provider through the shell environment.
+if config_env() != :test do
+  case System.get_env("AI_PROVIDER", "disabled") do
+    "disabled" ->
+      config :guides, :ai_provider, Guides.AI.DisabledProvider
+
+    "openai" ->
+      for variable <- ["OPENAI_API_KEY", "LLM_MODEL"] do
+        if String.trim(System.get_env(variable, "")) == "" do
+          raise "#{variable} must be configured when AI_PROVIDER=openai"
+        end
+      end
+
+      config :guides, :ai_provider, Guides.AI.OpenAIProvider
+
+    _ ->
+      raise "AI_PROVIDER must be disabled or openai"
+  end
+end

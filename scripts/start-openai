@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Run in your own terminal. Secrets are never written to a file or command history.
+set +x
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if command -v lsof >/dev/null && lsof -tiTCP:"${PORT:-4000}" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Stop the existing Gu!des server first. Do not run disabled and OpenAI workers against the same database."
+  exit 1
+fi
+if [[ ! -t 0 ]]; then
+  echo "Run this script in an interactive terminal; never put a key in command arguments."
+  exit 1
+fi
+if [[ -z "${LLM_MODEL:-}" ]]; then
+  read -r -p "OpenAI model ID (must support structured outputs): " LLM_MODEL
+fi
+if [[ -z "${OPENAI_API_KEY:-}" ]]; then
+  read -r -s -p "OpenAI API key (hidden input): " OPENAI_API_KEY
+  printf '\n'
+fi
+if [[ -z "$LLM_MODEL" || -z "$OPENAI_API_KEY" ]]; then
+  echo "A model and key are required. No request was made."
+  exit 1
+fi
+export OPENAI_API_KEY LLM_MODEL
+export AI_PROVIDER=openai
+exec mix phx.server

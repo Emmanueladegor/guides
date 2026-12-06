@@ -167,3 +167,8 @@
 - Choice: shared grouped left menu, compact account disclosure and one header for display controls. Preserve classroom outline, panel draft behavior and established palette. Mobile expanded menu is bounded to the viewport.
 - Accepted roadmaps expose the next lesson and completed/current/upcoming states; draft revisions do not inherit active-path progress. Test failed before implementation, then 173 Elixir tests and 8 JS checks passed.
 - Browser: desktop workspace/roadmap, mobile sidebar preferences/account menu, continuation to classroom and dark/light modes verified. No observed console errors or horizontal overflow; viewport reset. Model integration is the next phase; DisabledProvider stays enabled.
+
+## D22 — Explicit OpenAI skill-discovery activation
+- User authorized connecting OpenAI. API credentials are not configured locally; subscription eligibility and key setup remain user-owned. No account identity or credential recorded.
+- Choice: AI_PROVIDER=openai opt-in with required key/model; default remains disabled and tests ignore shell activation. Hidden-input terminal launcher stores no secret file and prevents a second server on the same port.
+- Workspace labels discovery enablement honestly and permits explicit retry of earlier disabled requests. Other generation operations remain deferred. Test failed before implementation; 174 Elixir tests pass. No live API request claimed.
