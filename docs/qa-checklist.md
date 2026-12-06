@@ -60,3 +60,9 @@
 - Reviewed 1440px requested desktop classroom; narrow viewport reports 433px actual CSS width. Mobile workspace document width matched viewport, with a locally scrolling navigation strip. Dark study flow and reduced-motion navigation verified.
 - Input computed shadow is none, with a thin border and deliberate focus indication. Classroom retains genuine saved practice content; no generated lessons claimed.
 - No console errors observed. Final checks: 164 Elixir tests and 6 JS tests; assets build. Physical mobile keyboard/touch and live OS preference changes remain unverified.
+
+## v0.10 workspace and classroom
+- Desktop light: reviewed conversation, composer, saved board/resume card and three-column classroom with outline progress and section shortcuts.
+- Narrow dark: verified learning board, direct resume, Finish anchor/focus, completion and reopening with live outline counts. Browser reported 433px CSS viewport and document width; no horizontal overflow.
+- Existing synthetic manual path returned to 1/2 completed after the reversible completion/reopening check; both events retained in history. No console errors observed. Temporary viewport and theme restored.
+- Final release: 166 Elixir tests, 6 JS tests, assets build. Real-device keyboard/touch and live AI remain untested/disconnected.

@@ -18,6 +18,8 @@ defmodule GuidesWeb.ClassroomLive do
          |> assign(
            data: data,
            completed: done,
+           progress: progress,
+           lesson_number: index + 1,
            error: nil,
            page_title: data.step["title"],
            previous: if(index > 0, do: Enum.at(data.version.steps, index - 1)),
@@ -28,9 +30,7 @@ defmodule GuidesWeb.ClassroomLive do
            coach_form: to_form(%{"text" => ""}, as: :coach),
            entry_key: Ecto.UUID.generate()
          )
-         |> stream(:outline, Enum.map(data.version.steps, &Map.put(&1, :id, &1["key"])),
-           reset: true
-         )
+         |> stream(:outline, Enum.map(progress.steps, &Map.put(&1, :id, &1["key"])), reset: true)
          |> stream(:history, entries, reset: true)}
 
       {:error, reason} ->
@@ -47,9 +47,16 @@ defmodule GuidesWeb.ClassroomLive do
            expected_version: data.version.number
          }) do
       {:ok, entry} ->
+        {:ok, progress} = Learning.progress(socket.assigns.current_scope, data.path.id)
+
         {:noreply,
          socket
-         |> assign(completed: action == "complete", entry_key: Ecto.UUID.generate())
+         |> assign(
+           completed: action == "complete",
+           entry_key: Ecto.UUID.generate(),
+           progress: progress
+         )
+         |> stream(:outline, Enum.map(progress.steps, &Map.put(&1, :id, &1["key"])), reset: true)
          |> stream_insert(:history, entry)
          |> push_event("learning-completed", %{completed: action == "complete"})}
 
@@ -140,7 +147,15 @@ defmodule GuidesWeb.ClassroomLive do
               {if @data.path.source == "preview",
                 do: "Sample Elixir classroom",
                 else: "Your manual practice path"}
-            </p><ol
+            </p><div id="classroom-progress" class="classroom-progress">
+              <strong>{@progress.completed} of {@progress.total} complete</strong>
+              <progress
+                value={@progress.completed}
+                max={@progress.total}
+                aria-label="Path completion"
+              />
+              <small>Self-reported progress</small>
+            </div><ol
               id="lesson-outline"
               phx-update="stream"
             >
@@ -148,7 +163,10 @@ defmodule GuidesWeb.ClassroomLive do
                 <.link
                   patch={~p"/learn/#{@data.path.id}/#{step["key"]}"}
                   aria-current={step["key"] == @data.step["key"] && "step"}
-                ><.icon name="hero-book-open" class="size-4" /><span>{step["title"]}</span><small>{step[
+                ><.icon
+                  name={if step["done"], do: "hero-check-circle", else: "hero-book-open"}
+                  class="size-4"
+                /><span>{step["title"]}<em :if={step["done"]} class="outline-status">Completed</em></span><small>{step[
                   "minutes"
                 ]} min</small></.link>
               </li>
@@ -165,6 +183,9 @@ defmodule GuidesWeb.ClassroomLive do
             data-lesson-key={@data.lesson.id}
           >
             <header>
+              <div id="lesson-position" class="lesson-position">
+                Lesson {@lesson_number} of {length(@data.version.steps)}
+              </div>
               <div class="path-meta">
                 <span>{if @data.path.source == "preview",
                   do: "Authored sample · AI disconnected",
@@ -175,7 +196,12 @@ defmodule GuidesWeb.ClassroomLive do
                 {@data.step["outcome"]}
               </p>
             </header>
-            <section>
+            <nav class="lesson-jumps" aria-label="In this lesson">
+              <a href="#lesson-explanation">Learn</a><a href="#lesson-practice">Practice</a>
+              <a :if={@data.lesson.content["quiz"] != []} href="#lesson-check">Knowledge check</a>
+              <a href="#lesson-completion">Finish</a>
+            </nav>
+            <section id="lesson-explanation" tabindex="-1">
               <h2>The idea</h2><p>{@data.lesson.content["explanation"]}</p><pre
                 :if={@data.lesson.content["code"] != ""}
                 id="lesson-code"
@@ -183,7 +209,7 @@ defmodule GuidesWeb.ClassroomLive do
                 {@data.lesson.content["walkthrough"]}
               </p>
             </section>
-            <section>
+            <section id="lesson-practice" tabindex="-1">
               <h2>Make it your own</h2><p>{@data.lesson.content["exercise"]}</p><p class="fine-print">
                 Work in your own environment. Gu!des stores your work but does not execute code.
               </p><.form
@@ -207,7 +233,7 @@ defmodule GuidesWeb.ClassroomLive do
                 </div>
               </.form>
             </section>
-            <section :if={@data.lesson.content["quiz"] != []}>
+            <section :if={@data.lesson.content["quiz"] != []} id="lesson-check" tabindex="-1">
               <h2>Check your understanding</h2><.form
                 for={@quiz_form}
                 id="quiz-form"
@@ -235,7 +261,7 @@ defmodule GuidesWeb.ClassroomLive do
                 </p>
               </div>
             </section>
-            <section class="lesson-completion" id="lesson-completion">
+            <section class="lesson-completion" id="lesson-completion" tabindex="-1">
               <h2>Before you move on</h2><p>{@data.step["criteria"]}</p><p class="fine-print">
                 Mark completion only when you have worked through the criteria. This is your own assessment, not AI-reviewed mastery.
               </p>

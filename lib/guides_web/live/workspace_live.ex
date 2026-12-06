@@ -415,9 +415,28 @@ defmodule GuidesWeb.WorkspaceLive do
           <header>
             <h2 id="board-title">Learning board</h2><span>Saved items</span>
           </header>
+          <section
+            :if={@learning_progress && (@learning_progress.current || @learning_progress.next)}
+            class="board-resume"
+          >
+            <.icon name="hero-play-circle" class="size-7" />
+            <h3>Pick up where you left off.</h3>
+            <p>{(@learning_progress.current || @learning_progress.next)["title"]}</p>
+            <.link
+              id="board-resume"
+              navigate={
+                ~p"/learn/#{@learning_path.id}/#{(@learning_progress.current || @learning_progress.next)["key"]}"
+              }
+              class="learning-button"
+            >Resume learning <.icon name="hero-arrow-right" class="size-4" /></.link>
+          </section>
           <section class="board-section">
             <h3>Your goal</h3><.link navigate={~p"/gaps"} class="text-action">Choose goal & review gaps</.link><p>
-              {if @profile && @profile.goal != "", do: @profile.goal, else: "No confirmed goal yet"}
+              {cond do
+                @selected_goal -> @selected_goal.title
+                @profile && @profile.goal != "" -> @profile.goal
+                true -> "No confirmed goal yet"
+              end}
             </p><p class="message-note">
               Your confirmed intent. AI goal suggestions will come when connected.
             </p>

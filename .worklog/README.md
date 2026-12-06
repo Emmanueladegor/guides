@@ -126,3 +126,10 @@
 - Presentation: soften input borders/shadows, retain visible keyboard focus, broaden workspace surface, add restrained palette gradients, widen classroom and keep its outline/lesson footer accessible.
 - Browser regression: LiveView could replace panel nodes after Save and reveal two steps. Added failing replacement-node test, refreshed panel references and stable IDs, then verified only Review remains visible after Save.
 - Validation: full Elixir suite and JS checks; browser reviewed desktop classroom, mobile workspace and dark/reduced-motion study flow, Back retention and collapsed navigation. No console errors observed. No AI or videos fabricated; LLM remains disconnected.
+
+## D15 — Workspace resume and classroom orientation
+- User request: continue Creatify/Udacity-inspired refinement with AI disconnected.
+- Choice: direct resume card on the learning board; saved goal takes precedence over older profile intent. Conversation width, composer and artifact styling follow the existing design.
+- Classroom: show position in the course and real self-reported completion in the outline; update on completion/reopening. Add accessible anchors to learning, practice, quiz (when present) and completion without hiding content or changing evidence semantics.
+- Verification: new outline test failed before implementation. Browser tested board → resume → classroom, mobile anchors/focus, completion 1/2 → 2/2 → reopening 1/2, preserved evidence, desktop light and narrow dark layouts. No observed console errors or horizontal page overflow.
+- Release: 166 Elixir tests, 6 JS tests and asset build. Live AI, generated teaching and video search remain disconnected.

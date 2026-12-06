@@ -30,6 +30,36 @@ defmodule GuidesWeb.ClassroomLiveTest do
     assert render(resumed) =~ "My triple function"
   end
 
+  test "outline progress updates on completion and reopening", %{conn: conn, path: path} do
+    {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+    assert has_element?(view, "#classroom-progress", "0 of 3")
+    assert has_element?(view, "#lesson-position", "Lesson 1 of 3")
+    assert has_element?(view, "a[href='#lesson-practice']", "Practice")
+    view |> element("#complete-step") |> render_click()
+    assert has_element?(view, "#classroom-progress", "1 of 3")
+    assert has_element?(view, "#lesson-outline", "Completed")
+    view |> element("#reopen-step") |> render_click()
+    assert has_element?(view, "#classroom-progress", "0 of 3")
+  end
+
+  test "workspace board resumes an accepted lesson and shows the saved goal", %{
+    conn: conn,
+    path: path,
+    scope: scope
+  } do
+    {:ok, _} =
+      Guides.Goals.save(scope, %{kind: "project", title: "Build a different saved goal"}, 0)
+
+    {:ok, view, _} = live(conn, "/workspace?panel=board")
+    assert has_element?(view, "#learning-board", "Build a different saved goal")
+
+    assert has_element?(
+             view,
+             "#board-resume[href='/learn/#{path.id}/values-and-functions']",
+             "Resume learning"
+           )
+  end
+
   test "offline coach saves question and no fake response", %{conn: conn, path: path} do
     {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
     view |> form("#coach-form", coach: %{text: "Help me understand"}) |> render_submit()
