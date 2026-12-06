@@ -2,7 +2,7 @@ defmodule Guides.Learning do
   @moduledoc "Owned, versioned learning paths. Preview content is explicitly authored, never AI output."
   import Ecto.Query
   alias Guides.{Repo, Accounts.Scope}
-  alias Guides.Learning.{Path, PathVersion}
+  alias Guides.Learning.{Path, PathVersion, Lesson, Entry, PreviewContent}
 
   def current_path(%Scope{user: user}), do: Repo.get_by(Path, user_id: user.id)
 
@@ -59,6 +59,146 @@ defmodule Guides.Learning do
       end
     end)
   end
+
+  def active_path(scope, path_id) do
+    with {:ok, %{path: path}} <- get_path(scope, path_id),
+         number when is_integer(number) <- path.active_version,
+         %PathVersion{} = version <- Repo.get_by(PathVersion, path_id: path.id, number: number) do
+      {:ok, %{path: path, version: version}}
+    else
+      nil -> {:error, :not_accepted}
+      error -> error
+    end
+  end
+
+  def fingerprint(step),
+    do:
+      :crypto.hash(
+        :sha256,
+        :erlang.term_to_binary({step["key"], step["outcome"], step["criteria"]})
+      )
+      |> Base.encode16(case: :lower)
+
+  def open_lesson(%Scope{user: user} = scope, path_id, step_key) do
+    Repo.transaction(fn ->
+      lock_user(user.id)
+
+      with {:ok, %{path: path, version: version}} <- active_path(scope, path_id),
+           step when not is_nil(step) <- Enum.find(version.steps, &(&1["key"] == step_key)) do
+        hash = fingerprint(step)
+
+        lesson =
+          Repo.get_by(Lesson, path_id: path.id, step_key: step_key, fingerprint: hash) ||
+            case path.source == "preview" && PreviewContent.lesson(step_key) do
+              {content, key} ->
+                Repo.insert!(%Lesson{
+                  user_id: user.id,
+                  path_id: path.id,
+                  step_key: step_key,
+                  fingerprint: hash,
+                  content: content,
+                  quiz_key: key
+                })
+
+              _ ->
+                Repo.rollback(:generation_unavailable)
+            end
+
+        Repo.update!(Ecto.Changeset.change(path, last_step_key: step_key))
+        %{path: path, version: version, step: step, lesson: lesson}
+      else
+        {:error, reason} -> Repo.rollback(reason)
+        _ -> Repo.rollback(:not_found)
+      end
+    end)
+  end
+
+  defp owned_lesson(%Scope{user: user}, lesson_id) do
+    with {:ok, id} <- Ecto.UUID.cast(lesson_id),
+         %Lesson{} = lesson <- Repo.get_by(Lesson, id: id, user_id: user.id) do
+      {:ok, lesson}
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  def lesson_entries(scope, lesson_id) do
+    case owned_lesson(scope, lesson_id) do
+      {:ok, lesson} ->
+        Repo.all(
+          from e in Entry,
+            where: e.lesson_id == ^lesson.id and e.user_id == ^scope.user.id,
+            order_by: [asc: e.inserted_at, asc: e.id]
+        )
+
+      _ ->
+        []
+    end
+  end
+
+  def score_quiz(scope, lesson_id, answers, client_id) do
+    with {:ok, lesson} <- owned_lesson(scope, lesson_id),
+         true <-
+           is_map(answers) and map_size(answers) == length(lesson.content["quiz"]) and
+             Enum.all?(lesson.content["quiz"], fn q ->
+               Enum.any?(q["options"], &(&1["id"] == answers[q["id"]]))
+             end) do
+      score = Enum.count(lesson.quiz_key, fn {id, key} -> answers[id] == key["answer"] end)
+
+      save_entry(
+        scope,
+        lesson,
+        %{kind: "quiz", answers: answers, score: score, total: map_size(lesson.quiz_key)},
+        client_id
+      )
+    else
+      false -> {:error, :invalid_answers}
+      error -> error
+    end
+  end
+
+  def submit_evidence(scope, lesson_id, text, client_id),
+    do: save_text(scope, lesson_id, text, client_id, "evidence")
+
+  def save_question(scope, lesson_id, text, client_id),
+    do: save_text(scope, lesson_id, text, client_id, "question")
+
+  defp save_text(scope, lesson_id, text, client_id, kind) do
+    with {:ok, lesson} <- owned_lesson(scope, lesson_id),
+         true <- is_binary(text) and String.trim(text) != "" and byte_size(text) <= 20000 do
+      save_entry(scope, lesson, %{kind: kind, text: String.trim(text)}, client_id)
+    else
+      false -> {:error, :invalid_text}
+      error -> error
+    end
+  end
+
+  defp save_entry(%Scope{user: user}, lesson, attrs, client_id)
+       when is_binary(client_id) and byte_size(client_id) in 1..100 do
+    Repo.transaction(fn ->
+      lock_user(user.id)
+
+      Repo.get_by(Entry,
+        user_id: user.id,
+        lesson_id: lesson.id,
+        kind: attrs.kind,
+        client_id: client_id
+      ) ||
+        Repo.insert!(
+          struct(
+            Entry,
+            Map.merge(attrs, %{
+              user_id: user.id,
+              path_id: lesson.path_id,
+              lesson_id: lesson.id,
+              client_id: client_id
+            })
+          )
+        )
+    end)
+  end
+
+  defp save_entry(_, _, _, _), do: {:error, :invalid_key}
 
   def total_minutes(steps), do: Enum.sum(Enum.map(steps, & &1["minutes"]))
 

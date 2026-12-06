@@ -1,13 +1,248 @@
 defmodule GuidesWeb.ClassroomLive do
   use GuidesWeb, :live_view
+  alias Guides.Learning
+
+  def mount(_, _, socket),
+    do: {:ok, assign(socket, data: nil, page_title: "Classroom", error: nil)}
+
+  def handle_params(%{"path_id" => id, "step_key" => key}, _, socket) do
+    case Learning.open_lesson(socket.assigns.current_scope, id, key) do
+      {:ok, data} ->
+        index = Enum.find_index(data.version.steps, &(&1["key"] == key))
+        entries = Learning.lesson_entries(socket.assigns.current_scope, data.lesson.id)
+
+        {:noreply,
+         socket
+         |> assign(
+           data: data,
+           error: nil,
+           page_title: data.step["title"],
+           previous: if(index > 0, do: Enum.at(data.version.steps, index - 1)),
+           next: Enum.at(data.version.steps, index + 1),
+           attempt: entries |> Enum.filter(&(&1.kind == "quiz")) |> List.last(),
+           quiz_form: to_form(%{}, as: :answers),
+           evidence_form: to_form(%{"text" => ""}, as: :evidence),
+           coach_form: to_form(%{"text" => ""}, as: :coach),
+           entry_key: Ecto.UUID.generate()
+         )
+         |> stream(:outline, Enum.map(data.version.steps, &Map.put(&1, :id, &1["key"])),
+           reset: true
+         )
+         |> stream(:history, entries, reset: true)}
+
+      {:error, reason} ->
+        {:noreply, assign(socket, data: nil, error: reason)}
+    end
+  end
+
+  def handle_event("quiz", params, socket) do
+    case Learning.score_quiz(
+           socket.assigns.current_scope,
+           socket.assigns.data.lesson.id,
+           params["answers"] || %{},
+           socket.assigns.entry_key
+         ) do
+      {:ok, entry} ->
+        {:noreply,
+         socket
+         |> assign(attempt: entry, entry_key: Ecto.UUID.generate())
+         |> stream_insert(:history, entry)}
+
+      _ ->
+        {:noreply,
+         put_flash(socket, :error, "Choose an answer for every question before checking.")}
+    end
+  end
+
+  def handle_event("evidence", %{"evidence" => %{"text" => text}}, socket),
+    do: save_text(socket, text, :evidence)
+
+  def handle_event("coach", %{"coach" => %{"text" => text}}, socket),
+    do: save_text(socket, text, :coach)
+
+  defp save_text(socket, text, kind) do
+    fun = if kind == :evidence, do: &Learning.submit_evidence/4, else: &Learning.save_question/4
+
+    case fun.(
+           socket.assigns.current_scope,
+           socket.assigns.data.lesson.id,
+           text,
+           socket.assigns.entry_key
+         ) do
+      {:ok, entry} ->
+        {:noreply,
+         socket
+         |> stream_insert(:history, entry)
+         |> assign(entry_key: Ecto.UUID.generate())
+         |> push_event("reset-saved-form", %{id: "#{kind}-form"})
+         |> put_flash(
+           :info,
+           if(kind == :evidence,
+             do: "Exercise saved. AI review is not connected.",
+             else: "Question saved. It has not been sent to AI."
+           )
+         )}
+
+      _ ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "Not saved. Enter some text, up to 20,000 bytes, and try again."
+         )}
+    end
+  end
 
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <h1>Your classroom</h1><p>Lesson screens are being added in the next milestone.</p><.link navigate={
-        ~p"/roadmap"
-      }>Back to your path</.link>
+      <%= if @data do %>
+        <div class="classroom-shell" id="classroom">
+          <aside class="lesson-outline">
+            <.link navigate={~p"/workspace"} class="back-link"><.icon
+              name="hero-arrow-left"
+              class="size-4"
+            /> Back to conversation</.link><h2>Your learning path</h2><p>Sample Elixir classroom</p><ol
+              id="lesson-outline"
+              phx-update="stream"
+            >
+              <li :for={{id, step} <- @streams.outline} id={id}>
+                <.link
+                  patch={~p"/learn/#{@data.path.id}/#{step["key"]}"}
+                  aria-current={step["key"] == @data.step["key"] && "step"}
+                ><span>{step["title"]}</span><small>{step["minutes"]} min</small></.link>
+              </li>
+            </ol><.link navigate={~p"/roadmap/#{@data.path.id}"} class="back-link">View roadmap
+            <.icon name="hero-map" class="size-4" /></.link><.link
+              navigate={~p"/progress"}
+              class="back-link"
+            >View progress <.icon name="hero-chart-bar" class="size-4" /></.link>
+          </aside>
+          <article class="lesson-content">
+            <header>
+              <div class="path-meta">
+                <span>Authored sample · AI disconnected</span><span>About {@data.step["minutes"]} min</span>
+              </div><h1>{@data.step["title"]}</h1><p class="lesson-objective">
+                {@data.step["outcome"]}
+              </p>
+            </header>
+            <section>
+              <h2>The idea</h2><p>{@data.lesson.content["explanation"]}</p><pre id="lesson-code"><code>{@data.lesson.content["code"]}</code></pre><p>
+                {@data.lesson.content["walkthrough"]}
+              </p>
+            </section>
+            <section>
+              <h2>Make it your own</h2><p>{@data.lesson.content["exercise"]}</p><p class="fine-print">
+                Work in your own environment. Gu!des stores your work but does not execute code.
+              </p><.form
+                for={@evidence_form}
+                id="evidence-form"
+                phx-submit="evidence"
+                phx-hook="SavedForm"
+              >
+                <.input
+                  field={@evidence_form[:text]}
+                  type="textarea"
+                  label="Your code or explanation"
+                  maxlength="20000"
+                  required
+                /><div class="form-actions">
+                  <span>Saved only when you submit.</span><button
+                    class="learning-button"
+                    phx-disable-with="Saving…"
+                  >Save exercise</button>
+                </div>
+              </.form>
+            </section>
+            <section>
+              <h2>Check your understanding</h2><.form
+                for={@quiz_form}
+                id="quiz-form"
+                phx-submit="quiz"
+              >
+                <fieldset :for={question <- @data.lesson.content["quiz"]}>
+                  <legend>{question["question"]}</legend><label
+                    :for={option <- question["options"]}
+                    class="quiz-option"
+                  ><input
+                    type="radio"
+                    name={"answers[#{question["id"]}]"}
+                    value={option["id"]}
+                    required
+                  /><span>{option["label"]}</span></label>
+                </fieldset><button class="learning-button secondary" phx-disable-with="Checking…">Check answer</button>
+              </.form><div :if={@attempt} id="quiz-feedback" class="quiz-feedback" role="status">
+                <strong>{@attempt.score} / {@attempt.total} correct · attempt saved</strong><p :for={
+                  {_id, key} <- @data.lesson.quiz_key
+                }>
+                  {key["explanation"]}
+                </p><p class="fine-print">
+                  A quiz score does not complete this step automatically. Choose another answer to save a new attempt.
+                </p>
+              </div>
+            </section>
+            <section class="lesson-completion" id="lesson-completion">
+              <h2>Before you move on</h2><p>{@data.step["criteria"]}</p><p class="fine-print">
+                Completion tracking is being added next. Navigation alone does not count as completion.
+              </p>
+            </section>
+            <footer class="lesson-footer">
+              <.link
+                :if={@previous}
+                patch={~p"/learn/#{@data.path.id}/#{@previous["key"]}"}
+                class="learning-button secondary"
+              ><.icon name="hero-arrow-left" class="size-4" /> Previous lesson</.link><.link
+                :if={@next}
+                patch={~p"/learn/#{@data.path.id}/#{@next["key"]}"}
+                class="learning-button"
+              >Next lesson <.icon name="hero-arrow-right" class="size-4" /></.link><.link
+                :if={!@next}
+                navigate={~p"/progress"}
+                class="learning-button"
+              >View progress</.link>
+            </footer>
+          </article>
+          <aside class="lesson-coach">
+            <h2>Your lesson companion</h2><p id="coach-status">
+              AI is disconnected. Save a question here for later; nothing is sent or answered automatically.
+            </p><.form for={@coach_form} id="coach-form" phx-submit="coach" phx-hook="SavedForm">
+              <.input
+                field={@coach_form[:text]}
+                type="textarea"
+                label="Question about this lesson"
+                required
+                maxlength="20000"
+              /><button class="learning-button secondary" phx-disable-with="Saving…">Save question</button>
+            </.form><details class="lesson-resources">
+              <summary>Lesson resources</summary><p>
+                This preview is complete without a video. Relevant YouTube discovery will be connected later.
+              </p>
+            </details><h3>Your saved work</h3><div id="lesson-history" phx-update="stream">
+              <div :for={{id, entry} <- @streams.history} id={id} class="history-entry">
+                <strong>{entry_label(entry.kind)}</strong><p :if={entry.text}>{entry.text}</p><p :if={
+                  entry.kind == "quiz"
+                }>
+                  {entry.score} / {entry.total} correct
+                </p><time>{Calendar.strftime(entry.inserted_at, "%d %b · %H:%M UTC")}</time>
+              </div>
+            </div>
+          </aside>
+        </div>
+      <% else %>
+        <div class="learning-empty" id="lesson-unavailable">
+          <h1>Lesson unavailable</h1><p>
+            {if @error == :not_accepted,
+              do: "Review and accept your path before opening the classroom.",
+              else: "This lesson isn't available in your account. Your saved work is unchanged."}
+          </p><.link navigate={~p"/roadmap"} class="learning-button">Back to your path</.link>
+        </div>
+      <% end %>
     </Layouts.app>
     """
   end
+
+  defp entry_label("evidence"), do: "Saved exercise · not reviewed"
+  defp entry_label("question"), do: "Saved question · not sent to AI"
+  defp entry_label("quiz"), do: "Quiz attempt"
+  defp entry_label("completion"), do: "Completed · self-reported"
 end

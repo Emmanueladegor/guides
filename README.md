@@ -69,3 +69,6 @@ Run `npm ci --prefix assets` before `mix assets.build`. Auth uses GSAP and Lenis
 
 ### Roadmap preview (v0.3)
 Open `/roadmap` after login, choose **Explore sample path**, review the steps and effort, then accept explicitly. This is labelled authored preview content; AI remains disconnected. Classroom and progress follow in the next milestones.
+
+### Classroom preview (v0.4)
+Accept the sample path, then open its classroom. Read the authored explanations/examples, save an exercise, answer the quiz, and save a coach question. Lessons and attempts survive reload; correct answers are revealed only after submission. AI review/tutoring and video discovery remain disconnected.

@@ -66,3 +66,8 @@
 - Data: immutable path versions with validated ordered steps, scoped ownership, explicit acceptance and version checks. Preview steps live in versioned JSON, not taxonomy parent links.
 - Completion: self-reported, separate from quiz scores and submitted evidence; preserve history across revisions and require review when criteria change.
 - Roadmap milestone: 138 tests pass; local migration/assets succeed; browser verifies opt-in draft and explicit acceptance.
+
+## D8 — Saved classroom content and honest evidence
+- Decision: persist one sample lesson per step/criteria fingerprint; keep quiz keys server-side and score submitted choices deterministically.
+- Why: saved content stays usable without AI; exercise storage, quiz results and self-reported completion are separate evidence types. Code is never executed.
+- Validation: 143 tests pass; browser checked quiz result and saved exercise. Coach questions persist without claiming a response.
