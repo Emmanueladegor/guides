@@ -237,6 +237,8 @@ defmodule GuidesWeb.WorkspaceLive do
             class="size-5"
           />Conversation</a>
           <a href="#profile-panel"><.icon name="hero-user" class="size-5" />Skill profile</a>
+          <.link navigate={~p"/roadmap"}><.icon name="hero-map" class="size-4" /> Learning path</.link>
+          <.link navigate={~p"/progress"}><.icon name="hero-chart-bar" class="size-4" /> Progress</.link>
           <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-5" />Account settings</.link>
           <p class="workspace-nav-note">Start with what you know.<br />Build from there.</p>
         </aside>

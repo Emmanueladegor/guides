@@ -66,3 +66,6 @@ Work is delivered in normal commits on `feat/learning-workspace`; history is not
 
 ### Frontend dependencies
 Run `npm ci --prefix assets` before `mix assets.build`. Auth uses GSAP and Lenis with reduced-motion support. Desktop (1440px) and mobile (390px) layouts, scroll-linked motion, manual reduced-motion switching, auth navigation and local email signup were browser-tested. Live OS preference switching remains untested; an unattributed browser MutationObserver console error remains under investigation. See [verification notes](docs/qa-checklist.md).
+
+### Roadmap preview (v0.3)
+Open `/roadmap` after login, choose **Explore sample path**, review the steps and effort, then accept explicitly. This is labelled authored preview content; AI remains disconnected. Classroom and progress follow in the next milestones.

@@ -59,3 +59,10 @@
 - Why: use the requested reference palette while preserving Gu!des layouts and accessible stationary controls.
 - Motion: manual reduction removes Lenis/GSAP styles and persists across auth navigation; re-enabling restores scroll movement. OS preference switching not browser-emulated.
 - Final milestone validation: 133 tests pass; asset build and diff checks pass. Desktop/mobile captures reviewed; no material visual regressions. See docs/qa-checklist.md for limits.
+
+## D7 — Testable learning flow before live AI
+- Decision: add an explicitly opt-in Elixir sample path and authored sample lessons, labelled preview throughout; no generated or personalized claims.
+- Why: participant requests working roadmap, classroom and progress now with LLM disconnected. Production generation remains pending.
+- Data: immutable path versions with validated ordered steps, scoped ownership, explicit acceptance and version checks. Preview steps live in versioned JSON, not taxonomy parent links.
+- Completion: self-reported, separate from quiz scores and submitted evidence; preserve history across revisions and require review when criteria change.
+- Roadmap milestone: 138 tests pass; local migration/assets succeed; browser verifies opt-in draft and explicit acceptance.
