@@ -30,7 +30,9 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, AuthMotion},
+  hooks: {...colocatedHooks, AuthMotion, SavedForm: {
+    mounted() { this.handleEvent("reset-saved-form", ({id}) => { if (id === this.el.id) this.el.reset() }) }
+  }},
 })
 
 // Show progress bar on live navigation and form submits

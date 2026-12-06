@@ -53,7 +53,7 @@ defmodule GuidesWeb.UserLive.Login do
             phx-mounted={JS.focus()}
           />
           <.button class="btn btn-primary w-full">
-            Log in with email <span aria-hidden="true">→</span>
+            Log in with email <.icon name="hero-arrow-right" class="size-4" />
           </.button>
         </.form>
 
@@ -84,7 +84,7 @@ defmodule GuidesWeb.UserLive.Login do
             spellcheck="false"
           />
           <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
-            Log in and stay logged in <span aria-hidden="true">→</span>
+            Log in and stay logged in <.icon name="hero-arrow-right" class="size-4" />
           </.button>
           <.button class="btn btn-primary btn-soft w-full mt-2">
             Log in only this time

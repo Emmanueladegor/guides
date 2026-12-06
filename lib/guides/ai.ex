@@ -55,6 +55,16 @@ defmodule Guides.AI do
     end
   end
 
+  def list_requests(%Scope{user: user}) do
+    Repo.all(
+      from r in AgentRequest,
+        where: r.user_id == ^user.id,
+        order_by: [desc: r.inserted_at, desc: r.id],
+        limit: 50
+    )
+    |> Enum.reverse()
+  end
+
   def subscribe(%Scope{user: user}),
     do: Phoenix.PubSub.subscribe(Guides.PubSub, "agent:#{user.id}")
 end

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T06:49:04.538714+00:00",
+  "title": "Design System: Gu!des authentication",
+  "extensions": {
+    "shadows": [],
+    "breakpoints": [
+      {
+        "name": "auth-single-column",
+        "value": "800px"
+      }
+    ],
+    "motion": [
+      {
+        "name": "route-draw",
+        "value": "1.6s expo.out",
+        "purpose": "DrawSVG route entry"
+      },
+      {
+        "name": "heading-entry",
+        "value": "0.9s expo.out; y: 24px",
+        "purpose": "Story heading entry"
+      },
+      {
+        "name": "route-scroll",
+        "value": "y: -32px; scrub: 0.4",
+        "purpose": "ScrollTrigger route movement"
+      },
+      {
+        "name": "lenis-duration",
+        "value": "0.85",
+        "purpose": "Smooth-scroll duration"
+      },
+      {
+        "name": "button-transition",
+        "value": "background 0.15s",
+        "purpose": "Button hover feedback"
+      }
+    ],
+    "gradients": [
+      {
+        "name": "auth-story",
+        "value": "linear-gradient(155deg,#002253 0%,#0b2e79 45%,#0740df 100%)",
+        "purpose": "Implemented authentication story background using the user-requested Gamma palette."
+      }
+    ],
+    "colorMeta": {
+      "auth-accent": {
+        "displayName": "Pale sky accent",
+        "role": "secondary",
+        "sourceNote": "Legibility derivative of the sampled sky blue; implemented in legacy CSS variable --auth-lime."
+      },
+      "auth-blue": {
+        "displayName": "Action blue",
+        "role": "primary",
+        "sourceNote": "User-requested Gamma palette supersedes the previous citrus direction."
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Authentication action; minimum control height retained.",
+      "html": "<button class=\"ds-primary\">Create an account</button>",
+      "css": ".ds-primary{font-family:\"DM Sans\",sans-serif;border-radius:8px;min-height:50px;font-size:14px;font-weight:650;box-shadow:none;transition:background .15s;background:#0540ad;color:#fff;border:1px solid #0540ad;} .ds-primary:hover{background:#002253;} .ds-primary:focus-visible{outline:3px solid #d35927;outline-offset:4px} .ds-primary:disabled{opacity:.55;cursor:not-allowed;}"
+    },
+    {
+      "name": "Soft button",
+      "kind": "button",
+      "refersTo": "button-soft",
+      "description": "Authentication action; minimum control height retained.",
+      "html": "<button class=\"ds-soft\">Log in only this time</button>",
+      "css": ".ds-soft{font-family:\"DM Sans\",sans-serif;border-radius:8px;min-height:50px;font-size:14px;font-weight:650;box-shadow:none;transition:background .15s;background:transparent;color:#0540ad;border:1px solid #b4bad5;} .ds-soft:hover{background:#e5f1ff;} .ds-soft:focus-visible{outline:3px solid #d35927;outline-offset:4px} .ds-soft:disabled{opacity:.55;cursor:not-allowed;}"
+    },
+    {
+      "name": "Email field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Opaque visible label with native email input.",
+      "html": "<label class=\"ds-label\" for=\"ds-email\">Email</label><input class=\"ds-input\" id=\"ds-email\" type=\"email\" autocomplete=\"username\">",
+      "css": ".ds-label{display:block;color:#363b57;font-family:\"DM Sans\",sans-serif;font-size:14px}.ds-input{background:#fff;border:1px solid #a7abc0;border-radius:8px;min-height:50px;width:100%;color:#002253;box-shadow:none;caret-color:#0540ad}.ds-input:focus-visible{outline:3px solid #d35927;outline-offset:4px}"
+    },
+    {
+      "name": "Mobile wordmark",
+      "kind": "nav",
+      "description": "Home link shown above the form at mobile widths.",
+      "html": "<a class=\"ds-brand\" href=\"/\">Gu!des.</a>",
+      "css": ".ds-brand{font-family:\"DM Sans\",sans-serif;font-size:28px;font-weight:750;color:#0540ad;letter-spacing:-.04em;text-decoration:none;text-underline-offset:5px}.ds-brand:focus-visible{outline:3px solid #d35927;outline-offset:4px}"
+    },
+    {
+      "name": "Motion toggle",
+      "kind": "button",
+      "description": "Static preview of the explicit manual motion control; runtime behavior lives in AuthMotion.",
+      "html": "<button class=\"ds-motion\" type=\"button\" aria-pressed=\"false\">Reduce motion</button>",
+      "css": ".ds-motion{font-family:\"DM Sans\",sans-serif;font-size:12px;color:#515674;text-decoration:underline;text-underline-offset:4px;margin:12px auto 0;padding:8px;cursor:pointer;background:transparent;border:0}.ds-motion:focus-visible{outline:3px solid #d35927;outline-offset:4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Editorial navy and sky blue",
+    "overview": "Editorial navy and sky blue: a vivid story panel pairs with a quiet paper-colored account form. The route illustration connects current skills to a goal without presenting illustrative milestones as real learner progress. This is a code-led authentication design, using Gamma as a palette reference rather than a layout comp; it records login and signup only.",
+    "keyCharacteristics": [
+      "Large, tightly tracked display type and a restrained form hierarchy.",
+      "Flat contrasting panels, clear labels, and a pale-blue route illustration.",
+      "Decorative movement with stationary account controls and an explicit reduced-motion toggle."
+    ],
+    "rules": [
+      {
+        "name": "The Stationary Controls Rule",
+        "body": "Keep account entry stable; motion belongs to the story heading and route.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do preserve the Gu!des spelling and the mobile wordmark above the form.",
+      "Do keep labels visible, form controls stationary, and focus outlines unobscured.",
+      "Do keep decorative motion optional and clean it up on LiveView navigation."
+    ],
+    "donts": [
+      "Don't imply illustrative route markers are saved progress or mastery.",
+      "Don't add invented testimonials, adoption metrics, or personal account identifiers.",
+      "Don't apply this auth composition as an approved design for unfinished learning surfaces."
+    ]
+  }
+}

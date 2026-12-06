@@ -14,7 +14,7 @@ defmodule Guides.AI.GenerateWorker do
 
   defp generate(request, attempt) do
     request = request |> change(status: "running", attempts: attempt) |> Repo.update!()
-    provider = Application.get_env(:guides, :ai_provider, Guides.AI.OpenAIProvider)
+    provider = Application.get_env(:guides, :ai_provider, Guides.AI.DisabledProvider)
     result = provider.generate(request.operation, request.context, model: request.model)
 
     outcome =

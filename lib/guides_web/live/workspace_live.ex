@@ -1,60 +1,438 @@
 defmodule GuidesWeb.WorkspaceLive do
   use GuidesWeb, :live_view
+  alias Guides.{AI, Profiles, Skills}
 
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, :page_title, "Your workspace")}
+    scope = socket.assigns.current_scope
+    if connected?(socket), do: AI.subscribe(scope)
+    profile = Profiles.get(scope)
+    requests = AI.list_requests(scope)
+
+    {:ok,
+     socket
+     |> assign(
+       page_title: "Your workspace",
+       profile: profile,
+       skills: if(profile, do: profile.skills, else: []),
+       dirty: false,
+       busy: Enum.any?(requests, &(&1.status in ["queued", "running"])),
+       request_key: Ecto.UUID.generate(),
+       skill_query: "",
+       matches: [],
+       discovery_form: to_form(%{"text" => ""}, as: :discovery),
+       skill_form: to_form(%{"name" => "", "level" => "unknown"}, as: :skill),
+       profile_form:
+         to_form(
+           %{
+             "experience" => if(profile, do: profile.experience, else: ""),
+             "goal" => if(profile, do: profile.goal, else: "")
+           },
+           as: :profile
+         )
+     )
+     |> stream(:requests, requests)}
+  end
+
+  def handle_event("send", %{"discovery" => %{"text" => text}}, socket) do
+    text = String.trim(text)
+
+    if text == "" do
+      {:noreply, put_flash(socket, :error, "Tell your guide a little about what you know first.")}
+    else
+      case AI.request(
+             socket.assigns.current_scope,
+             "discover_skills",
+             %{"text" => text},
+             socket.assigns.request_key
+           ) do
+        {:ok, request} ->
+          {:noreply,
+           socket
+           |> stream_insert(:requests, request)
+           |> push_event("reset-saved-form", %{id: "discovery-form"})
+           |> assign(
+             busy: true,
+             request_key: Ecto.UUID.generate(),
+             discovery_form: to_form(%{"text" => ""}, as: :discovery)
+           )}
+
+        {:error, :busy} ->
+          {:noreply,
+           put_flash(socket, :error, "Your guide is still working on the previous message.")}
+
+        {:error, _} ->
+          {:noreply,
+           put_flash(
+             socket,
+             :error,
+             "Message not sent. Keep it under 20,000 bytes and try again."
+           )}
+      end
+    end
+  end
+
+  def handle_event("retry", %{"id" => id}, socket) do
+    with {:ok, %{status: "failed"} = request} <- AI.get_request(socket.assigns.current_scope, id) do
+      handle_event("send", %{"discovery" => %{"text" => request.context["text"]}}, socket)
+    else
+      _ -> {:noreply, put_flash(socket, :error, "That request is no longer available to retry.")}
+    end
+  end
+
+  def handle_event("use_suggestion", %{"request" => id, "index" => index}, socket) do
+    with {:ok, %{status: "ready", result: %{"skills" => skills}}} <-
+           AI.get_request(socket.assigns.current_scope, id),
+         {i, ""} when i >= 0 <- Integer.parse(index),
+         %{} = skill <- Enum.at(skills, i) do
+      canonical = Skills.get(skill["skill_id"])
+
+      draft = %{
+        "name" => if(canonical, do: canonical["name"], else: skill["name"]),
+        "skill_id" => skill["skill_id"],
+        "original_text" => skill["original"],
+        "level" => "unknown"
+      }
+
+      add_skill(socket, draft)
+    else
+      _ ->
+        {:noreply,
+         put_flash(socket, :error, "Suggestion unavailable. Add or search for the skill below.")}
+    end
+  end
+
+  def handle_event("search", %{"skill" => %{"name" => name}}, socket) do
+    {:noreply, assign(socket, skill_query: name, matches: Skills.search(name))}
+  end
+
+  def handle_event("add_skill", %{"skill" => %{"name" => name, "level" => level}}, socket) do
+    name = String.trim(name)
+
+    canonical =
+      Enum.find(Skills.search(name), &(String.downcase(&1["name"]) == String.downcase(name)))
+
+    add_skill(socket, %{
+      "name" => if(canonical, do: canonical["name"], else: name),
+      "original_text" => name,
+      "skill_id" => canonical && canonical["id"],
+      "level" => level
+    })
+  end
+
+  def handle_event("add_taxonomy", %{"id" => id}, socket) do
+    with {id, ""} <- Integer.parse(id), %{} = skill <- Skills.get(id) do
+      add_skill(socket, %{
+        "name" => skill["name"],
+        "original_text" => socket.assigns.skill_query,
+        "skill_id" => id,
+        "level" => "unknown"
+      })
+    else
+      _ -> {:noreply, socket}
+    end
+  end
+
+  def handle_event("change_level", %{"index" => index, "level" => level}, socket) do
+    with {i, ""} when i >= 0 <- Integer.parse(index),
+         true <- level in ["unknown", "beginner", "intermediate", "advanced"],
+         %{} <- Enum.at(socket.assigns.skills, i) do
+      skills = List.update_at(socket.assigns.skills, i, &Map.put(&1, "level", level))
+      {:noreply, assign(socket, skills: skills, dirty: true)}
+    else
+      _ -> {:noreply, put_flash(socket, :error, "Choose a valid skill level.")}
+    end
+  end
+
+  def handle_event("remove_skill", %{"index" => index}, socket) do
+    case Integer.parse(index) do
+      {i, ""} when i >= 0 ->
+        {:noreply, assign(socket, skills: List.delete_at(socket.assigns.skills, i), dirty: true)}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("profile_changed", %{"profile" => attrs}, socket),
+    do: {:noreply, assign(socket, profile_form: to_form(attrs, as: :profile), dirty: true)}
+
+  def handle_event("confirm_profile", %{"profile" => attrs}, socket) do
+    version = if socket.assigns.profile, do: socket.assigns.profile.version, else: 0
+    attrs = Map.put(attrs, "skills", socket.assigns.skills)
+
+    case Profiles.confirm(socket.assigns.current_scope, attrs, version) do
+      {:ok, profile} ->
+        {:noreply,
+         socket
+         |> assign(profile: profile, dirty: false)
+         |> put_flash(:info, "Your profile is saved.")}
+
+      {:error, :stale} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "Your profile changed in another tab. Reload before saving again."
+         )}
+
+      {:error, _} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "Check your profile: up to 40 skills, 3,000 experience characters and 2,000 goal characters."
+         )}
+    end
+  end
+
+  def handle_info({:agent_request_updated, id}, socket) do
+    case AI.get_request(socket.assigns.current_scope, id) do
+      {:ok, request} ->
+        busy =
+          Enum.any?(
+            AI.list_requests(socket.assigns.current_scope),
+            &(&1.status in ["queued", "running"])
+          )
+
+        {:noreply, socket |> stream_insert(:requests, request) |> assign(:busy, busy)}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
+  defp add_skill(socket, skill) do
+    skills = socket.assigns.skills
+
+    cond do
+      !Skills.valid_profile_skill?(skill) ->
+        {:noreply, put_flash(socket, :error, "Enter a skill name and choose a valid level.")}
+
+      length(skills) >= 40 ->
+        {:noreply, put_flash(socket, :error, "You can add up to 40 skills.")}
+
+      Enum.any?(skills, &(String.downcase(&1["name"]) == String.downcase(skill["name"]))) ->
+        {:noreply, put_flash(socket, :info, "That skill is already in your profile draft.")}
+
+      true ->
+        {:noreply,
+         assign(push_event(socket, "reset-saved-form", %{id: "skill-form"}),
+           skills: skills ++ [skill],
+           dirty: true,
+           matches: [],
+           skill_query: "",
+           skill_form: to_form(%{"name" => "", "level" => "unknown"}, as: :skill)
+         )}
+    end
   end
 
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div
-        id="workspace"
-        class="grid min-h-[70vh] overflow-hidden rounded-2xl border border-stone-200 bg-white md:grid-cols-[220px_1fr]"
-      >
-        <aside
-          class="flex flex-col border-r border-stone-200 bg-stone-50 p-6"
-          aria-label="Workspace navigation"
-        >
-          <.link navigate={~p"/workspace"} class="text-2xl font-bold tracking-tight text-stone-900">Gu!des</.link>
-          <p class="mt-1 text-xs text-stone-500">Your learning workspace</p>
-          <nav class="mt-10 space-y-2">
-            <.link
-              navigate={~p"/workspace"}
-              aria-current="page"
-              class="block rounded-lg bg-stone-200/60 px-3 py-2 text-sm font-medium text-stone-900"
-            >Workspace</.link>
-            <.link
-              navigate={~p"/users/settings"}
-              class="block rounded-lg px-3 py-2 text-sm text-stone-600 hover:bg-stone-200/60"
-            >Account settings</.link>
-          </nav>
-          <.link
-            href={~p"/users/log-out"}
-            method="delete"
-            class="mt-auto pt-10 text-sm text-stone-600"
-          >Log out</.link>
+      <div id="workspace" class="learning-workspace">
+        <aside class="workspace-nav" aria-label="Workspace navigation">
+          <h2>Your space</h2>
+          <a href="#conversation" aria-current="page"><.icon
+            name="hero-chat-bubble-left-right"
+            class="size-5"
+          />Conversation</a>
+          <a href="#profile-panel"><.icon name="hero-user" class="size-5" />Skill profile</a>
+          <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-5" />Account settings</.link>
+          <p class="workspace-nav-note">Start with what you know.<br />Build from there.</p>
         </aside>
-        <section
-          class="flex flex-col justify-center px-8 py-16 md:px-16"
-          aria-labelledby="workspace-title"
-        >
-          <p class="text-xs font-semibold uppercase tracking-widest text-stone-500">
-            Welcome to Gu!des
-          </p>
-          <h1
-            id="workspace-title"
-            class="mt-4 max-w-lg text-4xl leading-tight font-medium tracking-tight text-stone-900"
-          >
-            A clear next step.<br />Built around you.
-          </h1>
-          <p class="mt-5 max-w-lg text-base leading-7 text-stone-600">
-            Your account is ready. This first preview lets you test sign-in, account settings and logout. Skill discovery and your learning conversation are being built next.
-          </p>
-          <div class="mt-8 border-t border-stone-200 pt-6 text-sm text-stone-500">
-            Foundation preview · No learning path has been created yet.
+        <section id="conversation" class="conversation-pane" aria-labelledby="conversation-title">
+          <header class="conversation-header">
+            <h1 id="conversation-title">Find your starting point</h1><p>
+              Your conversation with Gu!des
+            </p>
+          </header>
+          <div class="conversation-thread">
+            <div class="guide-message">
+              <span class="guide-avatar" aria-hidden="true">G!</span><div>
+                <strong>Your guide</strong><p>
+                  What have you worked with so far? Tell me about your skills, a project, or something you're just starting to learn.
+                </p><p class="message-note">
+                  Use your own words. You can review every suggested skill before saving it.
+                </p>
+              </div>
+            </div>
+            <div id="requests" phx-update="stream">
+              <article
+                :for={{dom_id, request} <- @streams.requests}
+                id={dom_id}
+                class="conversation-turn"
+              >
+                <div class="learner-message">
+                  <strong>You</strong><p>{request.context["text"]}</p>
+                </div>
+                <div class="guide-message">
+                  <span class="guide-avatar" aria-hidden="true">G!</span><div>
+                    <strong>Your guide</strong>
+                    <%= case request.status do %>
+                      <% "ready" -> %>
+                        <p class="agent-content">{request.result["question"]}</p>
+                        <div class="skill-suggestions">
+                          <button
+                            :for={{skill, i} <- Enum.with_index(request.result["skills"])}
+                            type="button"
+                            phx-click="use_suggestion"
+                            phx-value-request={request.id}
+                            phx-value-index={i}
+                          >{skill["name"]}<.icon name="hero-plus-small" class="size-4" /></button>
+                        </div>
+                        <p class="message-note">
+                          Suggested skills · select to add to your draft. Level stays unconfirmed.
+                        </p>
+                      <% "failed" -> %>
+                        <p role="status">
+                          <%= if request.error_category == "disabled" do %>
+                            Your message is saved. Live AI is not connected in this preview. You can add and confirm your skills in the profile panel.
+                          <% else %>
+                            Your message is saved, but your guide couldn't respond. Add your skills manually in the profile panel, or try again.
+                          <% end %>
+                        </p>
+                        <button
+                          class="text-action"
+                          type="button"
+                          phx-click="retry"
+                          phx-value-id={request.id}
+                          disabled={@busy}
+                        >Try again</button>
+                      <% _ -> %>
+                        <p role="status">Your message is saved. Your guide is working…</p>
+                    <% end %>
+                  </div>
+                </div>
+              </article>
+            </div>
           </div>
+          <.form
+            for={@discovery_form}
+            id="discovery-form"
+            phx-hook="SavedForm"
+            phx-submit="send"
+            class="conversation-composer"
+          >
+            <.input
+              field={@discovery_form[:text]}
+              type="textarea"
+              label="Message your guide"
+              placeholder="For example: I've built a few projects with Postgres…"
+              maxlength="20000"
+              required
+            />
+            <div>
+              <span>Only sent messages are saved.</span><.button
+                disabled={@busy}
+                phx-disable-with="Sending…"
+              >Send message <.icon name="hero-arrow-up" class="size-4" /></.button>
+            </div>
+          </.form>
         </section>
+        <aside id="profile-panel" class="profile-pane" aria-labelledby="profile-title">
+          <header>
+            <h2 id="profile-title">Your skill profile</h2><span role="status">{if @dirty,
+              do: "Unsaved changes",
+              else: if(@profile, do: "Saved", else: "Draft")}</span>
+          </header>
+          <p>
+            Review suggestions here, or add a skill yourself. You can keep working here if AI is unavailable.
+          </p>
+          <ul id="profile-skills" class="profile-skill-list">
+            <li :for={{skill, i} <- Enum.with_index(@skills)}>
+              <div>
+                <strong>{skill["name"]}</strong>
+                <.form
+                  for={%{}}
+                  id={"level-form-#{i}"}
+                  phx-change="change_level"
+                  class="skill-level-form"
+                >
+                  <input type="hidden" name="index" value={i} />
+                  <.input
+                    id={"skill-level-#{i}"}
+                    name="level"
+                    value={skill["level"]}
+                    type="select"
+                    label={"Level for #{skill["name"]}"}
+                    options={[
+                      {"Not sure yet", "unknown"},
+                      {"Beginner", "beginner"},
+                      {"Intermediate", "intermediate"},
+                      {"Advanced", "advanced"}
+                    ]}
+                  />
+                </.form><small>{skill["level"]} · {if skill["skill_id"],
+                  do: "taxonomy",
+                  else: "custom"}</small>
+              </div><button
+                type="button"
+                phx-click="remove_skill"
+                phx-value-index={i}
+                aria-label={"Remove #{skill["name"]}"}
+              ><.icon name="hero-x-mark" class="size-4" /></button>
+            </li>
+          </ul>
+          <p :if={@skills == []} class="profile-empty">No skills added yet.</p>
+          <.form
+            for={@skill_form}
+            id="skill-form"
+            phx-hook="SavedForm"
+            phx-submit="add_skill"
+            phx-change="search"
+          >
+            <.input
+              field={@skill_form[:name]}
+              label="Add or search skills"
+              required
+              maxlength="120"
+              phx-debounce="250"
+            />
+            <div class="skill-suggestions">
+              <button
+                :for={skill <- @matches}
+                type="button"
+                phx-click="add_taxonomy"
+                phx-value-id={skill["id"]}
+              >{skill["name"]}</button>
+            </div>
+            <.input
+              field={@skill_form[:level]}
+              type="select"
+              label="Your level"
+              options={[
+                {"Not sure yet", "unknown"},
+                {"Beginner", "beginner"},
+                {"Intermediate", "intermediate"},
+                {"Advanced", "advanced"}
+              ]}
+            />
+            <.button class="secondary-action">Add skill</.button>
+          </.form>
+          <.form
+            for={@profile_form}
+            id="profile-form"
+            phx-submit="confirm_profile"
+            phx-change="profile_changed"
+          >
+            <.input
+              field={@profile_form[:experience]}
+              type="textarea"
+              label="Your experience"
+              maxlength="3000"
+              placeholder="What have you tried or built?"
+            />
+            <.input
+              field={@profile_form[:goal]}
+              type="textarea"
+              label="Your goal or interests"
+              maxlength="2000"
+              placeholder="A role, a project, a new stack—or still exploring."
+            />
+            <.button phx-disable-with="Saving…">Confirm profile</.button>
+          </.form>
+          <p class="message-note">Your profile stays available when your guide is offline.</p>
+        </aside>
       </div>
     </Layouts.app>
     """

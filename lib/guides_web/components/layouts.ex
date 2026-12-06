@@ -98,8 +98,10 @@ defmodule GuidesWeb.Layouts do
         </div>
       </section>
       <section class="auth-form-pane" aria-label="Your account">
+        <.link href={~p"/"} class="auth-mobile-brand">Gu!des.</.link>
         <div class="auth-form-content">{render_slot(@inner_block)}</div>
         <p class="auth-account-note">Your learning. Your pace. Your space.</p>
+        <button type="button" class="auth-motion-toggle" aria-pressed="false" data-motion-toggle>Reduce motion</button>
       </section>
     </main>
     <.flash_group flash={@flash} />

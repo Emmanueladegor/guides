@@ -4,9 +4,11 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.1.0 foundation
+## Current version: 0.2.0 workspace preview
 
-Registration, local email confirmation/login, optional passwords through account settings, logout, protected workspace and health endpoint are implemented. Learning profiles, AI conversation, roadmaps and lessons are not implemented yet. This is a testable foundation, not the finished hackathon entry.
+Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. Generated goals, gaps, roadmaps and lessons are still being built.
+
+**Live AI is intentionally disconnected.** The default `DisabledProvider` never makes network calls, even when API environment variables exist. Fake providers run only in automated tests. The production OpenAI adapter is implemented but not enabled or live-verified.
 
 ## Run locally
 
@@ -19,6 +21,7 @@ brew install elixir postgresql@17
 brew services start postgresql@17
 mix local.hex --force
 mix local.rebar --force
+npm ci --prefix assets
 mix setup
 mix phx.server
 ```
@@ -30,8 +33,11 @@ Open http://localhost:4000. Local PostgreSQL defaults to the current operating-s
 1. Open `/users/register` and enter a test email address.
 2. Open http://localhost:4000/dev/mailbox in another tab. Local development captures mail here instead of sending it externally.
 3. Follow the confirmation link and confirm the account.
-4. Open `/workspace`; try account settings and logout.
-5. Revisit `/workspace` after logout: it must redirect to login.
+4. Open `/workspace`, send a message and observe the explicit AI-disabled fallback.
+5. Search for a taxonomy skill or enter a custom skill, choose its level, add experience/goal intent and confirm the profile.
+6. Reload: the saved profile and recent message history should remain. Unsaved profile edits are labelled.
+7. Test the Reduce motion control on login/signup; then try account settings and logout.
+8. Revisit `/workspace` after logout: it must redirect to login.
 
 Development mailbox and dashboard routes are not enabled in production. No real email provider or hosted deployment has been configured yet. Production requires database credentials, `SECRET_KEY_BASE`, host settings and a real mail delivery adapter. Local signing keys change on restart unless configured, so you may need to log in again.
 
@@ -59,4 +65,4 @@ mix assets.build
 Work is delivered in normal commits on `feat/learning-workspace`; history is not squashed or rewritten. Never include secrets, personal account identities or unsanitized agent logs in submission artifacts.
 
 ### Frontend dependencies
-Run `npm ci --prefix assets` before `mix assets.build`. Auth uses GSAP and Lenis with reduced-motion support. The latest auth design has passed compilation and regression tests; browser motion verification is pending.
+Run `npm ci --prefix assets` before `mix assets.build`. Auth uses GSAP and Lenis with reduced-motion support. Desktop (1440px) and mobile (390px) layouts, scroll-linked motion, manual reduced-motion switching, auth navigation and local email signup were browser-tested. Live OS preference switching remains untested; an unattributed browser MutationObserver console error remains under investigation. See [verification notes](docs/qa-checklist.md).

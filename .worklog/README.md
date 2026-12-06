@@ -44,4 +44,18 @@
 - Decision: use an ultramarine/citrus editorial auth layout with self-hosted DM Sans.
 - Why: distinct identity while preserving standard, stable auth controls.
 - Motion: GSAP DrawSVG and ScrollTrigger; Lenis shares one ticker with teardown and reduced-motion handling.
-- Validation: asset build succeeded; 126 tests passed. Browser inspection timed out; visual and interaction verification remain pending.
+- Initial validation: asset build succeeded; 126 tests passed. Browser inspection initially timed out.
+- Follow-up: browser auth flow and manual motion control verified; D6 supersedes the initial palette.
+
+## D5 — Profile confirmation and build-only AI
+- Decision: persist account-owned skill profiles with optimistic versions and explicit confirmation; taxonomy remains read-only.
+- Why: synonyms and custom skills must be reviewable, and stale tabs must not overwrite newer work.
+- Agent role: implement and test contexts, streamed request history, confirmation and failure fallback.
+- User steering: live LLM integration comes last; DisabledProvider prevents network calls even if credentials exist.
+- Validation: profile tests failed before implementation; browser verified signup, saved message failure, manual taxonomy skill and profile reload.
+
+## D6 — Gamma color reference
+- Decision: user requested colors from https://gamma.app/. Sampled live CSS: navy #002253, action #0540ad, vivid blue #0740df, sky #63acf7, cream #faf9f5.
+- Why: use the requested reference palette while preserving Gu!des layouts and accessible stationary controls.
+- Motion: manual reduction removes Lenis/GSAP styles and persists across auth navigation; re-enabling restores scroll movement. OS preference switching not browser-emulated.
+- Final milestone validation: 133 tests pass; asset build and diff checks pass. Desktop/mobile captures reviewed; no material visual regressions. See docs/qa-checklist.md for limits.

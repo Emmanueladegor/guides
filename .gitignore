@@ -42,3 +42,6 @@ npm-debug.log
 
 
 .superpowers/
+
+# Local browser review evidence is not part of the public application.
+.impeccable/review/

@@ -7,6 +7,26 @@ gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin)
 
 export default {
   mounted() {
+    this.toggle = this.el.querySelector("[data-motion-toggle]")
+    this.preference = window.matchMedia("(prefers-reduced-motion: reduce)")
+    this.manualReduced = localStorage.getItem("guides-reduced-motion") === "true"
+    this.refreshMotion = () => {
+      this.media?.revert()
+      const reduced = this.manualReduced || this.preference.matches
+      this.toggle.setAttribute("aria-pressed", String(reduced))
+      this.toggle.textContent = reduced ? "Reduced motion on" : "Reduce motion"
+      if (!reduced) this.startMotion()
+    }
+    this.onToggle = () => {
+      this.manualReduced = !this.manualReduced
+      localStorage.setItem("guides-reduced-motion", String(this.manualReduced))
+      this.refreshMotion()
+    }
+    this.toggle.addEventListener("click", this.onToggle)
+    this.preference.addEventListener("change", this.refreshMotion)
+    this.refreshMotion()
+  },
+  startMotion() {
     this.media = gsap.matchMedia()
     this.media.add("(prefers-reduced-motion: no-preference)", () => {
       const q = gsap.utils.selector(this.el)
@@ -31,5 +51,9 @@ export default {
       }
     }, this.el)
   },
-  destroyed() { this.media?.revert() }
+  destroyed() {
+    this.media?.revert()
+    this.toggle.removeEventListener("click", this.onToggle)
+    this.preference.removeEventListener("change", this.refreshMotion)
+  }
 }
