@@ -17,7 +17,7 @@ defmodule GuidesWeb.LearningComponents do
         name="hero-chart-bar"
         class="size-4"
       /> Progress</.link>
-      <.link navigate={~p"/workspace#profile-panel"}><.icon name="hero-user-circle" class="size-4" />
+      <.link navigate={~p"/workspace?panel=profile"}><.icon name="hero-user-circle" class="size-4" />
       Skill profile</.link>
       <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-4" /> Settings</.link>
       <p class="workspace-nav-note">One next step.<br />At your own pace.</p>

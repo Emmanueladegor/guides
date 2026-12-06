@@ -7,13 +7,22 @@ defmodule GuidesWeb.WorkspaceLive do
     if connected?(socket), do: AI.subscribe(scope)
     profile = Profiles.get(scope)
     requests = AI.list_requests(scope)
+    path = Learning.current_path(scope)
+
+    progress =
+      case path && Learning.progress(scope, path.id) do
+        {:ok, progress} -> progress
+        _ -> nil
+      end
 
     {:ok,
      socket
      |> assign(
        page_title: "Your workspace",
        profile: profile,
-       learning_path: Learning.current_path(scope),
+       learning_path: path,
+       learning_progress: progress,
+       panel: "conversation",
        skills: if(profile, do: profile.skills, else: []),
        dirty: false,
        busy: Enum.any?(requests, &(&1.status in ["queued", "running"])),
@@ -34,6 +43,16 @@ defmodule GuidesWeb.WorkspaceLive do
      |> stream(:requests, requests)}
   end
 
+  def handle_params(params, _url, socket) do
+    panel = if params["panel"] in ["board", "profile"], do: params["panel"], else: "conversation"
+    {:noreply, assign(socket, panel: panel)}
+  end
+
+  def handle_event("show_panel", %{"panel" => panel}, socket)
+      when panel in ["board", "profile", "conversation"] do
+    {:noreply, assign(socket, panel: panel)}
+  end
+
   def handle_event("send", %{"discovery" => %{"text" => text}}, socket) do
     text = String.trim(text)
 
@@ -51,6 +70,7 @@ defmodule GuidesWeb.WorkspaceLive do
            socket
            |> stream_insert(:requests, request)
            |> push_event("reset-saved-form", %{id: "discovery-form"})
+           |> push_event("conversation-saved", %{})
            |> assign(
              busy: true,
              request_key: Ecto.UUID.generate(),
@@ -230,14 +250,38 @@ defmodule GuidesWeb.WorkspaceLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div id="workspace" phx-hook="LearningMotion" class="learning-workspace">
+      <div
+        id="workspace"
+        phx-hook="LearningMotion"
+        class="learning-workspace conversation-workspace"
+        data-panel={@panel}
+      >
         <aside class="workspace-nav" aria-label="Workspace navigation">
           <h2>Your space</h2>
-          <a href="#conversation" aria-current="page"><.icon
+          <button
+            type="button"
+            phx-click="show_panel"
+            phx-value-panel="conversation"
+            aria-label="Show conversation"
+            aria-pressed={@panel == "conversation"}
+          ><.icon
             name="hero-chat-bubble-left-right"
             class="size-5"
-          />Conversation</a>
-          <a href="#profile-panel"><.icon name="hero-user" class="size-5" />Skill profile</a>
+          />Conversation</button>
+          <button
+            type="button"
+            id="show-board"
+            phx-click="show_panel"
+            phx-value-panel="board"
+            aria-pressed={@panel == "board"}
+          ><.icon name="hero-squares-2x2" class="size-5" />Learning board</button>
+          <button
+            type="button"
+            id="show-profile"
+            phx-click="show_panel"
+            phx-value-panel="profile"
+            aria-pressed={@panel == "profile"}
+          ><.icon name="hero-user" class="size-5" />Skill profile</button>
           <.link navigate={~p"/roadmap"}><.icon name="hero-map" class="size-4" /> Learning path</.link>
           <.link navigate={~p"/progress"}><.icon name="hero-chart-bar" class="size-4" /> Progress</.link>
           <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-5" />Account settings</.link>
@@ -245,11 +289,18 @@ defmodule GuidesWeb.WorkspaceLive do
         </aside>
         <section id="conversation" class="conversation-pane" aria-labelledby="conversation-title">
           <header class="conversation-header">
-            <h1 id="conversation-title">Find your starting point</h1><p>
-              Your conversation with Gu!des
+            <h1 id="conversation-title">Your learning conversation</h1><p>
+              Saved to your workspace · AI disconnected
             </p>
           </header>
-          <div class="conversation-thread">
+          <div
+            id="conversation-thread"
+            phx-hook="ConversationThread"
+            class="conversation-thread"
+            tabindex="0"
+            aria-label="Conversation messages"
+            data-lenis-prevent
+          >
             <div class="guide-message">
               <span class="guide-avatar" aria-hidden="true">G!</span><div>
                 <strong>Your guide</strong><p>
@@ -310,8 +361,10 @@ defmodule GuidesWeb.WorkspaceLive do
                           type="button"
                           phx-click="retry"
                           phx-value-id={request.id}
-                          disabled={@busy}
-                        >Try again</button>
+                          disabled={@busy || request.error_category == "disabled"}
+                        >{if request.error_category == "disabled",
+                          do: "AI connection pending",
+                          else: "Try again"}</button>
                       <% _ -> %>
                         <p role="status">Your message is saved. Your guide is working…</p>
                     <% end %>
@@ -343,7 +396,67 @@ defmodule GuidesWeb.WorkspaceLive do
             </div>
           </.form>
         </section>
-        <aside id="profile-panel" class="profile-pane" aria-labelledby="profile-title">
+        <aside
+          id="learning-board"
+          class="profile-pane learning-board"
+          aria-labelledby="board-title"
+          hidden={@panel == "profile"}
+          data-lenis-prevent
+        >
+          <header>
+            <h2 id="board-title">Learning board</h2><span>Saved items</span>
+          </header>
+          <section class="board-section">
+            <h3>Your goal</h3><p>
+              {if @profile && @profile.goal != "", do: @profile.goal, else: "No confirmed goal yet"}
+            </p><p class="message-note">
+              Your confirmed intent. AI goal suggestions will come when connected.
+            </p>
+          </section>
+          <section class="board-section">
+            <h3>Skill profile</h3><p>
+              {if @profile,
+                do:
+                  "#{length(@profile.skills)} confirmed #{if length(@profile.skills) == 1, do: "skill", else: "skills"}",
+                else: "No confirmed profile yet"}
+            </p><ul class="board-skills">
+              <li :for={skill <- if(@profile, do: @profile.skills, else: [])}>
+                {skill["name"]}<span>{skill["level"]}</span>
+              </li>
+            </ul><button class="text-action" phx-click="show_panel" phx-value-panel="profile">Review your profile</button>
+          </section>
+          <section class="board-section">
+            <h3>Learning path</h3>
+            <%= if @learning_path do %>
+              <.link navigate={~p"/roadmap/#{@learning_path.id}"} class="board-path"><.icon
+                name="hero-map"
+                class="size-5"
+              /><span>{@learning_path.title}<small>Authored sample · AI disconnected</small></span><.icon
+                name="hero-arrow-up-right"
+                class="size-4"
+              /></.link>
+              <%= if @learning_progress do %>
+                <p id="board-progress">
+                  {@learning_progress.completed} of {@learning_progress.total} steps complete
+                </p>
+                <.link navigate={~p"/progress"} class="text-action">View progress</.link>
+              <% else %>
+                <p class="message-note">Draft · review and accept before learning.</p>
+              <% end %>
+            <% else %>
+              <p class="message-note">
+                A personal path needs AI. You can explore the labelled sample while disconnected.
+              </p><.link navigate={~p"/roadmap"} class="text-action">Explore sample path</.link>
+            <% end %>
+          </section>
+        </aside>
+        <aside
+          id="profile-panel"
+          class="profile-pane"
+          aria-labelledby="profile-title"
+          hidden={@panel != "profile"}
+          data-lenis-prevent
+        >
           <header>
             <h2 id="profile-title">Your skill profile</h2><span role="status">{if @dirty,
               do: "Unsaved changes",

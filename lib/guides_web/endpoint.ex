@@ -31,9 +31,17 @@ defmodule GuidesWeb.Endpoint do
   # :code_reloader configuration of your endpoint.
   if code_reloading? do
     socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
-    plug Phoenix.LiveReloader
+    plug :browser_live_reload
     plug Phoenix.CodeReloader
     plug Phoenix.Ecto.CheckRepoStatus, otp_app: :guides
+
+    # The embedded preview browser reports an observer error in the hidden reload
+    # frame. Keep server code reload, and let developers opt into browser reload.
+    defp browser_live_reload(conn, opts) do
+      if System.get_env("GUIDES_BROWSER_RELOAD") == "1",
+        do: Phoenix.LiveReloader.call(conn, opts),
+        else: conn
+    end
   end
 
   plug Phoenix.LiveDashboard.RequestLogger,

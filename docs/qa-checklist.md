@@ -31,3 +31,11 @@
 - Responsive measurement: viewport and document widths both 1440px on desktop and 390px on mobile; browser viewport override compensated for existing browser zoom. Temporary overrides reset afterward.
 - Light/dark states remained readable; persistent preference and reduced-motion control verified. Roadmap photo transform changed during actual scroll. Active navigation styling now differs from hover.
 - Checks: 150 Elixir tests, 2 JavaScript hook tests, format/compile checks and asset build pass. Browser console continues to report an unattributed MutationObserver error; no source location or flow interruption observed. Physical phone input and OS preference changes remain unverified.
+
+## Console investigation and conversation workspace — v0.6
+- Reproduced the observer error with the hidden Phoenix browser-reload iframe enabled. Removed it: no new error. Restored it: a fresh error appeared. Neither the bundled app JavaScript nor the Phoenix frame code contains MutationObserver calls; the early page-level error listener did not capture the error. Underlying browser integration source is not identified.
+- Development workaround: browser reload frame is opt-in (GUIDES_BROWSER_RELOAD=1). Server code compilation/reload stays available. Refresh the browser manually after changes. Production does not include this frame.
+- A fresh tab on `/workspace` had zero error logs after mount, message submission and worker update. Old errors remain in the original tab's accumulated history.
+- Desktop: persistent sidebar, scrollable conversation, stationary composer, saved learning board; message submission follows latest saved request. Mobile at measured 390px: no horizontal overflow, Conversation/Board/Profile switching and dark mode verified. Profile draft survives panel switches; reload intentionally restores confirmed data.
+- Saved board numbers come from account-scoped contexts. Automated coverage includes active path summary, draft retention and direct profile links. 152 Elixir and 3 JS tests pass; assets build.
+- Actual provider calls, generated gaps/goals/content, physical touch keyboard and live OS preference switching remain unverified.

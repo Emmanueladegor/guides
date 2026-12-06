@@ -91,3 +91,12 @@
 - Validation: 150 Elixir tests and 2 JavaScript navigation tests pass; assets build. Browser replay verified heading focus/visibility on desktop and mobile, with motion enabled and reduced.
 - Full journey: workspace → roadmap → classroom → progress at measured 1440px and 390px; saved exercise/quiz/completion, reopening/history, question reload, themes and scroll-linked photography checked. No measured page overflow.
 - Limits: real device touch/keyboard and live OS preference changes untested. Unattributed MutationObserver console errors persist without observed flow failure. LLM remains disconnected.
+
+## D11 — Local console isolation and conversation workspace
+- Diagnostic: no MutationObserver usage in the app bundle; script-free JSON/plain HTML controls were clean. Removing Phoenix's hidden browser-reload frame stopped new errors; restoring it reproduced the error. An early page error listener did not receive it, so the underlying browser/frame integration stack remains unidentified.
+- Mitigation: automatic browser reload is opt-in with GUIDES_BROWSER_RELOAD=1; server code reload remains enabled. This affects development only. No errors are suppressed and production behavior is unchanged.
+- Workspace: preserve the approved palette, add an independently scrolling central conversation with stationary composer, persistent left navigation and a saved learning board on the right. Mobile switches between conversation/board/profile.
+- Board uses account-owned saved goal intent, skills, path and progress; it never fabricates AI goals or gaps. Profile panel switches retain unsaved edits; direct profile links open the editor.
+- New messages follow the bottom; reading earlier messages does not trigger an automatic jump. Disabled AI requests show connection pending instead of a futile retry.
+- Verification: 152 Elixir tests and 3 JavaScript tests pass; assets build. Browser checked desktop/mobile panels, saved message follow, profile draft retention and dark mode. Fresh workspace tab has no console errors with reload frame disabled.
+- Remaining live AI work: goal suggestions, editable generated gaps, personalized path/lesson generation, tutor and real provider failure evaluation. User explicitly keeps the LLM disconnected.

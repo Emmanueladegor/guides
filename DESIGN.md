@@ -143,3 +143,7 @@ The authenticated workspace extends the Gamma-derived base with a persistent con
 Light mode uses cream `#faf9f5`, navy `#002253` and action blue `#0540ad`. Dark mode uses canvas `#101b2b`, surface `#152338`, text `#e5efff` and action `#295dc4`. Lemon `#dbf58a` identifies roadmap artifacts; orange `#ffad76` highlights effort. Neither accent implies mastery.
 
 Display choice supports Light, Dark and System. Manual reduced motion respects the system preference and persists locally. LearningMotion owns scoped GSAP entrance, step-marker and photo ScrollTrigger effects; DisplayPreferences owns one Lenis instance with ticker teardown. Keep reading, typing and completion controls stable. Source photography and design references are documented in docs/design-references.md.
+
+
+## Conversation workspace — v0.6
+Keep the existing Gamma-derived palette and motion language. The desktop workspace uses a persistent left rail, a central independently scrolling message history above a stationary composer, and a right learning board. The board contains only saved account data and links to learning artifacts. Profile editing replaces that right panel; drafts remain mounted during switches. Mobile presents one content panel at a time with explicit Conversation, Learning board and Skill profile controls. Native nested scrolling protects message reading and text entry from root smooth scrolling.

@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.5.1 learning workspace preview
+## Current version: 0.6.0 conversation workspace preview
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -81,4 +81,12 @@ On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its
 
 Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
 
-Release checks: 150 Elixir tests and 2 JavaScript navigation tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+Release checks: 152 Elixir tests and 3 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+
+### Conversation workspace (v0.6)
+`/workspace` now keeps navigation on the left, conversation and composer in the center, and a saved learning board on the right. Switch to Skill profile to edit; switching panels preserves unsaved drafts. On mobile, use Conversation, Learning board and Skill profile to switch views. `/workspace?panel=profile` opens the editor directly.
+
+The board shows confirmed goal intent, skills, sample path and current progress. It does not substitute authored goals or gaps for AI generation. AI stays disconnected.
+
+### Local browser reload
+Server code reload remains active. Automatic browser refresh is off by default because the embedded preview browser emits an observer error around Phoenix's hidden live-reload iframe. Refresh manually after edits. Developers who want Phoenix browser live reload can start with `GUIDES_BROWSER_RELOAD=1 mix phx.server`; the embedded-browser error may return. This development workaround does not alter production behavior or suppress console errors. See the diagnostic evidence in `docs/qa-checklist.md`.
