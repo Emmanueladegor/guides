@@ -11,9 +11,8 @@ if [[ ! -t 0 ]]; then
   echo "Run this script in an interactive terminal; never put a key in command arguments."
   exit 1
 fi
-if [[ -z "${LLM_MODEL:-}" ]]; then
-  read -r -p "OpenAI model ID (must support structured outputs): " LLM_MODEL
-fi
+LLM_MODEL=gpt-5.4-mini
+echo "Testing guard: $5 total reserved allowance, maximum 100 paid attempts, shared across accounts."
 if [[ -z "${OPENAI_API_KEY:-}" ]]; then
   read -r -s -p "OpenAI API key (hidden input): " OPENAI_API_KEY
   printf '\n'

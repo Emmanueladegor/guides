@@ -14,7 +14,7 @@ Official references: [API quickstart](https://developers.openai.com/api/docs/qui
 
 1. Stop the existing Phoenix server. Do not run an old disabled worker and enabled worker against the same database.
 2. In a terminal at the repository root, run `./scripts/start-openai`.
-3. Enter a model ID available to the API project that supports Chat Completions structured outputs. Enter the API key at the hidden prompt. Neither value is written to a file by the launcher.
+3. The launcher selects gpt-5.4-mini for the verified testing limits. Enter the API key at the hidden prompt. Neither value is written to a file by the launcher.
 4. Open http://localhost:4000/workspace. The header must say OpenAI skill discovery enabled. Send a synthetic example such as “I know Postgres and have built small SQL projects.”
 5. Confirm a real follow-up and skill suggestions arrive. Select a suggestion, review the draft level, and save the profile. Reload to verify persistence.
 
@@ -29,3 +29,11 @@ To return to offline mode, stop the server and restart with AI_PROVIDER=disabled
 ## Verification status
 
 Mocked provider parsing/refusal/rate-limit tests and enabled-workspace regression checks pass. No live API call or account billing configuration has been verified yet. Enablement is not proof of connectivity.
+
+## $5 testing guard
+
+All OpenAI calls reserve five cents before transport from a database-wide $5 allowance (100 attempts maximum). Failed, timed-out and retried attempts retain reservations; actual billed usage will generally be lower. Reservations survive server restarts and account resets. Do not reset this table or start another database against the same API key during the testing allowance.
+
+The provider accepts only gpt-5.4-mini, caps the complete serialized request at 32,000 bytes and completion tokens at 2,000, uses default service tier and no paid tools. At the verified standard rates ($0.75 input / $4.50 output per million tokens), a conservative byte-based input bound plus framing allowance stays below five cents. Reverify pricing before changing models or increasing limits: https://developers.openai.com/api/docs/models/gpt-5.4-mini. This guard covers this app/database, not unrelated API usage or future provider price changes.
+
+Missing budget storage, exhausted allowance and unsupported models fail closed before network transport. Local tests mock all network calls. Live key entry and a paid smoke test remain pending. Never use the user's demo account for QA; use the separate local automation account or isolated test fixtures.

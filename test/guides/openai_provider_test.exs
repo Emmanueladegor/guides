@@ -1,17 +1,19 @@
 defmodule Guides.OpenAIProviderTest do
-  use ExUnit.Case, async: true
+  use Guides.DataCase, async: true
   alias Guides.AI.OpenAIProvider
 
   test "missing API key is an honest configuration failure" do
     assert {:error, :not_configured} =
              OpenAIProvider.generate("discover_skills", %{"text" => "SQL"},
                api_key: nil,
-               model: "test-model"
+               model: "gpt-5.4-mini"
              )
   end
 
   test "provider parses structured content without persisting provider response metadata" do
     Req.Test.stub(__MODULE__, fn conn ->
+      assert conn.body_params["max_completion_tokens"] == 2000
+
       Req.Test.json(conn, %{
         "choices" => [
           %{
@@ -28,7 +30,7 @@ defmodule Guides.OpenAIProviderTest do
     assert {:ok, %{"skills" => []}, %{"total_tokens" => 12}} =
              OpenAIProvider.generate("discover_skills", %{"text" => "SQL"},
                api_key: "test-only",
-               model: "test-model",
+               model: "gpt-5.4-mini",
                plug: {Req.Test, __MODULE__}
              )
   end
@@ -39,7 +41,7 @@ defmodule Guides.OpenAIProviderTest do
     assert {:error, :rate_limit} =
              OpenAIProvider.generate("discover_skills", %{"text" => "SQL"},
                api_key: "test-only",
-               model: "test-model",
+               model: "gpt-5.4-mini",
                plug: {Req.Test, __MODULE__}
              )
   end
@@ -52,8 +54,27 @@ defmodule Guides.OpenAIProviderTest do
     assert {:error, :refusal} =
              OpenAIProvider.generate("discover_skills", %{"text" => "SQL"},
                api_key: "test-only",
-               model: "test-model",
+               model: "gpt-5.4-mini",
                plug: {Req.Test, __MODULE__}
+             )
+  end
+
+  test "exhausted shared budget blocks transport" do
+    for _ <- 1..100, do: assert(:ok = Guides.AI.Budget.reserve())
+
+    assert {:error, :budget_exhausted} =
+             OpenAIProvider.generate("discover_skills", %{"text" => "SQL"},
+               api_key: "test-only",
+               model: "gpt-5.4-mini",
+               plug: {Req.Test, __MODULE__}
+             )
+  end
+
+  test "unpriced models cannot make a request" do
+    assert {:error, :unsupported_model} =
+             OpenAIProvider.generate("discover_skills", %{"text" => "SQL"},
+               api_key: "test-only",
+               model: "expensive-model"
              )
   end
 end

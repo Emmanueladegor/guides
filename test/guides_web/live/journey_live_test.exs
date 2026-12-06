@@ -38,4 +38,11 @@ defmodule GuidesWeb.JourneyLiveTest do
     view |> form("#journey-form", journey: %{skills: " "}) |> render_submit()
     assert has_element?(view, "[role=alert]", "Add a few skills")
   end
+
+  test "fresh accounts enter setup rather than a lesson", %{conn: conn} do
+    assert {:error, {:live_redirect, %{to: "/start"}}} = live(conn, "/continue")
+    {:ok, view, _} = live(conn, "/start")
+    assert has_element?(view, "#journey_skills")
+    refute has_element?(view, "#journey-recommendation")
+  end
 end

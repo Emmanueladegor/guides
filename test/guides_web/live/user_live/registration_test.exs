@@ -17,9 +17,8 @@ defmodule GuidesWeb.UserLive.RegistrationTest do
         conn
         |> log_in_user(user_fixture())
         |> live(~p"/users/register")
-        |> follow_redirect(conn, ~p"/")
 
-      assert {:ok, _conn} = result
+      assert {:error, {:redirect, %{to: "/continue"}}} = result
     end
 
     test "renders errors for invalid data", %{conn: conn} do

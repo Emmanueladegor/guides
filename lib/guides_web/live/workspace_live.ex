@@ -330,10 +330,13 @@ defmodule GuidesWeb.WorkspaceLive do
                         </p>
                       <% "failed" -> %>
                         <p role="status">
-                          <%= if request.error_category == "disabled" && !@discovery_enabled do %>
-                            Your message is saved. Live AI is not connected in this preview. You can add and confirm your skills in the profile panel.
-                          <% else %>
-                            Your message is saved, but your guide couldn't respond. Add your skills manually in the profile panel, or try again.
+                          <%= cond do %>
+                            <% request.error_category == "budget_exhausted" -> %>
+                              Your message is saved. The shared $5 testing allowance has been reserved. AI is paused; you can continue manually.
+                            <% request.error_category == "disabled" && !@discovery_enabled -> %>
+                              Your message is saved. Live AI is not connected in this preview. You can add and confirm your skills in the profile panel.
+                            <% true -> %>
+                              Your message is saved, but your guide couldn't respond. Add your skills manually in the profile panel, or try again.
                           <% end %>
                         </p>
                         <button

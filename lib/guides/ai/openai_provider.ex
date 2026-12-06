@@ -23,6 +23,8 @@ defmodule Guides.AI.OpenAIProvider do
       payload = %{
         model: model,
         store: false,
+        max_completion_tokens: 2000,
+        service_tier: "default",
         messages: [
           %{role: "system", content: prompt},
           %{
@@ -47,14 +49,17 @@ defmodule Guides.AI.OpenAIProvider do
       request_opts =
         if opts[:plug], do: Keyword.put(request_opts, :plug, opts[:plug]), else: request_opts
 
-      case Req.post(request_opts) do
-        {:ok, %{status: 200, body: body}} -> decode(body)
-        {:ok, %{status: 429}} -> {:error, :rate_limit}
-        {:ok, %{status: status}} when status in [401, 403] -> {:error, :authentication}
-        {:ok, %{status: status}} when status >= 500 -> {:error, :unavailable}
-        {:ok, _} -> {:error, :invalid_request}
-        {:error, %Req.TransportError{reason: :timeout}} -> {:error, :timeout}
-        {:error, _} -> {:error, :unavailable}
+      with :ok <- validate_cost_bounds(model, payload),
+           :ok <- Guides.AI.Budget.reserve() do
+        case Req.post(request_opts) do
+          {:ok, %{status: 200, body: body}} -> decode(body)
+          {:ok, %{status: 429}} -> {:error, :rate_limit}
+          {:ok, %{status: status}} when status in [401, 403] -> {:error, :authentication}
+          {:ok, %{status: status}} when status >= 500 -> {:error, :unavailable}
+          {:ok, _} -> {:error, :invalid_request}
+          {:error, %Req.TransportError{reason: :timeout}} -> {:error, :timeout}
+          {:error, _} -> {:error, :unavailable}
+        end
       end
     else
       {:error, :not_configured}
@@ -62,6 +67,14 @@ defmodule Guides.AI.OpenAIProvider do
   end
 
   def generate(_, _, _), do: {:error, :invalid_request}
+
+  defp validate_cost_bounds(model, payload) do
+    cond do
+      model != "gpt-5.4-mini" -> {:error, :unsupported_model}
+      byte_size(Jason.encode!(payload)) > 32_000 -> {:error, :input_too_large}
+      true -> :ok
+    end
+  end
 
   defp decode(%{"choices" => [%{"message" => %{"refusal" => refusal}} | _]})
        when is_binary(refusal), do: {:error, :refusal}
