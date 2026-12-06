@@ -145,3 +145,9 @@
 - User correction: remove colored textbox borders, reduce heavy blue, retain a left sidebar instead of horizontal navigation.
 - Choice: borderless soft-shadow inputs, neutral focus shadows, slate-blue actions and pale selected surfaces. Mobile mounts a compact left rail; expansion overlays content instead of squeezing it.
 - Verification: failing mobile-default hook test now passes. Browser checked vertical rail, expand/collapse, board → classroom, zero-width field borders, shadows, desktop layout and no mobile page overflow; no console errors observed. LLM remains disconnected.
+
+## D18 — Find saved classroom work by type
+- Ruling: refine saved evidence retrieval while provider-dependent features remain deferred under the user’s LLM-last instruction.
+- Choice: All, Exercises, Questions and Activity filters within the existing companion. Reads stay account/lesson scoped; switching lessons resets the filter. All writes refresh the selected category without changing saved evidence or progress semantics.
+- UX: native pressed buttons, wrapping controls, category-specific empty states; retain borderless fields, quiet colors and left sidebar.
+- Verification: failing filter test first, then 169 Elixir tests and 8 JS checks. Browser verified empty Questions, save → visible question, exercise isolation, expanded saved text, desktop/mobile layouts and no console errors or horizontal overflow. LLM remains disconnected.

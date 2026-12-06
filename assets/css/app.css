@@ -314,3 +314,8 @@ html[data-guides-theme="dark"]{--g-action:#506b8e;--g-soft:#233044;--g-highlight
 }
 
 .auth-fields .input:focus-visible{border:0;outline:0;box-shadow:0 4px 18px rgb(20 34 54 / .22)}
+
+.history-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.history-filters button{font-size:12px;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--g-muted);cursor:pointer}
+.history-filters button:hover,.history-filters button[aria-pressed="true"]{background:var(--g-highlight);color:var(--g-ink)}
+.history-filters button[aria-pressed="true"]{font-weight:650}

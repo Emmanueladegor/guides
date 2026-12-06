@@ -23,6 +23,7 @@ defmodule GuidesWeb.ClassroomLive do
            lesson_number: index + 1,
            error: nil,
            history_empty: entries == [],
+           history_filter: "all",
            page_title: data.step["title"],
            previous: if(index > 0, do: Enum.at(data.version.steps, index - 1)),
            next: Enum.at(data.version.steps, index + 1),
@@ -39,6 +40,13 @@ defmodule GuidesWeb.ClassroomLive do
         {:noreply, assign(socket, data: nil, error: reason)}
     end
   end
+
+  def handle_event("filter_history", %{"filter" => filter}, socket)
+      when filter in ["all", "evidence", "question", "activity"] do
+    {:noreply, socket |> assign(:history_filter, filter) |> refresh_history()}
+  end
+
+  def handle_event("filter_history", _, socket), do: {:noreply, socket}
 
   def handle_event("draft_evidence", %{"evidence" => %{"text" => text}}, socket),
     do: {:noreply, put_draft(socket, :evidence, text)}
@@ -86,7 +94,7 @@ defmodule GuidesWeb.ClassroomLive do
            client_id: params["operation_token"],
            expected_version: data.version.number
          }) do
-      {:ok, entry} ->
+      {:ok, _entry} ->
         {:ok, progress} = Learning.progress(socket.assigns.current_scope, data.path.id)
 
         {:noreply,
@@ -94,11 +102,10 @@ defmodule GuidesWeb.ClassroomLive do
          |> assign(
            completed: action == "complete",
            entry_key: Ecto.UUID.generate(),
-           progress: progress,
-           history_empty: false
+           progress: progress
          )
          |> stream(:outline, Enum.map(progress.steps, &Map.put(&1, :id, &1["key"])), reset: true)
-         |> stream_insert(:history, entry)
+         |> refresh_history()
          |> push_event("learning-completed", %{completed: action == "complete"})}
 
       _ ->
@@ -121,8 +128,8 @@ defmodule GuidesWeb.ClassroomLive do
       {:ok, entry} ->
         {:noreply,
          socket
-         |> assign(attempt: entry, entry_key: Ecto.UUID.generate(), history_empty: false)
-         |> stream_insert(:history, entry)}
+         |> assign(attempt: entry, entry_key: Ecto.UUID.generate())
+         |> refresh_history()}
 
       _ ->
         {:noreply,
@@ -135,6 +142,36 @@ defmodule GuidesWeb.ClassroomLive do
 
   def handle_event("coach", %{"coach" => %{"text" => text}} = params, socket),
     do: save_text(socket, text, :coach, params["operation_token"])
+
+  defp refresh_history(socket) do
+    entries = Learning.lesson_entries(socket.assigns.current_scope, socket.assigns.data.lesson.id)
+
+    filtered =
+      Enum.filter(entries, fn entry ->
+        case socket.assigns.history_filter do
+          "all" -> true
+          "activity" -> entry.kind in ["quiz", "completion", "reopened"]
+          kind -> entry.kind == kind
+        end
+      end)
+
+    socket
+    |> assign(:history_empty, filtered == [])
+    |> stream(:history, filtered, reset: true)
+  end
+
+  defp history_empty_message("all"),
+    do:
+      "Your saved exercises, questions and attempts will appear here. Drafts aren't submissions."
+
+  defp history_empty_message("evidence"),
+    do: "No exercises saved yet. Save your code or explanation after practicing."
+
+  defp history_empty_message("question"),
+    do: "No questions saved yet. Capture a question for later in your lesson companion."
+
+  defp history_empty_message("activity"),
+    do: "No activity yet. Quiz attempts and completion changes will appear here."
 
   defp put_draft(socket, kind, text) do
     if byte_size(text) > 20_000 do
@@ -161,11 +198,11 @@ defmodule GuidesWeb.ClassroomLive do
            text,
            token
          ) do
-      {:ok, entry} ->
+      {:ok, _entry} ->
         {:noreply,
          socket
-         |> stream_insert(:history, entry)
-         |> assign(entry_key: Ecto.UUID.generate(), history_empty: false)
+         |> refresh_history()
+         |> assign(entry_key: Ecto.UUID.generate())
          |> put_draft(kind, "")
          |> push_event("reset-saved-form", %{id: "#{kind}-form"})
          |> put_flash(
@@ -381,12 +418,29 @@ defmodule GuidesWeb.ClassroomLive do
               <summary>Lesson resources</summary><p>
                 This preview is complete without a video. Relevant YouTube discovery will be connected later.
               </p>
-            </details><h3>Your saved work</h3><p
+            </details><h3>Your saved work</h3>
+            <div class="history-filters" role="group" aria-label="Filter saved work">
+              <button
+                :for={
+                  {value, label} <- [
+                    {"all", "All"},
+                    {"evidence", "Exercises"},
+                    {"question", "Questions"},
+                    {"activity", "Activity"}
+                  ]
+                }
+                id={"history-filter-#{value}"}
+                type="button"
+                phx-click="filter_history"
+                phx-value-filter={value}
+                aria-pressed={to_string(@history_filter == value)}
+              >{label}</button>
+            </div><p
               :if={@history_empty}
               id="history-empty"
               class="history-empty"
             >
-              Your saved exercises, questions and attempts will appear here. Drafts aren't submissions.
+              {history_empty_message(@history_filter)}
             </p><div id="lesson-history" phx-update="stream">
               <div :for={{id, entry} <- @streams.history} id={id} class="history-entry">
                 <strong>{entry_label(entry.kind)}</strong><details

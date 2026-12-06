@@ -166,3 +166,6 @@ Saved evidence uses compact expandable details with wrapped, bounded code. Resto
 
 ## Borderless fields and left rail (v0.11.1)
 User correction supersedes the earlier mobile horizontal strip: navigation remains vertical at every breakpoint. Mobile starts compact, expands over content, and retains labelled controls. Text fields use offset soft shadows with stronger neutral focus shadows, no colored border. Slate-blue actions and pale neutral selected surfaces reduce visual weight.
+
+## Saved-work retrieval (v0.12)
+The classroom companion adds a small wrapping group of category buttons with explicit pressed state. Pale selected surfaces use existing tokens. Empty states explain how to add the missing kind of evidence; filtering never changes progress or implies AI review.

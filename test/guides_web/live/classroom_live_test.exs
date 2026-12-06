@@ -30,6 +30,31 @@ defmodule GuidesWeb.ClassroomLiveTest do
     assert render(resumed) =~ "My triple function"
   end
 
+  test "saved work filters keep new submissions visible in the right category", %{
+    conn: conn,
+    path: path
+  } do
+    {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+    view |> form("#evidence-form", evidence: %{text: "Exercise evidence"}) |> render_submit()
+    view |> form("#coach-form", coach: %{text: "Explain this example"}) |> render_submit()
+    view |> element("#history-filter-question") |> render_click()
+    assert has_element?(view, "#lesson-history", "Explain this example")
+    refute has_element?(view, "#lesson-history", "Exercise evidence")
+    view |> form("#evidence-form", evidence: %{text: "Second exercise"}) |> render_submit()
+    refute has_element?(view, "#lesson-history", "Second exercise")
+    view |> element("#history-filter-evidence") |> render_click()
+    assert has_element?(view, "#lesson-history", "Second exercise")
+    assert has_element?(view, "#history-filter-evidence[aria-pressed=true]")
+    view |> element("#history-filter-activity") |> render_click()
+    assert has_element?(view, "#history-empty", "No activity yet")
+    view |> element("#complete-step") |> render_click()
+    assert has_element?(view, "#lesson-history", "Completed")
+    refute has_element?(view, "#history-empty")
+    render_patch(view, "/learn/#{path.id}/pattern-matching")
+    assert has_element?(view, "#history-filter-all[aria-pressed=true]")
+    refute has_element?(view, "#lesson-history", "Exercise evidence")
+  end
+
   test "outline progress updates on completion and reopening", %{conn: conn, path: path} do
     {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
     assert has_element?(view, "#classroom-progress", "0 of 3")
