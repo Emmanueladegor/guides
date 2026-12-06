@@ -445,3 +445,30 @@ html[data-guides-theme="dark"]{--g-action:#506b8e;--g-soft:#233044;--g-highlight
 @media(max-width:850px){.tour-app{grid-template-columns:64px minmax(0,1fr)}.tour-sidebar{padding:20px 10px}.tour-brand{font-size:0;padding:0;margin-bottom:20px}.tour-brand::before{content:"G!";font-size:20px}.tour-brand>span,.tour-sidebar>div>span:not([class*="hero-"]),.tour-sidebar>p{display:none}.tour-sidebar>div{padding:12px;justify-content:center}.tour-scene{padding:28px}.tour-stage{padding:24px 24px 0}.landing-story header{align-items:flex-start;flex-direction:column;gap:24px}.landing-story header>p{max-width:540px}.story-row{grid-template-columns:32px minmax(0,1fr)}.story-row>div:last-child{grid-column:2;justify-content:flex-start;align-items:flex-start}.story-session{flex-direction:row;flex-wrap:wrap}.landing-close{margin-inline:24px}}
 @media(max-width:550px){.landing-page .app-header{padding:16px;gap:12px}.landing-page .app-header nav{font-size:12px;gap:12px}.landing-hero{padding:48px 20px 40px}.landing-hero>p{font-size:16px}.landing-welcome{font-size:12px;line-height:1.6}.landing-actions{gap:10px}.landing-primary,.landing-secondary{font-size:13px;padding:13px 16px}.product-tour{padding:0 12px}.tour-switcher{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:16px}.tour-switcher button{padding:10px;justify-content:center;font-size:12px}.tour-stage{padding:12px 8px 0;border-radius:16px 16px 0 0}.tour-app{grid-template-columns:44px minmax(0,1fr);min-height:580px}.tour-sidebar{padding:18px 4px}.tour-sidebar>div{padding:10px 6px}.tour-brand::before{font-size:17px}.tour-topline{padding:14px;font-size:10px;flex-direction:column;align-items:flex-start;gap:5px}.tour-topline>span:last-child{font-size:9px}.tour-scene{padding:24px 16px;min-height:520px}.tour-scene h2{font-size:23px}.tour-user-message{font-size:12px;padding:14px;line-height:1.7}.tour-guide-message{font-size:12px;gap:8px}.guide-avatar{width:26px;height:26px;font-size:11px}.tour-chips{gap:5px}.tour-chips>span{font-size:10px;padding:4px 8px}.tour-path-artifact{padding:14px;gap:10px}.tour-path-artifact strong{font-size:12px}.tour-path-artifact div>span{font-size:10px;line-height:1.5}.tour-composer{padding:14px;font-size:10px;gap:8px}.tour-route li{gap:10px;padding:20px 4px;flex-wrap:wrap}.tour-route li>div{min-width:120px}.tour-route li>span:last-child{margin-left:42px}.tour-route small{line-height:1.6}.tour-classroom pre{font-size:10px;padding:14px}.tour-evidence{gap:8px}.tour-evidence strong{font-size:12px}.tour-evidence p{font-size:11px;line-height:1.6}.landing-story{margin:64px auto;padding:0 24px}.landing-story header{margin-bottom:36px}.story-row{gap:16px;padding:30px 0}.story-row h3{font-size:20px}.story-row p{font-size:14px}.story-skill-pair{gap:8px;font-size:11px}.story-skill-pair>span{padding:10px!important}.landing-close{margin:0 12px 16px;padding:56px 20px}.landing-footer{padding:24px;flex-wrap:wrap;gap:16px}.landing-footer>span{order:3;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.landing-primary,.landing-secondary{transition:none}.landing-primary:hover{transform:none}}
+
+/* Rich color roles: violet actions, evergreen progress, citrus highlights. */
+:root{--g-ink:#291c3c;--g-action:#7135cc;--g-canvas:#faf8fc;--g-surface:#fff;--g-soft:#f3eef9;--g-highlight:#e9dcfc;--g-muted:#665b74;--g-line:#e5dced;--g-lemon:#cfef75;--g-orange:#ffad6b;--g-success:#237448}
+html[data-guides-theme="dark"]{--g-ink:#f3ebff;--g-action:#8750d5;--g-canvas:#17121f;--g-surface:#211a2d;--g-soft:#30253e;--g-highlight:#49325f;--g-muted:#c7b9d6;--g-line:#493b58;--g-success:#86dca5}
+.guides-app .workspace-nav,.tour-sidebar{--g-ink:#faf5ff;--g-muted:#ded0ee;--g-soft:#482665;--g-line:#674582;--g-highlight:#70439b;background:linear-gradient(165deg,#4e246f,#301546);color:var(--g-ink);border-right:0}
+.guides-app .workspace-nav a[aria-current="page"],.guides-app .workspace-nav button[aria-pressed="true"],.guides-app .lesson-outline li a[aria-current="step"],.tour-sidebar .is-current{background:#d9f28e;color:#263916;box-shadow:0 3px 12px rgb(14 8 24 / .12)}
+.tour-sidebar>p>span{color:#d9f28e}.tour-sidebar .is-current{--g-muted:#405a26}
+.guides-app .workspace-nav .sidebar-toggle:hover{background:#70439b}
+.learning-button:hover{background:#5924a7}
+.landing-primary{background:var(--g-action);color:#fff;box-shadow:0 5px 16px rgb(90 39 155 / .2)}
+.landing-hero h1 span{color:var(--g-action)}
+.tour-stage{background:linear-gradient(125deg,#b499df,#e8d7f5 48%,#ffbb88)}
+html[data-guides-theme="dark"] .tour-stage{background:linear-gradient(125deg,#572b7c,#38234b 48%,#733c2d)}
+.tour-switcher button[aria-pressed="true"],.guide-avatar{background:var(--g-action);color:#fff}
+.tour-chips>span:nth-child(even){background:color-mix(in srgb,var(--g-orange) 30%,var(--g-surface))}
+.tour-node.done{background:#d9f2df;color:#205c39}
+.classroom-progress progress::-webkit-progress-value,.tour-progress progress::-webkit-progress-value{background:var(--g-success)}
+.classroom-progress progress::-moz-progress-bar,.tour-progress progress::-moz-progress-bar{background:var(--g-success)}
+.workspace-nav .classroom-progress{--g-success:#bce779}
+.tour-classroom pre{background:#2e1b41;color:#eee0ff}
+.landing-close{background:linear-gradient(120deg,#542278,#2e1744);color:#faf5ff}
+.landing-close p{color:#decbed}
+.story-number{color:var(--g-action);font-weight:650}
+.story-session{color:var(--g-success)}
+.board-resume{background:linear-gradient(140deg,var(--g-soft),color-mix(in srgb,var(--g-orange) 23%,var(--g-surface)))}
+.roadmap-resume{background:linear-gradient(120deg,var(--g-soft),color-mix(in srgb,var(--g-lemon) 25%,var(--g-surface)))}
+html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dark"] .story-number{color:#c49afa}

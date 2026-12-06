@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.17.0 public product tour
+## Current version: 0.18.0 rich workspace palette
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 

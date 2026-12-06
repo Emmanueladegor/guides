@@ -177,3 +177,8 @@
 - User requested an Attio-inspired app preview, GSAP/Lenis landing page, signed-in welcome and sun/moon-only display controls. Built a public LiveView homepage with four explicitly illustrative tour screens and account-aware signup/return actions.
 - Motion uses scoped GSAP cleanup and the existing single Lenis owner. Removed visible motion controls; OS reduced-motion still suppresses smoothing/animation. Optional-control guards prevent hook errors.
 - Verification: landing tests failed before implementation; 176 Elixir / 9 JS checks pass. Desktop/mobile tour, anchor focus, welcome and route return reviewed with no console errors or horizontal overflow. No live AI calls made or claimed.
+
+## D24 — Richer workspace color roles
+- User requested purple, green and orange. Violet owns actions, aubergine owns navigation, citrus marks selected destinations, green marks progress and orange warms highlights. Keep readable lesson surfaces and borderless fields.
+- Shared tokens cover light/dark modes; sidebar colors also apply to mobile and the illustrative public tour. No model integration changes.
+- Verification: 176 Elixir tests and asset build pass. Public tour reviewed on desktop and mobile in light/dark themes; no console errors or horizontal overflow observed. This pass changes presentation only.

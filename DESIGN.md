@@ -177,3 +177,6 @@ One shared navigation component maintains the same order across the workspace, g
 The landing page uses the existing type and slate/navy vocabulary at a larger scale. A pale citrus/sky stage frames an illustrative four-screen application tour; a dark navy closing section anchors the signup action. Tour screens are selected explicitly and contain no fake testimonials, live-response claims or account data. GSAP owns a single entrance sequence, a scroll-linked frame reveal and short scene transitions. DisplayPreferences remains the sole Lenis owner. Sun/moon replaces the three-mode control; visible motion switches are removed while system reduced motion and prior accessibility preferences remain respected.
 
 Finish review: desktop and narrow layouts inspected; tour selection, anchor focus, returning-user navigation and error-free route cleanup verified. No raster assets introduced. Direction achieved for this release; real AI behavior remains subject to API setup and implementation.
+
+## Workspace palette — v0.18
+User-selected rich violet actions and aubergine navigation, citrus selection, green progress, and orange highlights. Light reading surfaces stay neutral; dark mode uses plum surfaces. Fields retain borderless soft shadows. Navigation labels and icons communicate selection alongside color.
