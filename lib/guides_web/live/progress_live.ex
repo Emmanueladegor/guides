@@ -105,9 +105,7 @@ defmodule GuidesWeb.ProgressLive do
                         entry.inserted_at,
                         "%d %b %Y · %H:%M UTC"
                       )}</time>
-                    </div><p>{entry.step_key |> String.replace("-", " ")}</p><p :if={
-                      entry.kind == "quiz"
-                    }>
+                    </div><p>{entry.step_title}</p><p :if={entry.kind == "quiz"}>
                       {entry.score} / {entry.total} correct
                     </p><details :if={entry.text}>
                       <summary>View saved work</summary><pre>{entry.text}</pre>

@@ -304,6 +304,20 @@ defmodule Guides.Learning do
             }
         )
 
+      titles =
+        Repo.all(from v in PathVersion, where: v.path_id == ^path.id, order_by: v.number)
+        |> Enum.flat_map(& &1.steps)
+        |> Map.new(fn step -> {{step["key"], fingerprint(step)}, step["title"]} end)
+
+      history =
+        Enum.map(history, fn entry ->
+          Map.put(
+            entry,
+            :step_title,
+            Map.get(titles, {entry.step_key, entry.fingerprint}, "Earlier lesson")
+          )
+        end)
+
       states =
         history
         |> Enum.filter(&(&1.kind in ["completion", "reopened"]))

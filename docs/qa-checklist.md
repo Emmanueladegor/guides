@@ -81,3 +81,8 @@
 - Desktop: Questions empty state, save question immediately visible, Exercises excludes questions, All restores full history. Narrow layout: Questions and expanded saved text reviewed; left rail and borderless fields retained; no horizontal overflow.
 - No console errors observed. Viewport reset after requested 390px and 1440px checks. Physical touch/keyboard remains untested.
 - Automated: 169 Elixir tests, 8 JS tests and assets build. New test covers save while another category is selected, activity refresh on completion, and reset/isolation when changing lessons. LLM disconnected.
+
+## v0.13 manual roadmap revision
+- Desktop: edit estimate, review 50→55 minutes, accept version 2; existing 1/2 completion retained. Cancel leaves accepted version unchanged. Editor heading receives focus.
+- Mobile: editor cancellation and classroom continuation checked at 390px; document width 390px, textarea borders 0px with soft shadows. Left rail retained. No observed console errors; viewport reset.
+- Readable lesson names now appear in progress evidence. Automated cases cover changed criteria resetting current completion while preserving history, invalid estimates and stale-tab rejection. 172 Elixir / 8 JS tests pass; asset build passes.

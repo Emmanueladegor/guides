@@ -12,6 +12,8 @@ defmodule GuidesWeb.RoadmapLive do
          data: nil,
          unavailable: false,
          revision_changes: nil,
+         editing: false,
+         edit_form: to_form(%{}, as: :revision),
          resume_key: nil
        )}
 
@@ -41,7 +43,13 @@ defmodule GuidesWeb.RoadmapLive do
             %{
               removed: old_keys -- new_keys,
               added: new_keys -- old_keys,
-              retained: Enum.count(new_keys, &(&1 in old_keys))
+              retained: Enum.count(new_keys, &(&1 in old_keys)),
+              changed:
+                Enum.count(data.version.steps, fn step ->
+                  old = Enum.find(active.version.steps, &(&1["key"] == step["key"]))
+                  old && Learning.fingerprint(old) != Learning.fingerprint(step)
+                end),
+              before_minutes: Learning.total_minutes(active.version.steps)
             }
           end
 
@@ -55,6 +63,7 @@ defmodule GuidesWeb.RoadmapLive do
          socket
          |> assign(
            data: data,
+           editing: false,
            unavailable: false,
            revision_changes: changes,
            resume_key: resume_key
@@ -69,6 +78,65 @@ defmodule GuidesWeb.RoadmapLive do
 
       _ ->
         {:noreply, assign(socket, data: nil, unavailable: true)}
+    end
+  end
+
+  def handle_event("edit_path", _, %{assigns: %{data: %{path: %{source: "manual"}}}} = socket),
+    do: {:noreply, assign(socket, editing: true, edit_form: to_form(%{}, as: :revision))}
+
+  def handle_event("cancel_edit", _, socket), do: {:noreply, assign(socket, editing: false)}
+
+  def handle_event(
+        "save_revision",
+        %{"revision" => params},
+        %{assigns: %{data: %{path: %{source: "manual"}} = data}} = socket
+      ) do
+    steps =
+      Enum.map(data.version.steps, fn step ->
+        fields = Map.get(params, step["key"], %{})
+
+        minutes =
+          case Integer.parse(to_string(Map.get(fields, "minutes", step["minutes"]))) do
+            {value, ""} -> value
+            _ -> 0
+          end
+
+        step
+        |> Map.put("minutes", minutes)
+        |> Map.put("criteria", Map.get(fields, "criteria", step["criteria"]))
+      end)
+
+    cond do
+      steps == data.version.steps ->
+        {:noreply, put_flash(socket, :info, "No changes to review yet.")}
+
+      Learning.validate_steps(steps) != :ok ->
+        {:noreply,
+         socket
+         |> assign(:edit_form, to_form(params, as: :revision))
+         |> put_flash(
+           :error,
+           "Use 1–600 minutes and nonempty completion criteria (up to 3,000 characters) for each step."
+         )}
+
+      true ->
+        case Learning.draft_revision(
+               socket.assigns.current_scope,
+               data.path.id,
+               steps,
+               data.path.revision
+             ) do
+          {:ok, _} ->
+            {:noreply, push_patch(socket, to: ~p"/roadmap/#{data.path.id}")}
+
+          _ ->
+            {:noreply,
+             put_flash(
+               socket,
+               :error,
+               "This path changed in another session. Reload before revising it."
+             )}
+        end
     end
   end
 
@@ -183,11 +251,17 @@ defmodule GuidesWeb.RoadmapLive do
                 <section>
                   <div :if={@revision_changes} class="revision-preview" id="revision-preview">
                     <h2>Review this change</h2><p>
-                      This manual sample revision keeps {@revision_changes.retained} steps and removes {length(
+                      This revision keeps {@revision_changes.retained} steps and removes {length(
                         @revision_changes.removed
-                      )}. Saved work is preserved. Completed work counts only when its step and criteria are unchanged.
+                      )}. {@revision_changes.changed} steps have criteria changed. Saved work is preserved. Completed work counts only when its step and criteria are unchanged.
                     </p><p :if={@revision_changes.removed != []}>
                       Removed: {Enum.join(@revision_changes.removed, ", ")}
+                    </p><p>
+                      Effort: {@revision_changes.before_minutes} → {Learning.total_minutes(
+                        @data.version.steps
+                      )} minutes. After acceptance, progress is measured against {length(
+                        @data.version.steps
+                      )} steps.
                     </p><p>Your current path stays active until you accept this draft.</p><.link
                       navigate={~p"/progress"}
                       class="text-action"
@@ -217,6 +291,53 @@ defmodule GuidesWeb.RoadmapLive do
                       </details>
                     </li>
                   </ol>
+                  <section
+                    :if={@editing}
+                    class="path-editor"
+                    id="path-editor"
+                    phx-mounted={JS.focus(to: "#path-editor-title")}
+                  >
+                    <h2 id="path-editor-title" tabindex="-1">Adjust your practice plan</h2>
+                    <p>
+                      Change effort or completion criteria, then review before accepting. Changed criteria require fresh completion; earlier evidence stays in history.
+                    </p>
+                    <.form for={@edit_form} id="path-edit-form" phx-submit="save_revision">
+                      <fieldset :for={step <- @data.version.steps}>
+                        <legend>{step["title"]}</legend>
+                        <.input
+                          type="number"
+                          name={"revision[#{step["key"]}][minutes]"}
+                          id={"edit-minutes-#{step["key"]}"}
+                          label="Estimated minutes"
+                          value={
+                            get_in(@edit_form.params, [step["key"], "minutes"]) || step["minutes"]
+                          }
+                          min="1"
+                          max="600"
+                          required
+                        />
+                        <.input
+                          type="textarea"
+                          name={"revision[#{step["key"]}][criteria]"}
+                          id={"edit-criteria-#{step["key"]}"}
+                          label="You'll be done when"
+                          value={
+                            get_in(@edit_form.params, [step["key"], "criteria"]) || step["criteria"]
+                          }
+                          maxlength="3000"
+                          required
+                        />
+                      </fieldset>
+                      <div class="path-actions">
+                        <button class="learning-button" phx-disable-with="Saving draft…">Review changes</button><button
+                          type="button"
+                          id="cancel-path-edit"
+                          phx-click="cancel_edit"
+                          class="learning-button secondary"
+                        >Cancel</button>
+                      </div>
+                    </.form>
+                  </section>
                 </section><aside class="path-aside">
                   <figure class="study-photo">
                     <img
@@ -238,6 +359,12 @@ defmodule GuidesWeb.RoadmapLive do
                       else:
                         "Built from requirements you chose and your confirmed skill levels. Effort and completion criteria are yours. AI has not validated this plan."}
                   </p>
+                  <button
+                    :if={@data.path.source == "manual" && !@editing}
+                    id="edit-path"
+                    phx-click="edit_path"
+                    class="learning-button secondary"
+                  >Adjust this path</button>
                   <%= if @data.path.active_version == @data.version.number do %>
                     <p>Your accepted path is saved.</p><button
                       :if={@data.path.source == "preview" && length(@data.version.steps) > 1}
@@ -265,7 +392,11 @@ defmodule GuidesWeb.RoadmapLive do
                       phx-disable-with="Saving…"
                       class="learning-button"
                     >{if @revision_changes,
-                      do: "Accept revised sample",
+                      do:
+                        if(@data.path.source == "preview",
+                          do: "Accept revised sample",
+                          else: "Accept revised path"
+                        ),
                       else:
                         if(@data.path.source == "preview",
                           do: "Accept sample path",

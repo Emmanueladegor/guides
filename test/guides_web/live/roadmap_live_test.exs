@@ -19,6 +19,72 @@ defmodule GuidesWeb.RoadmapLiveTest do
     assert has_element?(roadmap, "#accepted-path")
   end
 
+  test "manual revision is reviewed before activation and changed criteria reset completion", %{
+    conn: conn,
+    user: user
+  } do
+    scope = Scope.for_user(user)
+    {:ok, path} = Learning.create_preview(scope)
+    path = Guides.Repo.update!(Ecto.Changeset.change(path, source: "manual"))
+    {:ok, %{version: version}} = Learning.get_path(scope, path.id)
+    {:ok, _} = Learning.accept_path(scope, path.id, version.id, 0)
+
+    {:ok, _} =
+      Learning.complete_step(scope, path.id, "values-and-functions", %{
+        client_id: "done",
+        expected_version: 1
+      })
+
+    {:ok, view, _} = live(conn, "/roadmap/#{path.id}")
+    view |> element("#edit-path") |> render_click()
+    view |> element("#cancel-path-edit") |> render_click()
+    refute has_element?(view, "#path-edit-form")
+    view |> element("#edit-path") |> render_click()
+
+    view
+    |> form("#path-edit-form",
+      revision: %{
+        "values-and-functions" => %{
+          "minutes" => "35",
+          "criteria" => "Explain and demonstrate immutable bindings"
+        }
+      }
+    )
+    |> render_submit()
+
+    assert has_element?(view, "#revision-preview", "criteria changed")
+    {:ok, active} = Learning.active_path(scope, path.id)
+    assert active.version.number == 1
+    view |> element("#accept-path") |> render_click()
+    {:ok, progress} = Learning.progress(scope, path.id)
+    assert progress.completed == 0
+    assert progress.total == 3
+  end
+
+  test "manual editor rejects invalid estimates and stale revisions", %{conn: conn, user: user} do
+    scope = Scope.for_user(user)
+    {:ok, path} = Learning.create_preview(scope)
+    Guides.Repo.update!(Ecto.Changeset.change(path, source: "manual"))
+    {:ok, data} = Learning.get_path(scope, path.id)
+    {:ok, view, _} = live(conn, "/roadmap/#{path.id}")
+    view |> element("#edit-path") |> render_click()
+
+    view
+    |> form("#path-edit-form", revision: %{"values-and-functions" => %{"minutes" => "0"}})
+    |> render_submit()
+
+    assert render(view) =~ "Use 1–600 minutes"
+    {:ok, unchanged} = Learning.get_path(scope, path.id)
+    assert unchanged.version.number == 1
+    {:ok, _} = Learning.draft_revision(scope, path.id, data.version.steps, data.path.revision)
+
+    view
+    |> form("#path-edit-form", revision: %{"values-and-functions" => %{"minutes" => "35"}})
+    |> render_submit()
+
+    assert render(view) =~ "changed in another session"
+  end
+
   test "foreign roadmap is unavailable", %{conn: conn} do
     {:ok, path} = Learning.create_preview(Guides.AccountsFixtures.user_scope_fixture())
     {:ok, view, _} = live(conn, "/roadmap/#{path.id}")

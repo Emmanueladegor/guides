@@ -319,3 +319,6 @@ html[data-guides-theme="dark"]{--g-action:#506b8e;--g-soft:#233044;--g-highlight
 .history-filters button{font-size:12px;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--g-muted);cursor:pointer}
 .history-filters button:hover,.history-filters button[aria-pressed="true"]{background:var(--g-highlight);color:var(--g-ink)}
 .history-filters button[aria-pressed="true"]{font-weight:650}
+
+.path-editor{margin-top:36px;padding-top:28px;border-top:1px solid var(--g-line)}.path-editor>p{font-size:14px;line-height:1.7;color:var(--g-muted);margin:12px 0 24px}.path-editor fieldset{padding:20px 0}.path-editor legend{font-weight:600;font-size:16px}.path-editor .input,.path-editor .textarea{width:100%;margin-bottom:16px}.path-editor .textarea{min-height:100px}.path-editor .label{color:var(--g-ink);font-size:12px}.path-aside>.learning-button{margin-bottom:16px}
+.guides-app .alert-info{background:var(--g-highlight);color:var(--g-ink);border:0;box-shadow:0 6px 24px rgb(20 34 54 / .12)}

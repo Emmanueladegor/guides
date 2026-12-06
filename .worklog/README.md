@@ -151,3 +151,8 @@
 - Choice: All, Exercises, Questions and Activity filters within the existing companion. Reads stay account/lesson scoped; switching lessons resets the filter. All writes refresh the selected category without changing saved evidence or progress semantics.
 - UX: native pressed buttons, wrapping controls, category-specific empty states; retain borderless fields, quiet colors and left sidebar.
 - Verification: failing filter test first, then 169 Elixir tests and 8 JS checks. Browser verified empty Questions, save → visible question, exercise isolation, expanded saved text, desktop/mobile layouts and no console errors or horizontal overflow. LLM remains disconnected.
+
+## D19 — Review manual path changes without losing evidence
+- Choice: edit effort and completion criteria on manual roadmaps, then review a version before explicit acceptance. Keep server-owned keys/outcomes and optimistic revision checks; reject invalid estimates and stale tabs.
+- Progress history resolves readable lesson titles across versions. Changed criteria require fresh completion; unchanged criteria preserve it. Editor receives keyboard focus, fields retain borderless shadows.
+- Verification: failing LiveView tests before implementation; desktop revision 50→55 minutes retained 1/2 completion, mobile cancel did not save. Progress titles and classroom resume verified, no overflow at 390px or observed console errors. Full suite 172 Elixir / 8 JS passes. LLM remains disconnected.
