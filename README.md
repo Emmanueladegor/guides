@@ -1,25 +1,59 @@
 # Gu!des
 
-A personal learning-path service that takes a developer’s current skills, experience and goal — a role, project or new stack — and helps them work toward it step by step.
+A conversational adaptive learning workspace for developers working toward a role, project or new stack.
 
-## Status
+**Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-Planning stage. No application has been implemented. The implementation stack will be selected from the assigned Rust or Elixir options. Local run instructions will be added with the implementation.
+## Current version: 0.1.0 foundation
 
-## Product plan
+Registration, local email confirmation/login, optional passwords through account settings, logout, protected workspace and health endpoint are implemented. Learning profiles, AI conversation, roadmaps and lessons are not implemented yet. This is a testable foundation, not the finished hackathon entry.
 
-Read the [complete product plan](docs/product/product-plan.md) for the agreed conversation, roadmap and classroom journey, agent behavior, fallback states and hackathon acceptance criteria. Stack selection remains open.
+## Run locally
 
-## Required capabilities
+Requirements: Elixir 1.20 / Erlang OTP 29 and PostgreSQL 17 (the versions tested during development). Dependencies are pinned in `mix.lock`.
 
-- Skill profile with skills, levels, experience and goal.
-- Editable gap analysis grounded in the supplied skill graph.
-- A personal learning path with ordered steps and time estimates.
-- Progress checks showing completed work, the next step and the effect of path changes.
-- An integrated LLM doing meaningful work, with graceful failure handling.
+On macOS with Homebrew:
 
-## Starter materials
+```sh
+brew install elixir postgresql@17
+brew services start postgresql@17
+mix local.hex --force
+mix local.rebar --force
+mix setup
+mix phx.server
+```
 
-Imported from [Proxify’s official starter](https://github.com/proxify-hackathons/go-beyond-your-stack-starter) after kickoff. The original starter README is preserved in `CHALLENGE.md`; `skills.json`, `STACK_TIERS.md` and the work-log template are included.
+Open http://localhost:4000. Local PostgreSQL defaults to the current operating-system user, no password, and localhost. Override `PGUSER`, `PGPASSWORD` and `PGHOST` in your shell if needed. Never commit environment values. `.env.example` describes configuration; the app does not automatically load `.env` files.
 
-The new repository begins with its own post-kickoff history, as directed by the starter. Visual experiments are not included in this initial import.
+### Test the preview
+
+1. Open `/users/register` and enter a test email address.
+2. Open http://localhost:4000/dev/mailbox in another tab. Local development captures mail here instead of sending it externally.
+3. Follow the confirmation link and confirm the account.
+4. Open `/workspace`; try account settings and logout.
+5. Revisit `/workspace` after logout: it must redirect to login.
+
+Development mailbox and dashboard routes are not enabled in production. No real email provider or hosted deployment has been configured yet. Production requires database credentials, `SECRET_KEY_BASE`, host settings and a real mail delivery adapter. Local signing keys change on restart unless configured, so you may need to log in again.
+
+## Automated checks
+
+```sh
+mix test
+mix format --check-formatted
+mix compile --warnings-as-errors
+mix assets.build
+```
+
+`GET /health` returns `{"status":"ok"}`. It confirms the web process responds, not external-provider availability.
+
+## Product and delivery references
+
+- [Product plan](docs/product/product-plan.md)
+- [Implementation plan](docs/superpowers/plans/2026-12-06-guides-implementation.md)
+- [Decision log](.worklog/README.md)
+- [Coding-agent configuration](AGENTS.md)
+- [Original challenge README](CHALLENGE.md)
+- [Original skill graph](skills.json)
+- [Assigned stack tiers](STACK_TIERS.md)
+
+Work is delivered in normal commits on `feat/learning-workspace`; history is not squashed or rewritten. Never include secrets, personal account identities or unsanitized agent logs in submission artifacts.
