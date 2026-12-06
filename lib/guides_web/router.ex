@@ -20,7 +20,9 @@ defmodule GuidesWeb.Router do
   scope "/", GuidesWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live_session :landing, on_mount: [{GuidesWeb.UserAuth, :mount_current_scope}] do
+      live "/", LandingLive, :index
+    end
   end
 
   scope "/", GuidesWeb do

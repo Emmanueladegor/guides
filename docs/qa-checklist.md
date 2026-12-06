@@ -91,3 +91,9 @@
 - Desktop workspace → roadmap: grouped menu preserved, next lesson and 1/2 completion visible. Roadmap → classroom resumes the correct lesson. Shared navigation retains panel buttons so drafts are not discarded by panel switching.
 - Narrow viewport requested 390px (browser reported 433px CSS width): no horizontal overflow; expanded left menu exposes preferences within viewport. Account disclosure opens, dark/light controls work, classroom reading layout reviewed. No console errors observed; override reset. Physical-device touch/keyboard remains unverified.
 - Regression test covers accepted-path resume/status; draft criteria revisions suppress the accepted progress summary. 173 Elixir tests, 8 JS checks and assets build pass. LLM disconnected.
+
+## v0.17 public product tour
+- Desktop homepage: signed-in welcome, hero, classroom tour transition and anchor-to-preview focus checked. Returning to the workspace displays its welcome.
+- Mobile viewport requested 390px, browser reported 433px: progress tour fits without horizontal page overflow. Screen controls remain reachable; viewport reset. No observed console errors during landing → workspace transition.
+- Automated: signed-out signup route, signed-in return route, tour switching and absent system/motion controls covered; system reduced-motion behavior without a button covered in JS. 176 Elixir / 9 JS checks and assets build pass. Physical-device and OS preference toggling not browser-tested in this pass.
+- Final visitor check: logging out returns to the public landing page; Find your next step opens registration. Registration renders without the motion button or console errors.

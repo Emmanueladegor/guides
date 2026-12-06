@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.16.0 OpenAI connection setup
+## Current version: 0.17.0 public product tour
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -36,7 +36,7 @@ Open http://localhost:4000. Local PostgreSQL defaults to the current operating-s
 4. Open `/workspace`, send a message and observe the explicit AI-disabled fallback.
 5. Search for a taxonomy skill or enter a custom skill, choose its level, add experience/goal intent and confirm the profile.
 6. Reload: the saved profile and recent message history should remain. Unsaved profile edits are labelled.
-7. Test the Reduce motion control on login/signup; then try account settings and logout.
+7. Test your device’s reduced-motion preference on login/signup; then try account settings and logout.
 8. Revisit `/workspace` after logout: it must redirect to login.
 
 Development mailbox and dashboard routes are not enabled in production. No real email provider or hosted deployment has been configured yet. Production requires database credentials, `SECRET_KEY_BASE`, host settings, `MAIL_FROM` and `RESEND_API_KEY`; the Resend delivery adapter is configured but has not sent real mail. Local signing keys change on restart unless configured, so you may need to log in again.
@@ -81,7 +81,7 @@ On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its
 
 Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
 
-Release checks: 174 Elixir tests and 8 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+Release checks: 176 Elixir tests and 9 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
 
 ### Conversation workspace (v0.6)
 `/workspace` now keeps navigation on the left, conversation and composer in the center, and a saved learning board on the right. Switch to Skill profile to edit; switching panels preserves unsaved drafts. On mobile, use Conversation, Learning board and Skill profile to switch views. `/workspace?panel=profile` opens the editor directly.
@@ -133,3 +133,7 @@ The workspace, goals, path and progress share one grouped left menu. Display con
 ### Connect OpenAI skill discovery (v0.16)
 
 See [OpenAI setup](docs/release/openai-setup.md). The local launcher asks for a model and hidden API key without writing the key to disk. Existing manual learning paths and sample lessons remain available.
+
+### Public landing and welcome (v0.17)
+
+The homepage introduces Gu!des before account entry, with an interactive illustrative tour of conversation, roadmap, classroom and progress. Visitors can create an account; signed-in users see a welcome and return to their workspace. GSAP animates the hero, product frame and screen changes through the existing Lenis owner. Display controls are sun/moon only; device reduced-motion preferences remain supported without an on-screen toggle.

@@ -261,7 +261,11 @@ defmodule GuidesWeb.WorkspaceLive do
         <GuidesWeb.LearningComponents.navigation active={@panel} workspace />
         <section id="conversation" class="conversation-pane" aria-labelledby="conversation-title">
           <header class="conversation-header">
-            <h1 id="conversation-title">Your learning conversation</h1><p>
+            <h1 id="conversation-title">
+              {if @profile,
+                do: "Welcome back. Let’s keep going.",
+                else: "Welcome. Let’s find your next step."}
+            </h1><p>
               Saved to your workspace · {if @discovery_enabled,
                 do: "OpenAI skill discovery enabled",
                 else: "AI disconnected"}

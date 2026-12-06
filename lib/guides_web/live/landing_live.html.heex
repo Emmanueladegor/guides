@@ -1,0 +1,230 @@
+<Layouts.app flash={@flash} current_scope={@current_scope} landing>
+  <div id="landing" phx-hook="LandingMotion">
+    <section class="landing-hero" aria-labelledby="landing-title">
+      <div :if={@current_scope} id="returning-welcome" class="landing-welcome">
+        <.icon name="hero-hand-raised" class="size-4" />
+        Welcome back. Make a little room for your next step.
+      </div>
+      <h1 id="landing-title" data-hero-reveal>
+        Know your next step.<br /><span>Make it yours.</span>
+      </h1>
+      <p data-hero-reveal>
+        What you know. Where you want to go.<br />One learning workspace to connect the two.
+      </p>
+      <div class="landing-actions" data-hero-reveal>
+        <.link
+          id="landing-start"
+          navigate={if @current_scope, do: ~p"/workspace", else: ~p"/users/register"}
+          class="landing-primary"
+        >
+          {if @current_scope, do: "Back to your workspace", else: "Find your next step"}<.icon
+            name="hero-arrow-up-right"
+            class="size-5"
+          />
+        </.link>
+        <a href="#product-tour" class="landing-secondary">Explore the workspace<.icon
+          name="hero-arrow-down"
+          class="size-4"
+        /></a>
+      </div>
+    </section>
+
+    <section id="product-tour" class="product-tour" aria-label="Explore Gu!des" tabindex="-1">
+      <div class="tour-switcher" role="group" aria-label="Product tour screens">
+        <button
+          :for={
+            {screen, label, icon} <- [
+              {"conversation", "Conversation", "hero-chat-bubble-left-right"},
+              {"roadmap", "Learning path", "hero-map"},
+              {"classroom", "Classroom", "hero-book-open"},
+              {"progress", "Progress", "hero-chart-bar"}
+            ]
+          }
+          id={"tour-#{screen}"}
+          type="button"
+          phx-click="tour"
+          phx-value-screen={screen}
+          aria-pressed={@demo == screen}
+          aria-controls="tour-panel"
+        >
+          <.icon name={icon} class="size-5" />{label}
+        </button>
+      </div>
+      <div class="tour-stage">
+        <div class="tour-app">
+          <aside class="tour-sidebar" aria-label="Illustrative workspace sidebar">
+            <strong class="tour-brand">Gu!des<span>Learning workspace</span></strong>
+            <div
+              :for={
+                {screen, label, icon} <- [
+                  {"conversation", "Conversation", "hero-chat-bubble-left-right"},
+                  {"roadmap", "Learning path", "hero-map"},
+                  {"classroom", "Classroom", "hero-book-open"},
+                  {"progress", "Progress", "hero-chart-bar"}
+                ]
+              }
+              class={[@demo == screen && "is-current"]}
+            >
+              <.icon name={icon} class="size-4" /><span>{label}</span>
+            </div>
+            <p>
+              <.icon name="hero-sparkles" class="size-5" />A little direction.<br />A lot of possibility.
+            </p>
+          </aside>
+          <div id="tour-panel" class="tour-panel" data-screen={@demo} aria-live="polite">
+            <div class="tour-topline">
+              <span>My learning space</span><span>Illustrative product tour</span>
+            </div>
+            <div :if={@demo == "conversation"} class="tour-scene tour-chat">
+              <h2>Start with what you know.</h2>
+              <div class="tour-user-message">
+                I build with JavaScript. I'd love to try Elixir.<br />Where should I start?
+              </div>
+              <div class="tour-guide-message">
+                <span class="guide-avatar">G!</span><div>
+                  <strong>Your guide</strong><p>
+                    Let's build on your foundation. Which of these have you worked with?
+                  </p><div class="tour-chips">
+                    <span>JavaScript</span><span>HTTP APIs</span><span>SQL</span>
+                  </div>
+                </div>
+              </div>
+              <div class="tour-path-artifact">
+                <.icon name="hero-map" class="size-6" /><div>
+                  <strong>A first API in Elixir</strong><span>From familiar concepts to a new way of thinking</span>
+                </div><.icon name="hero-arrow-up-right" class="size-5" />
+              </div>
+              <div class="tour-composer">
+                Tell your guide a little about yourself…<span><.icon
+                  name="hero-arrow-up"
+                  class="size-5"
+                /></span>
+              </div>
+            </div>
+            <div :if={@demo == "roadmap"} class="tour-scene tour-roadmap">
+              <h2>A first API in Elixir</h2><p>Small steps. A clear reason for each one.</p>
+              <ol class="tour-route">
+                <li>
+                  <span class="tour-node done"><.icon name="hero-check" class="size-4" /></span><div>
+                    <strong>Values & functions</strong><small>Connect what you know to immutable data.</small>
+                  </div><span>20 min</span>
+                </li>
+                <li class="route-current">
+                  <span class="tour-node">2</span><div>
+                    <strong>Pattern matching</strong><small>Make success and failure explicit.</small>
+                  </div><span>20 min</span>
+                </li>
+                <li>
+                  <span class="tour-node">3</span><div>
+                    <strong>Your first endpoint</strong><small>Put the pieces together in a tiny API.</small>
+                  </div><span>30 min</span>
+                </li>
+              </ol><div class="tour-note">
+                <.icon name="hero-clock" class="size-5" />20 minutes today? Start with one focused step.
+              </div>
+            </div>
+            <div :if={@demo == "classroom"} class="tour-scene tour-classroom">
+              <div>
+                <span class="tour-context">Lesson 2 of 3 · 20 min</span><h2>Pattern matching</h2><p>
+                  Give the shape of your data a meaning.
+                </p>
+              </div>
+              <pre><code>case fetch_user(id) do
+  &#123;:ok, user&#125; -&gt; welcome(user)
+  &#123;:error, reason&#125; -&gt; explain(reason)
+end</code></pre>
+              <div class="tour-practice">
+                <strong>Make it your own</strong><p>
+                  Write a function that handles a successful result and an error. Explain both branches in your own words.
+                </p>
+              </div>
+              <div class="tour-note">
+                <.icon name="hero-chat-bubble-left-right" class="size-5" />Your question belongs beside the lesson.
+              </div>
+            </div>
+            <div :if={@demo == "progress"} class="tour-scene tour-progress">
+              <h2>See what you've done.<br />Know what's next.</h2><p>
+                Example path · 1 of 3 steps complete
+              </p><progress value="1" max="3" aria-label="Illustrative path completion">1 of 3</progress>
+              <div class="tour-evidence">
+                <.icon name="hero-check-circle" class="size-6" /><div>
+                  <strong>Values & functions</strong><p>Completed · self-reported</p>
+                </div><span>Saved</span>
+              </div>
+              <div class="tour-evidence">
+                <.icon name="hero-code-bracket" class="size-6" /><div>
+                  <strong>Your practice, kept together</strong><p>
+                    Exercises, questions and completion history
+                  </p>
+                </div>
+              </div>
+              <div class="tour-path-artifact">
+                <.icon name="hero-arrow-right" class="size-5" /><div>
+                  <strong>Next: Pattern matching</strong><span>Your place is here when you return.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="tour-caption">
+        An illustrative tour of the experience. Your workspace starts with your skills and your goal.
+      </p>
+    </section>
+
+    <section id="how-it-works" class="landing-story">
+      <header data-scroll-reveal>
+        <h2>You bring the curiosity.<br /><span>Give it a direction.</span></h2><p>
+          A role, a project, a different stack. Start wherever you are, and keep the work that gets you there.
+        </p>
+      </header>
+      <div class="story-row" data-scroll-reveal>
+        <span class="story-number">01</span><div>
+          <h3>Start from your foundation.</h3><p>
+            Capture your skills and experience. Recognize what carries over, then make the missing pieces visible.
+          </p>
+        </div><div class="story-skill-pair">
+          <span>What I know</span><.icon name="hero-arrow-right" class="size-5" /><span>What comes next</span>
+        </div>
+      </div>
+      <div class="story-row" data-scroll-reveal>
+        <span class="story-number">02</span><div>
+          <h3>Make the next step manageable.</h3><p>
+            Keep the goal in view while you focus on one lesson. See the effort and completion criteria before you begin.
+          </p>
+        </div><div class="story-session">
+          <.icon name="hero-clock" class="size-6" /><strong>One focused session</strong><span>At your own pace.</span>
+        </div>
+      </div>
+      <div class="story-row" data-scroll-reveal>
+        <span class="story-number">03</span><div>
+          <h3>Keep more than a checkmark.</h3><p>
+            Save your work and questions alongside your progress. When the plan changes, your earlier evidence stays with you.
+          </p>
+        </div><div class="story-evidence">
+          <span><.icon name="hero-code-bracket" class="size-4" />Practice</span><span><.icon
+            name="hero-chat-bubble-left"
+            class="size-4"
+          />Questions</span><span><.icon name="hero-check" class="size-4" />Progress</span>
+        </div>
+      </div>
+    </section>
+    <section class="landing-close" data-scroll-reveal>
+      <h2>Your next chapter<br />starts with a step.</h2>
+      <.link
+        navigate={if @current_scope, do: ~p"/workspace", else: ~p"/users/register"}
+        class="landing-primary"
+      >{if @current_scope, do: "Continue your learning", else: "Create your workspace"}<.icon
+        name="hero-arrow-up-right"
+        class="size-5"
+      /></.link>
+      <p>Built for developers. Open to every starting point.</p>
+    </section>
+    <footer class="landing-footer">
+      <strong>Gu!des</strong><span>Your learning. Your pace. Your space.</span><a href="#landing-title">Back to top<.icon
+        name="hero-arrow-up"
+        class="size-4"
+      /></a>
+    </footer>
+  </div>
+</Layouts.app>

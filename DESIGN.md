@@ -172,3 +172,8 @@ The classroom companion adds a small wrapping group of category buttons with exp
 
 ## Learning navigation and orientation (v0.15)
 One shared navigation component maintains the same order across the workspace, goals, roadmap and progress: conversation/board, skills/goals/path/progress, then preferences. Classroom retains its contextual lesson outline. Header display controls and a compact account disclosure replace repeated horizontal links. Accepted roadmaps surface the next lesson, effort and honest self-reported status; draft revisions show no inherited progress. Existing gradients, typography, shadow-only fields and GSAP/Lenis owners remain. Mobile expanded navigation is viewport-bounded so preferences remain reachable.
+
+## Public product tour (v0.17)
+The landing page uses the existing type and slate/navy vocabulary at a larger scale. A pale citrus/sky stage frames an illustrative four-screen application tour; a dark navy closing section anchors the signup action. Tour screens are selected explicitly and contain no fake testimonials, live-response claims or account data. GSAP owns a single entrance sequence, a scroll-linked frame reveal and short scene transitions. DisplayPreferences remains the sole Lenis owner. Sun/moon replaces the three-mode control; visible motion switches are removed while system reduced motion and prior accessibility preferences remain respected.
+
+Finish review: desktop and narrow layouts inspected; tour selection, anchor focus, returning-user navigation and error-free route cleanup verified. No raster assets introduced. Direction achieved for this release; real AI behavior remains subject to API setup and implementation.

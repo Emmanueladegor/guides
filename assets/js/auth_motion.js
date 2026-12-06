@@ -13,8 +13,7 @@ export default {
     this.refreshMotion = () => {
       this.media?.revert()
       const reduced = this.manualReduced || this.preference.matches
-      this.toggle.setAttribute("aria-pressed", String(reduced))
-      this.toggle.textContent = reduced ? "Reduced motion on" : "Reduce motion"
+      if (this.toggle) { this.toggle.setAttribute("aria-pressed", String(reduced)); this.toggle.textContent = reduced ? "Reduced motion on" : "Reduce motion" }
       if (!reduced) this.startMotion()
     }
     this.onToggle = () => {
@@ -22,7 +21,7 @@ export default {
       localStorage.setItem("guides-reduced-motion", String(this.manualReduced))
       this.refreshMotion()
     }
-    this.toggle.addEventListener("click", this.onToggle)
+    this.toggle?.addEventListener("click", this.onToggle)
     this.preference.addEventListener("change", this.refreshMotion)
     this.refreshMotion()
   },
@@ -53,7 +52,7 @@ export default {
   },
   destroyed() {
     this.media?.revert()
-    this.toggle.removeEventListener("click", this.onToggle)
+    this.toggle?.removeEventListener("click", this.onToggle)
     this.preference.removeEventListener("change", this.refreshMotion)
   }
 }

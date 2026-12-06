@@ -7,6 +7,7 @@ const write = (key, value) => { try { localStorage.setItem(key, value) } catch (
 export default {
   mounted() {
     this.theme = read("guides-display", "light")
+    if (!["light", "dark"].includes(this.theme)) this.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
     this.reduced = read("guides-reduced-motion", "false") === "true"
     this.darkQuery = matchMedia("(prefers-color-scheme: dark)")
     this.motionQuery = matchMedia("(prefers-reduced-motion: reduce)")
@@ -38,8 +39,7 @@ export default {
     this.stopScroll()
     const reduced = this.reduced || this.motionQuery.matches
     const button = this.el.querySelector("[data-app-motion]")
-    button.setAttribute("aria-pressed", String(reduced))
-    button.textContent = reduced ? "Motion reduced" : "Reduce motion"
+    if (button) { button.setAttribute("aria-pressed", String(reduced)); button.textContent = reduced ? "Motion reduced" : "Reduce motion" }
     window.dispatchEvent(new CustomEvent("guides-motion-change", {detail: {reduced}}))
     if (!reduced) {
       this.lenis = new Lenis({autoRaf: false, duration: .7, anchors: true, prevent: node => !!node.closest("textarea, pre, [data-lenis-prevent]")})
@@ -53,7 +53,7 @@ export default {
     this.lenis?.off("scroll", ScrollTrigger.update)
     this.lenis?.destroy(); this.lenis = null
   },
-  updated() { this.applyTheme(); const b = this.el.querySelector("[data-app-motion]"); const r = this.reduced || this.motionQuery.matches; b.setAttribute("aria-pressed", String(r)); b.textContent = r ? "Motion reduced" : "Reduce motion" },
+  updated() { this.applyTheme(); const b = this.el.querySelector("[data-app-motion]"); const r = this.reduced || this.motionQuery.matches; if (b) { b.setAttribute("aria-pressed", String(r)); b.textContent = r ? "Motion reduced" : "Reduce motion" } },
   destroyed() {
     this.stopScroll()
     window.removeEventListener("guides-lesson-navigation", this.onLessonNavigation)

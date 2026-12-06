@@ -172,3 +172,8 @@
 - User authorized connecting OpenAI. API credentials are not configured locally; subscription eligibility and key setup remain user-owned. No account identity or credential recorded.
 - Choice: AI_PROVIDER=openai opt-in with required key/model; default remains disabled and tests ignore shell activation. Hidden-input terminal launcher stores no secret file and prevents a second server on the same port.
 - Workspace labels discovery enablement honestly and permits explicit retry of earlier disabled requests. Other generation operations remain deferred. Test failed before implementation; 174 Elixir tests pass. No live API request claimed.
+
+## D23 — Introduce the product before the workspace
+- User requested an Attio-inspired app preview, GSAP/Lenis landing page, signed-in welcome and sun/moon-only display controls. Built a public LiveView homepage with four explicitly illustrative tour screens and account-aware signup/return actions.
+- Motion uses scoped GSAP cleanup and the existing single Lenis owner. Removed visible motion controls; OS reduced-motion still suppresses smoothing/animation. Optional-control guards prevent hook errors.
+- Verification: landing tests failed before implementation; 176 Elixir / 9 JS checks pass. Desktop/mobile tour, anchor focus, welcome and route return reviewed with no console errors or horizontal overflow. No live AI calls made or claimed.

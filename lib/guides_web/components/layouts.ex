@@ -33,9 +33,15 @@ defmodule GuidesWeb.Layouts do
 
   slot :inner_block, required: true
 
+  attr :landing, :boolean, default: false
+
   def app(assigns) do
     ~H"""
-    <div id="guides-app" class="guides-app" phx-hook="DisplayPreferences">
+    <div
+      id="guides-app"
+      class={["guides-app", @landing && "landing-page"]}
+      phx-hook="DisplayPreferences"
+    >
       <header class="app-header">
         <.link href={~p"/"} class="text-xl font-bold tracking-tight">Gu!des</.link>
         <div class="display-toolbar">
@@ -44,8 +50,7 @@ defmodule GuidesWeb.Layouts do
               :for={
                 {mode, label, icon} <- [
                   {"light", "Light mode", "hero-sun"},
-                  {"dark", "Dark mode", "hero-moon"},
-                  {"system", "Use system theme", "hero-computer-desktop"}
+                  {"dark", "Dark mode", "hero-moon"}
                 ]
               }
               type="button"
@@ -54,7 +59,7 @@ defmodule GuidesWeb.Layouts do
               title={label}
               aria-pressed="false"
             ><.icon name={icon} class="size-5" /></button>
-          </div><button type="button" data-app-motion aria-pressed="false">Reduce motion</button>
+          </div>
         </div>
         <nav class="flex items-center gap-5 text-sm" aria-label="Account">
           <%= if @current_scope do %>
@@ -131,7 +136,6 @@ defmodule GuidesWeb.Layouts do
         <.link href={~p"/"} class="auth-mobile-brand">Gu!des.</.link>
         <div class="auth-form-content">{render_slot(@inner_block)}</div>
         <p class="auth-account-note">Your learning. Your pace. Your space.</p>
-        <button type="button" class="auth-motion-toggle" aria-pressed="false" data-motion-toggle>Reduce motion</button>
       </section>
     </main>
     <.flash_group flash={@flash} />
