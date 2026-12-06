@@ -59,6 +59,8 @@ defmodule GuidesWeb.Router do
 
     live_session :require_authenticated_user,
       on_mount: [{GuidesWeb.UserAuth, :require_authenticated}] do
+      live "/continue", ContinueLive, :index
+      live "/start", JourneyLive, :index
       live "/workspace", WorkspaceLive, :index
       live "/goals", GoalsLive, :goal
       live "/gaps", GoalsLive, :gaps

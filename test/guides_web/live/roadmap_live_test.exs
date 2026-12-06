@@ -41,7 +41,7 @@ defmodule GuidesWeb.RoadmapLiveTest do
     assert has_element?(
              view,
              "#learning-navigation a[href='/workspace?panel=board']",
-             "Learning board"
+             "Saved learning"
            )
 
     assert has_element?(view, "#roadmap-resume a", "Continue learning")

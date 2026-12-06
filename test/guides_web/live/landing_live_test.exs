@@ -5,7 +5,7 @@ defmodule GuidesWeb.LandingLiveTest do
   test "visitors explore the product before signing up", %{conn: conn} do
     {:ok, view, _} = live(conn, "/")
     assert has_element?(view, "h1", "Know your next step.")
-    assert has_element?(view, "#landing-start[href='/users/register']")
+    assert has_element?(view, "#landing-start[href='/continue']")
     assert has_element?(view, "#product-tour", "Illustrative product tour")
     view |> element("#tour-classroom") |> render_click()
     assert has_element?(view, "#tour-panel", "Pattern matching")
@@ -17,6 +17,6 @@ defmodule GuidesWeb.LandingLiveTest do
     %{conn: conn} = register_and_log_in_user(%{conn: conn})
     {:ok, view, _} = live(conn, "/")
     assert has_element?(view, "#returning-welcome", "Welcome back")
-    assert has_element?(view, "#landing-start[href='/workspace']")
+    assert has_element?(view, "#landing-start[href='/continue']")
   end
 end

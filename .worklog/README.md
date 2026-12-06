@@ -190,3 +190,8 @@
 ## D26 — Guided entry before the learning workspace
 - User testing exposed a misleading tour CTA, crowded navigation and inconsistent auth. Researched staged questions, progressive disclosure, answer review and modal accessibility; recorded the revised journey in docs/product/guided-journey.md.
 - Next design uses resumable skills/goal questions, explicit path choice, then a focused classroom. Auth/OAuth and durable draft requirements are specified, not claimed implemented. Keep LLM disconnected for interaction tests.
+
+## D27 — Implement the focused offline journey
+- Added authenticated, durable skills/goal/rhythm questions, review, local practice path and explicit acceptance into classroom. Three main nav items replace the crowded menu; login uses branded SVG motion and a single password form with email recovery.
+- GSAP animates question changes; OS reduced-motion remains respected. Mobile sidebar contrast and save status corrected. LLM remains disconnected; target selection and practice estimates are explicitly manual.
+- Final review: fixed stale settings overwrite with baseline checks and explicit replacement; fixed post-plan version race by returning the transaction snapshot. Regression tests observed RED before fixes. 182 Elixir and 11 JS tests pass; desktop/mobile browser flow checked. Google OAuth and generated recommendations remain pending.

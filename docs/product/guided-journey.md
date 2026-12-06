@@ -1,6 +1,6 @@
 # Gu!des: guided entry and focused learning
 
-Status: researched design brief for the next implementation; not a claim these changes are live.
+Status: first offline implementation in v0.19.0; the design below also records later AI enhancements.
 Date: 6 December 2026. Supersedes dashboard-first entry and duplicated navigation in the earlier plan. Preserve all five hackathon capabilities, Elixir/Phoenix/LiveView, account isolation, history, and the approved purple/green/orange palette.
 
 ## Problem and outcome
@@ -66,3 +66,13 @@ The LLM later interprets ambiguous skills, asks relevant follow-ups, proposes go
 3. Unify auth presentation and implement password signup/recovery. Google is a separately verified integration, not a mock feature.
 4. Test desktop/mobile, keyboard-only, focus restoration, mobile keyboard, reduced motion, contrast, error/reconnect and stale-tab behavior. Observe a learner reaching and resuming the first lesson without coaching; record friction rather than declaring seamlessness from a test count.
 5. Only then enable a small budgeted real-model test set and rehearse the final screen recording under three minutes: profile, editable gaps, timed path, persisted progress, useful agent behavior and failed-call recovery.
+
+## Implemented scope and remaining work
+
+The floating landing action opens an authenticated, focused setup page. This is a page, not a modal; its close action leaves a resume launcher. Sign-in comes first so “saved” means durable account storage, including after logout. Anonymous drafts and a true overlay are not implemented.
+
+Skills support local aliases and custom names. A shared familiarity choice is explicit; individual levels remain editable in the profile. Offline users specify target skills; the draft allocates 60 minutes of practice per gap at intermediate level, clearly labelled as a practice budget rather than mastery. Review, correction, alternate focus and explicit acceptance are implemented. LLM inference, generated lessons and ranked alternatives remain disconnected.
+
+Main navigation is Learn / My path / Progress with editing tools collapsed. The duplicate board is hidden until requested. Login uses one email/password form with optional email-link recovery, branded SVG motion and soft fields. Registration still verifies email before setting a password. Google OAuth awaits real configuration and is not presented as working.
+
+Verification: desktop and mobile browser checks covered login, guided questions, saved resume, path acceptance, classroom and sidebar layout. The mobile sidebar contrast regression was corrected. Final review found stale setup could overwrite newer settings; baseline version checks now require explicit replacement. Planning returns its exact transaction snapshot rather than reloading a potentially newer version. Automated coverage includes isolation, stale writes, explicit acceptance, motion lifecycle and reduced motion. This is not a full accessibility certification.

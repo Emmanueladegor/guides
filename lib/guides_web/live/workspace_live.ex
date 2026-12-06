@@ -271,6 +271,8 @@ defmodule GuidesWeb.WorkspaceLive do
                 else: "AI disconnected"}
             </p>
           </header>
+          <.link :if={!@learning_path} navigate={~p"/start"} class="workspace-start-link">Start with a few quick questions
+          <.icon name="hero-arrow-right" class="size-4" /></.link>
           <div
             id="conversation-thread"
             phx-hook="ConversationThread"

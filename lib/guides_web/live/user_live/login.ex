@@ -25,40 +25,6 @@ defmodule GuidesWeb.UserLive.Login do
           </.header>
         </div>
 
-        <div :if={local_mail_adapter?()} class="auth-dev-note">
-          <.icon name="hero-information-circle" class="size-6 shrink-0" />
-          <div>
-            <p>You are running the local mail adapter.</p>
-            <p>
-              To see sent emails, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
-            </p>
-          </div>
-        </div>
-
-        <.form
-          :let={f}
-          for={@form}
-          id="login_form_magic"
-          action={~p"/users/log-in"}
-          phx-submit="submit_magic"
-        >
-          <.input
-            readonly={!!@current_scope}
-            field={f[:email]}
-            type="email"
-            label="Email"
-            autocomplete="username"
-            spellcheck="false"
-            required
-            phx-mounted={JS.focus()}
-          />
-          <.button class="btn btn-primary w-full">
-            Log in with email <.icon name="hero-arrow-right" class="size-4" />
-          </.button>
-        </.form>
-
-        <div class="divider">or</div>
-
         <.form
           :let={f}
           for={@form}
@@ -84,12 +50,46 @@ defmodule GuidesWeb.UserLive.Login do
             spellcheck="false"
           />
           <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
-            Log in and stay logged in <.icon name="hero-arrow-right" class="size-4" />
-          </.button>
-          <.button class="btn btn-primary btn-soft w-full mt-2">
-            Log in only this time
+            Log in <.icon name="hero-arrow-right" class="size-4" />
           </.button>
         </.form>
+        <details class="auth-email-help">
+          <summary>Forgot password? Use an email link</summary>
+          <p>
+            We’ll send a one-use sign-in link. Once signed in, open Account settings to set a new password.
+          </p>
+          <div :if={local_mail_adapter?()} class="auth-dev-note">
+            <.icon name="hero-information-circle" class="size-6 shrink-0" />
+            <div>
+              <p>You are running the local mail adapter.</p>
+              <p>
+                To see sent emails, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
+              </p>
+            </div>
+          </div>
+
+          <.form
+            :let={f}
+            for={@form}
+            id="login_form_magic"
+            action={~p"/users/log-in"}
+            phx-submit="submit_magic"
+          >
+            <.input
+              readonly={!!@current_scope}
+              field={f[:email]}
+              type="email"
+              label="Email"
+              autocomplete="username"
+              spellcheck="false"
+              required
+              phx-mounted={JS.focus()}
+            />
+            <.button class="btn btn-primary w-full">
+              Log in with email <.icon name="hero-arrow-right" class="size-4" />
+            </.button>
+          </.form>
+        </details>
       </div>
     </Layouts.auth>
     """

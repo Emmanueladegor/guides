@@ -1,0 +1,159 @@
+defmodule GuidesWeb.JourneyLive do
+  use GuidesWeb, :live_view
+  alias Guides.{Journey, Learning}
+
+  @defaults %{
+    "skills" => "",
+    "experience" => "",
+    "level" => "unknown",
+    "kind" => "stack",
+    "goal" => "",
+    "targets" => "",
+    "minutes" => "20",
+    "days" => "3"
+  }
+
+  def mount(_, _, socket) do
+    draft = Journey.get(socket.assigns.current_scope)
+    data = Map.merge(@defaults, if(draft, do: draft.data, else: %{}))
+
+    {:ok,
+     socket
+     |> assign(
+       page_title: "Find your learning path",
+       stage: if(draft, do: draft.stage, else: 0),
+       version: Journey.version(draft),
+       data: data,
+       error: nil,
+       conflict: false,
+       saved: not is_nil(draft),
+       closed: false,
+       path: nil
+     )
+     |> put_form()
+     |> load_path(draft && draft.path_id)}
+  end
+
+  def handle_event("save", %{"journey" => values}, socket),
+    do: persist(socket, values, socket.assigns.stage)
+
+  def handle_event("next", %{"journey" => values}, socket) do
+    data = Map.merge(socket.assigns.data, values)
+
+    case Journey.validate_stage(data, socket.assigns.stage) do
+      :ok -> persist(socket, values, min(socket.assigns.stage + 1, 6))
+      {:error, message} -> {:noreply, socket |> assign(data: data, error: message) |> put_form()}
+    end
+  end
+
+  def handle_event("back", _, socket), do: persist(socket, %{}, max(0, socket.assigns.stage - 1))
+
+  def handle_event("edit", %{"stage" => stage}, socket) when stage in ~w(0 1 2 3 4 5),
+    do: persist(socket, %{}, String.to_integer(stage))
+
+  def handle_event("close", _, socket), do: {:noreply, assign(socket, closed: true)}
+  def handle_event("open", _, socket), do: {:noreply, assign(socket, closed: false)}
+  def handle_event("reload", _, socket), do: {:noreply, push_navigate(socket, to: ~p"/start")}
+
+  def handle_event(event, _, socket) when event in ["plan", "replace_settings"] do
+    case Journey.plan(
+           socket.assigns.current_scope,
+           socket.assigns.version,
+           event == "replace_settings" and socket.assigns.conflict
+         ) do
+      {:ok, %{path: path, draft: draft}} ->
+        {:noreply,
+         socket
+         |> assign(
+           stage: 7,
+           version: draft.version,
+           data: draft.data,
+           error: nil,
+           conflict: false,
+           saved: true
+         )
+         |> load_path(path.id)}
+
+      {:error, :profile_changed} ->
+        {:noreply,
+         assign(socket,
+           conflict: true,
+           error:
+             "Your profile, goal or study pace changed since this setup began. Review your answers before replacing the newer settings."
+         )}
+
+      {:error, :no_gaps} ->
+        {:noreply,
+         assign(socket,
+           error:
+             "Your selected skills already cover this target level. Edit the target skills or review your familiarity to choose a useful next challenge."
+         )}
+
+      {:error, :stale} ->
+        {:noreply,
+         assign(socket,
+           error: "Your setup changed in another tab. Reload the saved version before continuing."
+         )}
+
+      {:error, message} ->
+        {:noreply,
+         assign(socket,
+           error:
+             if(is_binary(message),
+               do: message,
+               else:
+                 "Check your skills and goal before continuing. Keep each skill under 120 characters."
+             )
+         )}
+    end
+  end
+
+  def handle_event("accept", _, socket) do
+    %{path: path, version: version} = socket.assigns.path
+
+    case Learning.accept_path(socket.assigns.current_scope, path.id, version.id, path.revision) do
+      {:ok, _} ->
+        {:noreply, push_navigate(socket, to: ~p"/learn/#{path.id}/#{hd(version.steps)["key"]}")}
+
+      _ ->
+        {:noreply,
+         assign(socket, error: "This path changed. Reload and review the latest version.")}
+    end
+  end
+
+  defp persist(socket, values, stage) do
+    data = Map.merge(socket.assigns.data, values)
+
+    case Journey.save(socket.assigns.current_scope, data, stage, socket.assigns.version) do
+      {:ok, draft} ->
+        {:noreply,
+         socket
+         |> assign(
+           data: draft.data,
+           stage: stage,
+           version: draft.version,
+           saved: true,
+           error: nil
+         )
+         |> put_form()}
+
+      {:error, _} ->
+        {:noreply,
+         assign(socket,
+           saved: false,
+           error:
+             "Not saved. Another tab may have changed your setup. Reload saved answers before continuing."
+         )}
+    end
+  end
+
+  defp put_form(socket), do: assign(socket, form: to_form(socket.assigns.data, as: :journey))
+  defp load_path(socket, nil), do: socket
+
+  defp load_path(socket, id) do
+    case Learning.get_path(socket.assigns.current_scope, id) do
+      {:ok, data} -> assign(socket, path: data)
+      _ -> assign(socket, stage: 6)
+    end
+  end
+end
