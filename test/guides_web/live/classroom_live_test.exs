@@ -153,7 +153,7 @@ defmodule GuidesWeb.ClassroomLiveTest do
     {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
     view |> form("#coach-form", coach: %{text: "Help me understand"}) |> render_submit()
     assert has_element?(view, "#lesson-history", "Help me understand")
-    assert has_element?(view, "#coach-status", "AI is disconnected")
+    assert has_element?(view, "#coach-status", "Live tutoring is not connected yet")
   end
 
   test "replayed submissions retain their operation token", %{

@@ -13,6 +13,7 @@ defmodule Guides.OpenAIProviderTest do
   test "provider parses structured content without persisting provider response metadata" do
     Req.Test.stub(__MODULE__, fn conn ->
       assert conn.body_params["max_completion_tokens"] == 2000
+      assert conn.body_params["reasoning_effort"] == "none"
 
       Req.Test.json(conn, %{
         "choices" => [
@@ -75,6 +76,21 @@ defmodule Guides.OpenAIProviderTest do
              OpenAIProvider.generate("discover_skills", %{"text" => "SQL"},
                api_key: "test-only",
                model: "expensive-model"
+             )
+  end
+
+  test "truncated output is rejected without saving a partial lesson" do
+    Req.Test.stub(__MODULE__, fn conn ->
+      Req.Test.json(conn, %{
+        "choices" => [%{"finish_reason" => "length", "message" => %{"content" => "partial"}}]
+      })
+    end)
+
+    assert {:error, :output_limit} =
+             OpenAIProvider.generate("lesson", %{"text" => "synthetic lesson"},
+               api_key: "test-only",
+               model: "gpt-5.4-mini",
+               plug: {Req.Test, __MODULE__}
              )
   end
 end

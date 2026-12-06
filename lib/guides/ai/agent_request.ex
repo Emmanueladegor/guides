@@ -14,7 +14,7 @@ defmodule Guides.AI.AgentRequest do
     field :error_category, :string
     field :usage, :map, default: %{}
     field :model, :string
-    field :prompt_version, :string, default: "1"
+    field :prompt_version, :string, default: "2"
     timestamps(type: :utc_datetime)
   end
 
@@ -22,7 +22,7 @@ defmodule Guides.AI.AgentRequest do
     request
     |> cast(attrs, [:operation, :context, :idempotency_key, :model])
     |> validate_required([:operation, :context, :idempotency_key])
-    |> validate_inclusion(:operation, ["discover_skills"])
+    |> validate_inclusion(:operation, ["discover_skills", "plan_path", "lesson"])
     |> validate_length(:idempotency_key, min: 1, max: 100)
     |> unique_constraint([:user_id, :idempotency_key])
   end

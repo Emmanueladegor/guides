@@ -178,3 +178,8 @@
 ## D30 — Verify the live connection without contaminating learner data
 - One live skill-discovery request from a separate QA account succeeded on its first attempt, persisted across reload and reserved $0.05 of the $5 allowance. No further paid request was sent.
 - Read-only checks found zero profiles, goals, paths, journey drafts or AI requests on the learner test account. Found an unresolved quality issue: a target language was included among proposed skills; proposals were not confirmed.
+
+## D31 — Connect reviewed AI planning and saved lessons
+- Separate current experience from aspirations in discovery prompts and clause filtering. Add validated roadmap proposals and on-demand lessons with explanations, examples, exercises and server-graded quizzes. Learners review proposals and accept paths before lessons.
+- Preserve the shared $5 guard. Cache by owner/operation/context, invalidate proposals when skills change, and check lesson fingerprints. Final review found three regressions; failing tests preceded fixes. Keep model output as escaped data and quiz keys server-side.
+- Live QA: discovery excluded the desired stack; roadmap failed validation then succeeded on explicit retry; lesson succeeded and quiz persisted at 2/2. Seven total attempts reserve $0.35, leaving $4.65. Learner account remains fresh. 192 Elixir tests pass. Desktop and 390px mobile checked; no console errors or horizontal overflow observed. Tutoring/video discovery remain pending.

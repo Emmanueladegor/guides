@@ -1,6 +1,6 @@
 defmodule GuidesWeb.JourneyLive do
   use GuidesWeb, :live_view
-  alias Guides.{Journey, Learning}
+  alias Guides.{Journey, Learning, AI}
 
   @defaults %{
     "skills" => "",
@@ -14,6 +14,7 @@ defmodule GuidesWeb.JourneyLive do
   }
 
   def mount(_, _, socket) do
+    if connected?(socket), do: AI.subscribe(socket.assigns.current_scope)
     draft = Journey.get(socket.assigns.current_scope)
     data = Map.merge(@defaults, if(draft, do: draft.data, else: %{}))
 
@@ -28,10 +29,61 @@ defmodule GuidesWeb.JourneyLive do
        conflict: false,
        saved: not is_nil(draft),
        closed: false,
-       path: nil
+       path: nil,
+       ai_enabled: AI.enabled?(),
+       ai_request: nil
      )
      |> put_form()
+     |> restore_ai()
      |> load_path(draft && draft.path_id)}
+  end
+
+  def handle_event("generate_ai", %{"operation" => operation}, socket)
+      when operation in ["discover_skills", "plan_path"] do
+    if socket.assigns.ai_enabled do
+      context = Journey.ai_context(socket.assigns.data, operation)
+
+      case AI.generate_cached(socket.assigns.current_scope, operation, context) do
+        {:ok, request} ->
+          {:noreply, assign(socket, ai_request: request, error: nil)}
+
+        _ ->
+          {:noreply,
+           assign(socket, error: "Your guide is already working. Wait, or continue manually.")}
+      end
+    else
+      {:noreply,
+       assign(socket, error: "AI is unavailable. Your answers are saved; continue manually.")}
+    end
+  end
+
+  def handle_event("use_ai", _, socket) do
+    case socket.assigns.ai_request &&
+           Journey.apply_ai(
+             socket.assigns.current_scope,
+             socket.assigns.ai_request.id,
+             socket.assigns.version
+           ) do
+      {:ok, draft} ->
+        {:noreply,
+         socket
+         |> assign(
+           data: draft.data,
+           version: draft.version,
+           stage: draft.stage,
+           saved: true,
+           ai_request: nil,
+           error: nil
+         )
+         |> put_form()}
+
+      _ ->
+        {:noreply,
+         assign(socket,
+           error:
+             "Your answers changed or need clarification. Review the suggestions and request an updated proposal."
+         )}
+    end
   end
 
   def handle_event("save", %{"journey" => values}, socket),
@@ -119,6 +171,24 @@ defmodule GuidesWeb.JourneyLive do
         {:noreply,
          assign(socket, error: "This path changed. Reload and review the latest version.")}
     end
+  end
+
+  def handle_info({:agent_request_updated, id}, socket) do
+    if socket.assigns.ai_request && socket.assigns.ai_request.id == id do
+      {:ok, request} = AI.get_request(socket.assigns.current_scope, id)
+      {:noreply, assign(socket, ai_request: request)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  defp restore_ai(socket) do
+    op = if socket.assigns.stage < 2, do: "discover_skills", else: "plan_path"
+
+    assign(socket,
+      ai_request:
+        AI.latest(socket.assigns.current_scope, op, Journey.ai_context(socket.assigns.data, op))
+    )
   end
 
   defp persist(socket, values, stage) do

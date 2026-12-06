@@ -65,6 +65,27 @@ defmodule Guides.AI do
     |> Enum.reverse()
   end
 
+  def enabled?,
+    do:
+      Application.get_env(:guides, :ai_provider, Guides.AI.DisabledProvider) !=
+        Guides.AI.DisabledProvider
+
+  def latest(%Scope{user: user}, operation, context) do
+    Repo.one(
+      from r in AgentRequest,
+        where: r.user_id == ^user.id and r.operation == ^operation and r.context == ^context,
+        order_by: [desc: r.inserted_at, desc: r.id],
+        limit: 1
+    )
+  end
+
+  def generate_cached(scope, operation, context) do
+    case latest(scope, operation, context) do
+      %{status: status} = request when status in ["ready", "queued", "running"] -> {:ok, request}
+      _ -> request(scope, operation, context, Ecto.UUID.generate())
+    end
+  end
+
   def subscribe(%Scope{user: user}),
     do: Phoenix.PubSub.subscribe(Guides.PubSub, "agent:#{user.id}")
 end

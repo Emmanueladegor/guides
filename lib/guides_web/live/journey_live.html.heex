@@ -31,6 +31,50 @@
         /></button>
       </header>
       <div id="journey-question" class="journey-question">
+        <aside :if={@ai_enabled && @stage in [0, 1, 3, 6]} class="journey-path" id="journey-ai">
+          <button
+            type="button"
+            phx-click="generate_ai"
+            phx-value-operation={if @stage < 2, do: "discover_skills", else: "plan_path"}
+            class="learning-button"
+            disabled={@ai_request && @ai_request.status in ["queued", "running"]}
+          >
+            {if @stage < 2,
+              do: "Help identify my current skills",
+              else: "Suggest my roadmap with AI"}
+          </button>
+          <p>Your guide proposes; you review before anything becomes your path.</p>
+          <div :if={@ai_request} role="status">
+            <p :if={@ai_request.status in ["queued", "running"]}>
+              Your guide is working. Your answers are saved; you can return later.
+            </p>
+            <p :if={@ai_request.status == "failed"}>
+              AI could not finish ({@ai_request.error_category}). Keep your answers and continue manually, or retry using the button above.
+            </p>
+            <div :if={@ai_request.status == "ready"}>
+              <p>{@ai_request.result["question"] || @ai_request.result["summary"]}</p>
+              <ul :if={@ai_request.operation == "discover_skills"}>
+                <li :for={skill <- @ai_request.result["skills"]}>
+                  {skill["name"]} · unconfirmed
+                </li>
+              </ul>
+              <ol :if={@ai_request.operation == "plan_path"}>
+                <li :for={r <- @ai_request.result["requirements"]}>
+                  <div>
+                    <strong>{r["name"]} · {r["minutes"]} min</strong><p>{r["why"]}</p><p>
+                      {r["outcome"]}
+                    </p><small>Done when: {r["criteria"]}</small>
+                  </div>
+                </li>
+              </ol>
+              <button type="button" phx-click="use_ai" class="learning-button secondary">Use these suggestions</button>
+              <p>
+                You can edit the fields below to correct or remove suggestions before continuing.
+              </p>
+            </div>
+          </div>
+        </aside>
+
         <div :if={@conflict} class="journey-error">
           <.link navigate={~p"/gaps"}>Review current goal and skills</.link>
           <button phx-click="replace_settings" class="journey-back">Replace settings with my reviewed setup answers</button>
@@ -118,7 +162,7 @@
           </div>
           <div :if={@stage == 3}>
             <h1 tabindex="-1">What should your path cover?</h1><p>
-              While AI is off, you choose the target skills. We’ll compare them with your current skills using the starter graph.
+              Choose target skills yourself or ask your guide above. We’ll compare the confirmed requirements with your current skills using the starter graph.
             </p>
             <.input
               field={@form[:targets]}
@@ -128,7 +172,7 @@
               maxlength="2000"
               required
             />
-            <p class="journey-hint">
+            <p :if={!@data["_ai_requirements"]} class="journey-hint">
               Start with one to three. The first draft targets intermediate familiarity and allocates 60 minutes of practice per gap—not a promise of mastery. You can edit these in the roadmap.
             </p>
           </div>
@@ -189,7 +233,7 @@
               >Change goal</button>
             </div>
             <div>
-              <dt>Target skills · intermediate</dt><dd>{@data["targets"]}</dd><button
+              <dt>Target skills</dt><dd>{@data["targets"]}</dd><button
                 phx-click="edit"
                 phx-value-stage="3"
               >Change targets</button>
@@ -209,13 +253,17 @@
         </div>
         <div :if={@stage == 7 && @path} id="journey-recommendation">
           <h1 tabindex="-1">Here’s a place to begin.</h1><p>
-            Built from your confirmed answers with local planning rules. AI is disconnected.
+            {if @path.path.source == "ai",
+              do:
+                "AI-proposed requirements, reviewed by you and compared with your confirmed skills.",
+              else:
+                "Built from your confirmed answers with local planning rules. This path uses your manually chosen requirements."}
           </p>
           <article class="journey-path">
             <span class="journey-badge">1 · Suggested practice path</span><h2>
               {@path.path.title}
             </h2><p>
-              Focus on the target skills you haven’t yet confirmed at intermediate level.
+              Focus on the gaps between your current skills and the target levels in this path.
             </p><ol>
               <li :for={step <- @path.version.steps}>
                 <strong>{step["title"]}</strong><span>{step["minutes"]} min practice</span>

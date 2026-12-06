@@ -136,10 +136,10 @@ defmodule Guides.Learning do
 
   defp lesson_content(%{source: "preview"}, _, key), do: PreviewContent.lesson(key)
 
-  defp lesson_content(%{source: "manual"}, step, _) do
+  defp lesson_content(%{source: source}, step, _) when source in ["manual", "ai"] do
     {%{
        "explanation" =>
-         "This is your saved practice brief. AI explanations and tutoring are disconnected. Use your own resources and save evidence against the criteria you chose.",
+         "This is your saved practice brief. You can work from these criteria while an AI lesson is unavailable. Use your own resources and save your evidence.",
        "code" => "",
        "walkthrough" => step["why"],
        "exercise" => step["criteria"],
@@ -148,6 +148,54 @@ defmodule Guides.Learning do
   end
 
   defp lesson_content(_, _, _), do: nil
+
+  def lesson_context(scope, data) do
+    profile = Guides.Profiles.get(scope)
+
+    %{
+      "text" =>
+        Jason.encode!(%{
+          lesson_id: data.lesson.id,
+          fingerprint: data.lesson.fingerprint,
+          goal: data.path.goal,
+          step: data.step,
+          skills: if(profile, do: profile.skills, else: []),
+          experience: if(profile, do: profile.experience, else: "")
+        })
+    }
+  end
+
+  def apply_ai_lesson(%Scope{user: user} = scope, lesson_id, request_id) do
+    Repo.transaction(fn ->
+      lock_user(user.id)
+
+      with {:ok, lesson} <- owned_lesson(scope, lesson_id),
+           {:ok, %{status: "ready", operation: "lesson"} = request} <-
+             Guides.AI.get_request(scope, request_id),
+           {:ok, context} <- Jason.decode(request.context["text"]),
+           true <-
+             context["lesson_id"] == lesson.id and context["fingerprint"] == lesson.fingerprint,
+           {:ok, %{version: version}} <- active_path(scope, lesson.path_id),
+           step when not is_nil(step) <- Enum.find(version.steps, &(&1["key"] == lesson.step_key)),
+           true <- fingerprint(step) == lesson.fingerprint do
+        if lesson.content["ai_generated"] do
+          lesson
+        else
+          quiz = request.result["quiz"]
+          key = Map.new(quiz, &{&1["id"], Map.take(&1, ["answer", "explanation"])})
+
+          content =
+            request.result
+            |> Map.put("quiz", Enum.map(quiz, &Map.take(&1, ["id", "question", "options"])))
+            |> Map.put("ai_generated", true)
+
+          Repo.update!(Ecto.Changeset.change(lesson, content: content, quiz_key: key))
+        end
+      else
+        _ -> Repo.rollback(:stale_or_unavailable)
+      end
+    end)
+  end
 
   defp owned_lesson(%Scope{user: user}, lesson_id) do
     with {:ok, id} <- Ecto.UUID.cast(lesson_id),

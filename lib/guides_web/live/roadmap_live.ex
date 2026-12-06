@@ -93,16 +93,18 @@ defmodule GuidesWeb.RoadmapLive do
     end
   end
 
-  def handle_event("edit_path", _, %{assigns: %{data: %{path: %{source: "manual"}}}} = socket),
-    do: {:noreply, assign(socket, editing: true, edit_form: to_form(%{}, as: :revision))}
+  def handle_event("edit_path", _, %{assigns: %{data: %{path: %{source: source}}}} = socket)
+      when source in ["manual", "ai"],
+      do: {:noreply, assign(socket, editing: true, edit_form: to_form(%{}, as: :revision))}
 
   def handle_event("cancel_edit", _, socket), do: {:noreply, assign(socket, editing: false)}
 
   def handle_event(
         "save_revision",
         %{"revision" => params},
-        %{assigns: %{data: %{path: %{source: "manual"}} = data}} = socket
-      ) do
+        %{assigns: %{data: %{path: %{source: source}} = data}} = socket
+      )
+      when source in ["manual", "ai"] do
     steps =
       Enum.map(data.version.steps, fn step ->
         fields = Map.get(params, step["key"], %{})
@@ -239,7 +241,11 @@ defmodule GuidesWeb.RoadmapLive do
                 <div class="path-meta" id="path-source">
                   <span>{if @data.path.source == "preview",
                     do: "Sample path · AI disconnected",
-                    else: "Manual path · AI disconnected"}</span><span>Version {@data.version.number}</span>
+                    else:
+                      if(@data.path.source == "ai",
+                        do: "AI-assisted roadmap · reviewed requirements",
+                        else: "Manual path · AI disconnected"
+                      )}</span><span>Version {@data.version.number}</span>
                 </div><h1>{@data.path.title}</h1><p :if={@data.path.goal != @data.path.title}>
                   {@data.path.goal}
                 </p><div class="path-actions">
@@ -405,7 +411,7 @@ defmodule GuidesWeb.RoadmapLive do
                         "Built from requirements you chose and your confirmed skill levels. Effort and completion criteria are yours. AI has not validated this plan."}
                   </p>
                   <button
-                    :if={@data.path.source == "manual" && !@editing}
+                    :if={@data.path.source in ["manual", "ai"] && !@editing}
                     id="edit-path"
                     phx-click="edit_path"
                     class="learning-button secondary"
@@ -445,7 +451,7 @@ defmodule GuidesWeb.RoadmapLive do
                       else:
                         if(@data.path.source == "preview",
                           do: "Accept sample path",
-                          else: "Accept manual path"
+                          else: "Accept this path"
                         )}</button><p class="fine-print">
                       Opening a roadmap never accepts it automatically.
                     </p>

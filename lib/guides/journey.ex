@@ -43,6 +43,13 @@ defmodule Guides.Journey do
           if(current, do: current.data["_baseline"] || %{}, else: baseline(scope))
         )
 
+      clean =
+        if current &&
+             Map.take(current.data, ~w(skills experience level kind goal targets)) ==
+               Map.take(clean, ~w(skills experience level kind goal targets)),
+           do: Map.merge(clean, Map.take(current.data, ["_ai_requirements", "_ai_summary"])),
+           else: clean
+
       changed = current && current.data != clean
 
       Ecto.Changeset.change(current || %Draft{user_id: user.id},
@@ -156,15 +163,16 @@ defmodule Guides.Journey do
         )
 
         requirements =
-          Enum.map(skills(data["targets"]), fn s ->
-            %{
-              "name" => s["name"],
-              "skill_id" => s["skill_id"],
-              "level" => "intermediate",
-              "minutes" => 60,
-              "criteria" => "Build a small example using #{s["name"]} and explain how it works."
-            }
-          end)
+          data["_ai_requirements"] ||
+            Enum.map(skills(data["targets"]), fn s ->
+              %{
+                "name" => s["name"],
+                "skill_id" => s["skill_id"],
+                "level" => "intermediate",
+                "minutes" => 60,
+                "criteria" => "Build a small example using #{s["name"]} and explain how it works."
+              }
+            end)
 
         goal =
           unwrap(
@@ -197,6 +205,66 @@ defmodule Guides.Journey do
 
         %{path: path, draft: updated}
       end
+    end)
+  end
+
+  def ai_context(data, "discover_skills"), do: %{"text" => data["skills"] || ""}
+
+  def ai_context(data, "plan_path"),
+    do: %{
+      "text" =>
+        Jason.encode!(Map.take(data, ~w(skills experience level kind goal targets minutes days)))
+    }
+
+  def apply_ai(scope, id, expected) do
+    Repo.transaction(fn ->
+      lock(scope.user.id)
+      draft = get(scope)
+      if is_nil(draft) or draft.version != expected, do: Repo.rollback(:stale)
+
+      request =
+        case Guides.AI.get_request(scope, id) do
+          {:ok, %{status: "ready", operation: op} = r}
+          when op in ["discover_skills", "plan_path"] ->
+            r
+
+          _ ->
+            Repo.rollback(:not_ready)
+        end
+
+      if request.context != ai_context(draft.data, request.operation), do: Repo.rollback(:stale)
+
+      {data, stage} =
+        case request.operation do
+          "discover_skills" ->
+            names = Enum.map_join(request.result["skills"], ", ", & &1["name"])
+            if names == "", do: Repo.rollback(:clarification_needed)
+
+            data =
+              if names != draft.data["skills"],
+                do: Map.drop(draft.data, ["_ai_requirements", "_ai_summary"]),
+                else: draft.data
+
+            {Map.put(data, "skills", names), 1}
+
+          "plan_path" ->
+            requirements =
+              Enum.map(request.result["requirements"], &Map.put(&1, "ai_generated", true))
+
+            {draft.data
+             |> Map.put("targets", Enum.map_join(requirements, ", ", & &1["name"]))
+             |> Map.put("_ai_requirements", requirements)
+             |> Map.put("_ai_summary", request.result["summary"]), draft.stage}
+        end
+
+      Repo.update!(
+        Ecto.Changeset.change(draft,
+          data: data,
+          stage: stage,
+          path_id: nil,
+          version: expected + 1
+        )
+      )
     end)
   end
 

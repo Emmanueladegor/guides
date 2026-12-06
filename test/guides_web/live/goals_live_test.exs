@@ -47,7 +47,7 @@ defmodule GuidesWeb.GoalsLiveTest do
     assert_redirect(view, "/roadmap/#{path_id}")
     {:ok, roadmap, _} = live(conn, "/roadmap/#{path_id}")
     assert has_element?(roadmap, "#path-source", "Manual path")
-    assert has_element?(roadmap, "#accept-path", "Accept manual path")
+    assert has_element?(roadmap, "#accept-path", "Accept this path")
     {:ok, %{path: path}} = Guides.Learning.get_path(scope, path_id)
     assert path.active_version == nil
     {:ok, gaps, _} = live(conn, "/gaps")

@@ -8,7 +8,8 @@ defmodule Guides.AI.OpenAIProvider do
           |> Enum.map(&Map.take(&1, ["id", "name"]))
 
   @impl true
-  def generate("discover_skills" = operation, context, opts) do
+  def generate(operation, context, opts)
+      when operation in ["discover_skills", "plan_path", "lesson"] do
     key = Keyword.get(opts, :api_key, System.get_env("OPENAI_API_KEY"))
     model = Keyword.get(opts, :model) || Application.get_env(:guides, :llm_model)
 
@@ -24,6 +25,7 @@ defmodule Guides.AI.OpenAIProvider do
         model: model,
         store: false,
         max_completion_tokens: 2000,
+        reasoning_effort: "none",
         service_tier: "default",
         messages: [
           %{role: "system", content: prompt},
@@ -93,6 +95,8 @@ defmodule Guides.AI.OpenAIProvider do
         {:error, :invalid_output}
     end
   end
+
+  defp decode(%{"choices" => [%{"finish_reason" => "length"} | _]}), do: {:error, :output_limit}
 
   defp decode(_), do: {:error, :invalid_output}
 end

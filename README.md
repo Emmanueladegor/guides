@@ -4,13 +4,13 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.19.1 fresh entry and capped API testing
+## Current version: 0.20.0 AI-guided paths and lessons
 
 Start at `/start` after signing in: short skills, experience, goal and rhythm questions save to your account; review the answers, build a local practice path, then explicitly accept it to open the classroom. `/continue` resumes accepted learning or setup. The main menu is Learn, My path and Progress; editing tools live under Edit my plan.
 
-Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
+Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. The guided journey can propose current skills and roadmap requirements with AI. Gap analysis compares confirmed skills; accepted paths open saved AI lessons.
 
-**AI is disabled by default.** Setting `AI_PROVIDER=openai` with a locally configured API key and model enables skill discovery. Keys alone do not enable it. Goal, path and lesson generation are not connected yet. Fake providers run only in tests; a successful live provider call has not yet been verified.
+**AI is disabled by default.** Setting `AI_PROVIDER=openai` with a locally configured API key and model enables skill discovery, roadmap proposals and lesson generation. Keys alone do not enable it. Proposals require learner review and path acceptance. Fake providers run only in tests. Live tutoring and video discovery remain pending.
 
 ## Run locally
 
@@ -134,8 +134,14 @@ The workspace, goals, path and progress share one grouped left menu. Display con
 
 ### Connect OpenAI skill discovery (v0.16)
 
-See [OpenAI setup](docs/release/openai-setup.md). The local launcher asks for a model and hidden API key without writing the key to disk. Existing manual learning paths and sample lessons remain available.
+See [OpenAI setup](docs/release/openai-setup.md). The local launcher pins the capped test model and asks for a hidden API key without writing the key to disk. Existing manual learning paths and sample lessons remain available.
 
 ### Public landing and welcome (v0.17)
 
 The homepage introduces Gu!des before account entry, with an interactive illustrative tour of conversation, roadmap, classroom and progress. Visitors can create an account; signed-in users see a welcome and return to their workspace. GSAP animates the hero, product frame and screen changes through the existing Lenis owner. Display controls are sun/moon only; device reduced-motion preferences remain supported without an on-screen toggle.
+
+### AI-guided journey (v0.20)
+
+Start at `/start`: enter existing skills, ask AI to identify them, review and use suggestions, then supply your goal. Ask for a roadmap proposal, review its requirements, estimates and completion criteria, and set your study rhythm. Accept the resulting path before entering the classroom. AI lessons are generated on opening and saved for reuse; exercises and server-graded quizzes persist. If generation fails, saved answers and the manual practice brief remain available with an explicit retry.
+
+AI never treats a proposed skill as confirmed without your action. Changing the learning context invalidates stale proposals. The shared $5 test guard reserves $0.05 per attempt, including failures; cached responses and saved lessons avoid repeat calls. See the setup guide for limitations. Historical version notes above describe those releases, not current AI availability.

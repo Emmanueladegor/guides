@@ -2,7 +2,7 @@
 
 ## Scope
 
-The first enabled operation is conversational skill discovery: structured skill suggestions grounded in skills.json, custom skills, and a follow-up question. Suggestions must be selected and confirmed by the learner. Goal suggestions, generated gaps/paths and classroom lessons are separate operations still to implement.
+Enabled operations are current-skill discovery, reviewed roadmap proposals and saved lesson generation (explanations, examples, exercises and quizzes). User goals remain explicit user input. Gap analysis uses confirmed requirements and the starter graph. Live tutoring and video discovery are not connected.
 
 ## API access
 
@@ -15,7 +15,7 @@ Official references: [API quickstart](https://developers.openai.com/api/docs/qui
 1. Stop the existing Phoenix server. Do not run an old disabled worker and enabled worker against the same database.
 2. In a terminal at the repository root, run `./scripts/start-openai`.
 3. The launcher selects gpt-5.4-mini for the verified testing limits. Enter the API key at the hidden prompt. Neither value is written to a file by the launcher.
-4. Open http://localhost:4000/workspace. The header must say OpenAI skill discovery enabled. Send a synthetic example such as “I know Postgres and have built small SQL projects.”
+4. Open http://localhost:4000/start using the separate QA account. Ask for AI skill identification using a synthetic example such as “I know Postgres and have built small SQL projects.”
 5. Confirm a real follow-up and skill suggestions arrive. Select a suggestion, review the draft level, and save the profile. Reload to verify persistence.
 
 The launcher uses process environment variables, not a browser-stored key. Never paste a key into chat, a message field, command arguments, screenshots or logs. On hosted deployments use the host's secret manager: AI_PROVIDER=openai, OPENAI_API_KEY and LLM_MODEL. Missing required values fail startup. Automated tests do not activate the network provider from shell variables.
@@ -28,7 +28,9 @@ To return to offline mode, stop the server and restart with AI_PROVIDER=disabled
 
 ## Verification status
 
-Mocked provider parsing/refusal/rate-limit tests and enabled-workspace regression checks pass. A separate QA account completed one live gpt-5.4-mini discovery call on 6 December 2026: ready on attempt 1, 1,159 prompt tokens and 92 completion tokens. The response survived browser reload; no console errors were observed. Five cents were reserved, leaving $4.95 of conservative allowance. Billing balance itself was not inspected.
+On 6 December 2026 the separate QA account completed live discovery, a reviewed roadmap, and a generated lesson with code, exercise and two quiz questions. The quiz scored 2/2 and persisted after reload. One roadmap request failed validation after two attempts; explicit retry succeeded on its second attempt. The lesson succeeded on its first attempt. Failures preserved saved inputs and showed the manual fallback. No console errors were observed; classroom and roadmap had no horizontal overflow at 390px.
+
+The shared ledger reserved $0.35 across seven attempts (including the prior smoke test), leaving $4.65. This is the conservative reservation allowance, not a billing statement. Read-only checks confirmed the learner account remains empty. Automated regression tests cover ownership, stale context, intent clauses, cached responses beyond 50 records, and quiz answer separation.
 
 ## $5 testing guard
 
@@ -38,6 +40,8 @@ The provider accepts only gpt-5.4-mini, caps the complete serialized request at 
 
 Missing budget storage, exhausted allowance and unsupported models fail closed before network transport. Local tests mock all network calls. Live key entry and one paid smoke test are verified. Never use the user's demo account for QA; use the separate local automation account or isolated test fixtures.
 
-## Live smoke-test finding
+## Intent and reuse safeguards
 
-The model normalized JS and Postgres and asked a clarification, but also proposed Elixir from an aspirational sentence. That is an unresolved semantic-quality issue, not a confirmed existing skill. Suggestions remain unconfirmed and do not automatically write the profile. Guided setup and lesson generation are still offline/manual; successful skill discovery does not establish the complete agentic journey.
+Discovery prompts separate existing experience from desired learning; an additional clause filter excludes explicit aspirations. Ambiguous skills remain proposals for review, not verified mastery. Cache lookup is account- and context-scoped without a recent-history cutoff. Changed skills invalidate earlier AI requirements. Lesson application verifies ownership and the current step fingerprint; quiz answer keys stay server-side until submission.
+
+Generation uses explicit no-reasoning mode with the existing 2,000-token output ceiling; truncated responses fail explicitly rather than saving partial lessons. Review all generated teaching content: it is not executed or independently fact-checked by the app.

@@ -23,7 +23,7 @@ defmodule GuidesWeb.JourneyLiveTest do
     {:ok, resumed, _} = live(conn, "/start")
     assert has_element?(resumed, "#journey-review", "Build an Elixir API")
     resumed |> element("#journey-plan") |> render_click()
-    assert has_element?(resumed, "#journey-recommendation", "AI is disconnected")
+    assert has_element?(resumed, "#journey-recommendation", "manually chosen requirements")
 
     assert {:error, {:live_redirect, %{to: target}}} =
              resumed |> element("#journey-accept") |> render_click()

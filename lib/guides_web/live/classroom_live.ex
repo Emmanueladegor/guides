@@ -1,9 +1,20 @@
 defmodule GuidesWeb.ClassroomLive do
   use GuidesWeb, :live_view
-  alias Guides.Learning
+  alias Guides.{Learning, AI}
 
-  def mount(_, _, socket),
-    do: {:ok, assign(socket, data: nil, page_title: "Classroom", error: nil, drafts: %{})}
+  def mount(_, _, socket) do
+    if connected?(socket), do: AI.subscribe(socket.assigns.current_scope)
+
+    {:ok,
+     assign(socket,
+       data: nil,
+       page_title: "Classroom",
+       error: nil,
+       drafts: %{},
+       ai_request: nil,
+       ai_enabled: AI.enabled?()
+     )}
+  end
 
   def handle_params(%{"path_id" => id, "step_key" => key}, _, socket) do
     case Learning.open_lesson(socket.assigns.current_scope, id, key) do
@@ -34,12 +45,15 @@ defmodule GuidesWeb.ClassroomLive do
            entry_key: Ecto.UUID.generate()
          )
          |> stream(:outline, Enum.map(progress.steps, &Map.put(&1, :id, &1["key"])), reset: true)
-         |> stream(:history, entries, reset: true)}
+         |> stream(:history, entries, reset: true)
+         |> prepare_ai_lesson()}
 
       {:error, reason} ->
         {:noreply, assign(socket, data: nil, error: reason)}
     end
   end
+
+  def handle_event("generate_lesson", _, socket), do: {:noreply, request_lesson(socket)}
 
   def handle_event("filter_history", %{"filter" => filter}, socket)
       when filter in ["all", "evidence", "question", "activity"] do
@@ -223,6 +237,71 @@ defmodule GuidesWeb.ClassroomLive do
     end
   end
 
+  def handle_info({:agent_request_updated, id}, socket) do
+    if socket.assigns.ai_request && socket.assigns.ai_request.id == id do
+      {:ok, request} = AI.get_request(socket.assigns.current_scope, id)
+      {:noreply, socket |> assign(ai_request: request) |> apply_ready_lesson()}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  defp prepare_ai_lesson(socket) do
+    if socket.assigns.data.path.source == "ai" and socket.assigns.ai_enabled and
+         connected?(socket) and !socket.assigns.data.lesson.content["ai_generated"] do
+      context = Learning.lesson_context(socket.assigns.current_scope, socket.assigns.data)
+
+      case AI.latest(socket.assigns.current_scope, "lesson", context) do
+        %{status: "failed"} = request -> assign(socket, ai_request: request)
+        _ -> request_lesson(socket)
+      end
+    else
+      assign(socket, ai_request: nil)
+    end
+  end
+
+  defp request_lesson(socket) do
+    if socket.assigns.ai_enabled and !socket.assigns.data.lesson.content["ai_generated"] do
+      case AI.generate_cached(
+             socket.assigns.current_scope,
+             "lesson",
+             Learning.lesson_context(socket.assigns.current_scope, socket.assigns.data)
+           ) do
+        {:ok, request} ->
+          socket |> assign(ai_request: request) |> apply_ready_lesson()
+
+        _ ->
+          put_flash(
+            socket,
+            :error,
+            "Your guide is busy. Your practice brief is still available; try again shortly."
+          )
+      end
+    else
+      socket
+    end
+  end
+
+  defp apply_ready_lesson(%{assigns: %{ai_request: %{status: "ready"} = request}} = socket) do
+    case Learning.apply_ai_lesson(
+           socket.assigns.current_scope,
+           socket.assigns.data.lesson.id,
+           request.id
+         ) do
+      {:ok, lesson} ->
+        assign(socket, data: %{socket.assigns.data | lesson: lesson})
+
+      _ ->
+        put_flash(
+          socket,
+          :error,
+          "Your path changed. Open the current lesson before generating again."
+        )
+    end
+  end
+
+  defp apply_ready_lesson(socket), do: socket
+
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
@@ -241,7 +320,11 @@ defmodule GuidesWeb.ClassroomLive do
             /> Back to conversation</.link><h2>{@data.path.title}</h2><p>
               {if @data.path.source == "preview",
                 do: "Sample Elixir classroom",
-                else: "Your manual practice path"}
+                else:
+                  if(@data.path.source == "ai",
+                    do: "Your AI-assisted learning path",
+                    else: "Your manual practice path"
+                  )}
             </p><div id="classroom-progress" class="classroom-progress">
               <strong>{@progress.completed} of {@progress.total} complete</strong>
               <progress
@@ -284,13 +367,35 @@ defmodule GuidesWeb.ClassroomLive do
               <div class="path-meta">
                 <span>{if @data.path.source == "preview",
                   do: "Authored sample · AI disconnected",
-                  else: "Manual practice brief · AI disconnected"}</span><span>About {@data.step[
+                  else:
+                    if(@data.lesson.content["ai_generated"],
+                      do: "AI-generated lesson · check examples as you practice",
+                      else: "Saved practice brief"
+                    )}</span><span>About {@data.step[
                   "minutes"
                 ]} min</span>
               </div><h1 tabindex="-1">{@data.step["title"]}</h1><p class="lesson-objective">
                 {@data.step["outcome"]}
               </p>
             </header>
+            <div
+              :if={@ai_enabled && !@data.lesson.content["ai_generated"]}
+              class="journey-path"
+              id="lesson-generation"
+              role="status"
+            >
+              <p :if={@ai_request && @ai_request.status in ["queued", "running"]}>
+                Your guide is preparing this lesson. You can keep working below; the result will be saved.
+              </p>
+              <p :if={@ai_request && @ai_request.status == "failed"}>
+                Lesson generation is unavailable ({@ai_request.error_category}). Your practice brief and saved work are safe.
+              </p>
+              <button
+                phx-click="generate_lesson"
+                class="learning-button secondary"
+                disabled={@ai_request && @ai_request.status in ["queued", "running"]}
+              >Generate lesson with AI</button>
+            </div>
             <nav class="lesson-jumps" aria-label="In this lesson">
               <a href="#lesson-explanation">Learn</a><a href="#lesson-practice">Practice</a>
               <a :if={@data.lesson.content["quiz"] != []} href="#lesson-check">Knowledge check</a>
@@ -398,7 +503,7 @@ defmodule GuidesWeb.ClassroomLive do
           </article>
           <aside class="lesson-coach">
             <h2>Your lesson companion</h2><p id="coach-status">
-              AI is disconnected. Save a question here for later; nothing is sent or answered automatically.
+              Live tutoring is not connected yet. Save a question here for later; nothing is sent or answered automatically.
             </p><.form
               for={@coach_form}
               id="coach-form"

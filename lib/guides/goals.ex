@@ -1,5 +1,5 @@
 defmodule Guides.Goals do
-  @moduledoc "Confirmed goal requirements and deterministic profile comparison; never AI recommendations."
+  @moduledoc "Confirmed goal requirements and deterministic profile comparison; learner-reviewed manual or AI requirements."
   import Ecto.Query
 
   alias Guides.{
@@ -101,8 +101,9 @@ defmodule Guides.Goals do
           %{
             "key" => "skill-" <> key,
             "title" => r["name"],
-            "outcome" => "Practice #{r["name"]} toward your selected #{r["level"]} level.",
-            "why" => "You selected this requirement for: #{goal.title}",
+            "outcome" =>
+              r["outcome"] || "Practice #{r["name"]} toward your selected #{r["level"]} level.",
+            "why" => r["why"] || "You selected this requirement for: #{goal.title}",
             "criteria" => r["criteria"],
             "minutes" => r["minutes"],
             "requires" => []
@@ -120,7 +121,11 @@ defmodule Guides.Goals do
             user_id: user.id,
             title: goal.title,
             goal: goal.title,
-            source: "manual"
+            source:
+              if(Enum.all?(goal.requirements, &(&1["ai_generated"] == true)),
+                do: "ai",
+                else: "manual"
+              )
           })
 
         Repo.insert!(%PathVersion{path_id: path.id, number: 1, steps: steps})
