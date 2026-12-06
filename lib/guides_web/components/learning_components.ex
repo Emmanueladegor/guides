@@ -4,7 +4,13 @@ defmodule GuidesWeb.LearningComponents do
 
   def navigation(assigns) do
     ~H"""
-    <nav class="workspace-nav" aria-label="Learning workspace">
+    <nav
+      class="workspace-nav"
+      aria-label="Learning workspace"
+      id="learning-navigation"
+      phx-hook="WorkspaceNavigation"
+    >
+      <.sidebar_toggle />
       <.link navigate={~p"/workspace"} aria-current={@active == "conversation" && "page"}><.icon
         name="hero-chat-bubble-left-right"
         class="size-4"
@@ -30,6 +36,18 @@ defmodule GuidesWeb.LearningComponents do
       <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-4" /> Settings</.link>
       <p class="workspace-nav-note">One next step.<br />At your own pace.</p>
     </nav>
+    """
+  end
+
+  def sidebar_toggle(assigns) do
+    ~H"""
+    <button
+      type="button"
+      data-sidebar-toggle
+      aria-label="Collapse sidebar"
+      aria-expanded="true"
+      class="sidebar-toggle"
+    ><.icon name="hero-bars-3" class="size-5" /><span>Workspace</span></button>
     """
   end
 

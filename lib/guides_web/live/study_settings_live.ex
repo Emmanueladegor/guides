@@ -70,42 +70,76 @@ defmodule GuidesWeb.StudySettingsLive do
               phx-change="validate"
               phx-submit="save"
               class="pace-form"
+              phx-hook="StudyFlow"
             >
               <h2>Your study rhythm</h2>
               <p class="section-description">
                 One session per study day. These are planning preferences, not a schedule or a deadline.
               </p>
-              <.input
-                field={@form[:session_minutes]}
-                type="number"
-                min="5"
-                max="180"
-                step="1"
-                label="Minutes per session"
-                required
-                class="pace-input"
-              />
-              <p class="fine-print">From 5 to 180 minutes. It's okay to start small.</p>
-              <.input
-                field={@form[:days_per_week]}
-                type="number"
-                min="1"
-                max="7"
-                step="1"
-                label="Study days per week"
-                required
-                class="pace-input"
-              />
-              <p class="fine-print">From 1 to 7 days, whenever they work for you.</p>
-              <div class="pace-save">
-                <button class="learning-button" phx-disable-with="Saving…">Save learning pace
-                <.icon name="hero-check" class="size-4" /></button>
-                <span id="pace-status" role="status">{cond do
-                  @dirty -> "Unsaved changes"
-                  @saved -> "Saved"
-                  true -> "Not saved yet · suggested starting values"
-                end}</span>
+              <ol class="study-flow-indicators" aria-label="Study rhythm steps">
+                <li data-study-indicator>Session</li><li data-study-indicator>Week</li><li data-study-indicator>
+                  Review
+                </li>
+              </ol>
+              <div id="study-step-minutes" data-study-step class="study-flow-panel">
+                <h3>How much time feels right?</h3>
+                <p class="section-description">A little focused time is a good place to begin.</p>
+                <.input
+                  field={@form[:session_minutes]}
+                  type="number"
+                  min="5"
+                  max="180"
+                  step="1"
+                  label="Minutes per session"
+                  required
+                  class="pace-input"
+                />
+                <p class="fine-print">From 5 to 180 minutes. You can change this later.</p>
+                <button hidden type="button" data-study-move="1" class="learning-button">Continue
+                <.icon name="hero-arrow-right" class="size-4" /></button>
               </div>
+              <div id="study-step-days" data-study-step class="study-flow-panel">
+                <h3>Make a little room each week.</h3>
+                <p class="section-description">Choose how many days you'd like to return.</p>
+                <.input
+                  field={@form[:days_per_week]}
+                  type="number"
+                  min="1"
+                  max="7"
+                  step="1"
+                  label="Study days per week"
+                  required
+                  class="pace-input"
+                />
+                <p class="fine-print">From 1 to 7 days, whenever they work for you.</p>
+                <div class="study-flow-actions">
+                  <button hidden type="button" data-study-move="-1" class="learning-button secondary">Back</button><button
+                    hidden
+                    type="button"
+                    data-study-move="1"
+                    class="learning-button"
+                  >Review pace <.icon name="hero-arrow-right" class="size-4" /></button>
+                </div>
+              </div>
+              <div id="study-step-review" data-study-step class="study-flow-panel">
+                <h3 tabindex="-1">A rhythm that works for you.</h3>
+                <p data-study-summary class="study-flow-summary">
+                  Review your preferences before saving.
+                </p>
+                <p class="section-description">
+                  Your roadmap will use this pace for estimates. Your completed work stays exactly where you left it.
+                </p>
+                <button hidden type="button" data-study-move="-1" class="text-action">Back to study days</button>
+                <div class="pace-save">
+                  <button class="learning-button" phx-disable-with="Saving…">Save learning pace
+                  <.icon name="hero-check" class="size-4" /></button>
+                </div>
+              </div>
+              <span id="pace-status" role="status">{cond do
+                @dirty -> "Unsaved changes"
+                @saved -> "Saved"
+                true -> "Not saved yet · suggested starting values"
+              end}</span>
             </.form>
             <aside class="pace-explanation">
               <.icon name="hero-clock" class="size-7" />

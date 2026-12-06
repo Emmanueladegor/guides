@@ -118,3 +118,11 @@
 - Integrity: preference saves do not write learning paths, lessons or evidence. Completed work stays complete; missed days never reset progress.
 - UI: extend the established Gamma palette and shared LearningMotion/Lenis lifecycle; native labelled numeric inputs, saved/unsaved states, responsive form and sun/moon controls.
 - Verification: domain and UI tests failed before implementation. Browser verified save/reload, full-path versus remaining estimates, desktop light and narrow-screen dark forms; measured no horizontal overflow and no console errors. Automated release totals recorded in QA notes.
+
+## D14 — Progressive study setup and compact workspace navigation
+- User steering: softer text fields, rising step transitions, collapsible sidebar, gradients and a more spacious outline/content/companion classroom.
+- Choice: progressively enhance the existing saved pace form into minutes → days → review. Validate each field before advancing; keep both inputs mounted, preserve Back values, and persist only on explicit Save. GSAP entrance has reduced-motion and teardown handling; existing Lenis remains the only scroll owner.
+- Navigation: remember expanded/compact mode locally across workspace, roadmap and classroom, with labelled icon controls. Narrow screens use a scrollable icon strip rather than compressing lesson text.
+- Presentation: soften input borders/shadows, retain visible keyboard focus, broaden workspace surface, add restrained palette gradients, widen classroom and keep its outline/lesson footer accessible.
+- Browser regression: LiveView could replace panel nodes after Save and reveal two steps. Added failing replacement-node test, refreshed panel references and stable IDs, then verified only Review remains visible after Save.
+- Validation: full Elixir suite and JS checks; browser reviewed desktop classroom, mobile workspace and dark/reduced-motion study flow, Back retention and collapsed navigation. No console errors observed. No AI or videos fabricated; LLM remains disconnected.

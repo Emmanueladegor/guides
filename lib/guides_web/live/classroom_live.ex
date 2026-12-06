@@ -126,11 +126,17 @@ defmodule GuidesWeb.ClassroomLive do
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <%= if @data do %>
         <div class="classroom-shell" id="classroom" phx-hook="LearningMotion">
-          <aside class="lesson-outline">
+          <aside
+            class="lesson-outline workspace-nav"
+            id="classroom-navigation"
+            phx-hook="WorkspaceNavigation"
+            data-lenis-prevent
+          >
+            <GuidesWeb.LearningComponents.sidebar_toggle />
             <.link navigate={~p"/workspace"} class="back-link"><.icon
               name="hero-arrow-left"
               class="size-4"
-            /> Back to conversation</.link><h2>Your learning path</h2><p>
+            /> Back to conversation</.link><h2>{@data.path.title}</h2><p>
               {if @data.path.source == "preview",
                 do: "Sample Elixir classroom",
                 else: "Your manual practice path"}
@@ -142,7 +148,9 @@ defmodule GuidesWeb.ClassroomLive do
                 <.link
                   patch={~p"/learn/#{@data.path.id}/#{step["key"]}"}
                   aria-current={step["key"] == @data.step["key"] && "step"}
-                ><span>{step["title"]}</span><small>{step["minutes"]} min</small></.link>
+                ><.icon name="hero-book-open" class="size-4" /><span>{step["title"]}</span><small>{step[
+                  "minutes"
+                ]} min</small></.link>
               </li>
             </ol><.link navigate={~p"/roadmap/#{@data.path.id}"} class="back-link">View roadmap
             <.icon name="hero-map" class="size-4" /></.link><.link

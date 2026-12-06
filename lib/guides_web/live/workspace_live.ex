@@ -257,7 +257,13 @@ defmodule GuidesWeb.WorkspaceLive do
         class="learning-workspace conversation-workspace"
         data-panel={@panel}
       >
-        <aside class="workspace-nav" aria-label="Workspace navigation">
+        <aside
+          class="workspace-nav"
+          aria-label="Workspace navigation"
+          id="workspace-navigation"
+          phx-hook="WorkspaceNavigation"
+        >
+          <GuidesWeb.LearningComponents.sidebar_toggle />
           <h2>Your space</h2>
           <button
             type="button"

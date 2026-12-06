@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.8.0 learning pace and workspace preview
+## Current version: 0.9.0 workspace experience preview
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -81,7 +81,7 @@ On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its
 
 Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
 
-Release checks: 164 Elixir tests and 3 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+Release checks: 164 Elixir tests and 6 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
 
 ### Conversation workspace (v0.6)
 `/workspace` now keeps navigation on the left, conversation and composer in the center, and a saved learning board on the right. Switch to Skill profile to edit; switching panels preserves unsaved drafts. On mobile, use Conversation, Learning board and Skill profile to switch views. `/workspace?panel=profile` opens the editor directly.
@@ -102,3 +102,6 @@ Theme controls now use sun, moon and system icons with accessible labels. Run `m
 Open `/learning-settings` or **Learning pace** in the sidebar. Save minutes per session (5–180) and study days per week (1–7). The initial 20-minute/3-day values are suggestions until saved. Roadmap estimates cover the whole path; Progress estimates cover unfinished steps only. Estimates assume one session per study day and are not finish-date promises. Changing pace preserves all learning history; live AI remains disconnected.
 
 After pulling, run `mix ecto.migrate` and `mix assets.build`, then refresh the browser.
+
+### Workspace experience (v0.9)
+Study rhythm now moves through minutes, study days and a review step before saving. Back retains your entries. With JavaScript unavailable, the ordinary form remains visible. Use the sidebar button to switch between expanded labels and a compact icon rail; your choice persists in this browser. The classroom keeps its outline, central practice content and companion panel, with more reading space and softer fields. Motion reduction skips the GSAP step entrance. Live AI remains disconnected.

@@ -54,3 +54,9 @@
 - Narrow-screen dark: changed to 20 minutes, saved and reloaded successfully. Requested 390px viewport; browser reported 433px actual CSS width and matching document width (no horizontal overflow). Desktop override 1440px; light layout reviewed. Temporary viewport/theme restored.
 - Browser console errors: none observed during this check. Reuses existing GSAP/Lenis lifecycle; no new motion behavior added. Real-device keyboard/touch remains unverified.
 - Release checks: 164 Elixir tests, 3 JavaScript tests, format/compile and assets build. LLM remains disconnected.
+
+## v0.9 workspace experience
+- Browser replay: minutes → days → review → save; Back retains input. Save shows only Review after correcting LiveView panel replacement. Sidebar collapse/expand and persistence across navigation verified.
+- Reviewed 1440px requested desktop classroom; narrow viewport reports 433px actual CSS width. Mobile workspace document width matched viewport, with a locally scrolling navigation strip. Dark study flow and reduced-motion navigation verified.
+- Input computed shadow is none, with a thin border and deliberate focus indication. Classroom retains genuine saved practice content; no generated lessons claimed.
+- No console errors observed. Final checks: 164 Elixir tests and 6 JS tests; assets build. Physical mobile keyboard/touch and live OS preference changes remain unverified.
