@@ -57,3 +57,6 @@ mix assets.build
 - [Assigned stack tiers](STACK_TIERS.md)
 
 Work is delivered in normal commits on `feat/learning-workspace`; history is not squashed or rewritten. Never include secrets, personal account identities or unsanitized agent logs in submission artifacts.
+
+### Frontend dependencies
+Run `npm ci --prefix assets` before `mix assets.build`. Auth uses GSAP and Lenis with reduced-motion support. The latest auth design has passed compilation and regression tests; browser motion verification is pending.

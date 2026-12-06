@@ -28,3 +28,20 @@
 - **Agent role:** Participant suggested Vercel/Supabase as possible services; agent retained them as deployment options, not assumed credentials.
 - **Commits:** `4ee5b87` (decision recorded); auth implementation follows.
 - **Looking back:** Local auth suite passes; real email/hosting remain unverified.
+
+## D3. Persist AI requests and run durable generation jobs
+- **When:** December 6, before request-pipeline implementation.
+- **Area:** Agent reliability.
+- **Context:** Refreshes, duplicate clicks and provider outages must not lose work or fabricate success.
+- **Options:** LiveView-bound tasks or database-backed Oban jobs.
+- **Choice:** Oban with account-scoped requests, idempotency keys and bounded retries.
+- **Why:** Generation survives page navigation; PostgreSQL avoids an extra queue service. Adds migrations and explicit state transitions.
+- **Agent role:** Proposed durability boundaries and failure tests; participant emphasized real agent behavior and failure handling.
+- **Commits:** Implementation pending; use Decision: D3.
+- **Looking back:** Real provider evaluation pending secure API configuration.
+
+## D4 — Authentication visual direction and motion
+- Decision: use an ultramarine/citrus editorial auth layout with self-hosted DM Sans.
+- Why: distinct identity while preserving standard, stable auth controls.
+- Motion: GSAP DrawSVG and ScrollTrigger; Lenis shares one ticker with teardown and reduced-motion handling.
+- Validation: asset build succeeded; 126 tests passed. Browser inspection timed out; visual and interaction verification remain pending.

@@ -10,6 +10,7 @@ defmodule Guides.Application do
     children = [
       GuidesWeb.Telemetry,
       Guides.Repo,
+      {Oban, Application.fetch_env!(:guides, Oban)},
       {DNSCluster, query: Application.get_env(:guides, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Guides.PubSub},
       # Start a worker by calling: Guides.Worker.start_link(arg)

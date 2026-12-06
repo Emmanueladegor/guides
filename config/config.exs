@@ -81,4 +81,6 @@ config :phoenix, :json_library, Jason
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
+config :guides, Oban, repo: Guides.Repo, queues: [generation: 2], plugins: [Oban.Plugins.Pruner]
+
 import_config "#{config_env()}.exs"

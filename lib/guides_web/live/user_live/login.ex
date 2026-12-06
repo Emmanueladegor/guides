@@ -6,9 +6,9 @@ defmodule GuidesWeb.UserLive.Login do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm space-y-4">
-        <div class="text-center">
+    <Layouts.auth flash={@flash} current_scope={@current_scope}>
+      <div class="auth-fields">
+        <div class="auth-form-heading">
           <.header>
             <p>Log in</p>
             <:subtitle>
@@ -25,7 +25,7 @@ defmodule GuidesWeb.UserLive.Login do
           </.header>
         </div>
 
-        <div :if={local_mail_adapter?()} class="alert alert-info">
+        <div :if={local_mail_adapter?()} class="auth-dev-note">
           <.icon name="hero-information-circle" class="size-6 shrink-0" />
           <div>
             <p>You are running the local mail adapter.</p>
@@ -91,7 +91,7 @@ defmodule GuidesWeb.UserLive.Login do
           </.button>
         </.form>
       </div>
-    </Layouts.app>
+    </Layouts.auth>
     """
   end
 

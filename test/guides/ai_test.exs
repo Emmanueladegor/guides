@@ -1,0 +1,94 @@
+defmodule Guides.AITest do
+  use Guides.DataCase, async: false
+  alias Guides.{AI, Accounts.Scope}
+  import Guides.AccountsFixtures
+
+  setup do
+    prior = Application.get_env(:guides, :ai_provider)
+    Application.put_env(:guides, :ai_provider, Guides.FakeProvider)
+    on_exit(fn -> Application.put_env(:guides, :ai_provider, prior) end)
+    %{scope: Scope.for_user(user_fixture())}
+  end
+
+  test "duplicate key reuses durable request", %{scope: scope} do
+    assert {:ok, first} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one")
+    assert {:ok, second} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one")
+    assert first.id == second.id
+    assert {:ok, stored} = AI.get_request(scope, first.id)
+    assert stored.status == "queued"
+    assert Guides.Repo.aggregate(Oban.Job, :count) == 1
+  end
+
+  test "foreign request is hidden", %{scope: scope} do
+    {:ok, req} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one")
+    other = Scope.for_user(user_fixture())
+    assert {:error, :not_found} = AI.get_request(other, req.id)
+  end
+
+  test "worker can finish after initiating process exits", %{scope: scope} do
+    {:ok, req} =
+      Task.async(fn -> AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one") end)
+      |> Task.await()
+
+    assert :ok =
+             Guides.AI.GenerateWorker.perform(%Oban.Job{
+               args: %{"request_id" => req.id},
+               attempt: 1
+             })
+
+    assert {:ok, stored} = AI.get_request(scope, req.id)
+    assert stored.status == "ready"
+    assert stored.result["question"] == "How have you used SQL?"
+  end
+
+  test "invalid output never becomes ready", %{scope: scope} do
+    {:ok, req} = AI.request(scope, "discover_skills", %{"text" => "invalid"}, "one")
+
+    assert {:error, :invalid_output} =
+             Guides.AI.GenerateWorker.perform(%Oban.Job{
+               args: %{"request_id" => req.id},
+               attempt: 1
+             })
+
+    assert :ok =
+             Guides.AI.GenerateWorker.perform(%Oban.Job{
+               args: %{"request_id" => req.id},
+               attempt: 2
+             })
+
+    {:ok, stored} = AI.get_request(scope, req.id)
+    assert stored.status == "failed"
+    assert stored.result == nil
+  end
+
+  test "transient retry is bounded and terminal requests are not repeated", %{scope: scope} do
+    {:ok, req} = AI.request(scope, "discover_skills", %{"text" => "timeout"}, "one")
+
+    assert {:error, :timeout} =
+             Guides.AI.GenerateWorker.perform(%Oban.Job{
+               args: %{"request_id" => req.id},
+               attempt: 1
+             })
+
+    assert :ok =
+             Guides.AI.GenerateWorker.perform(%Oban.Job{
+               args: %{"request_id" => req.id},
+               attempt: 2
+             })
+
+    assert :ok =
+             Guides.AI.GenerateWorker.perform(%Oban.Job{
+               args: %{"request_id" => req.id},
+               attempt: 3
+             })
+
+    {:ok, stored} = AI.get_request(scope, req.id)
+    assert stored.attempts == 2
+    assert stored.status == "failed"
+  end
+
+  test "new active request is refused while prior generation is pending", %{scope: scope} do
+    assert {:ok, _} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one")
+    assert {:error, :busy} = AI.request(scope, "discover_skills", %{"text" => "Python"}, "two")
+  end
+end

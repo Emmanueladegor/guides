@@ -135,3 +135,5 @@ if config_env() == :prod do
   #
   # See https://swoosh.hexdocs.pm/Swoosh.html#module-installation for details.
 end
+
+config :guides, :llm_model, System.get_env("LLM_MODEL")

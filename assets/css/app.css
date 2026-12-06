@@ -1,3 +1,4 @@
+@import "../node_modules/lenis/dist/lenis.css";
 /* See the Tailwind configuration guide for advanced usage
    https://tailwindcss.com/docs/configuration */
 
@@ -103,3 +104,43 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+
+@font-face {font-family: "DM Sans"; src: url("/fonts/dm-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 1000; font-display: swap;}
+.auth-shell {--auth-blue:#263bdc; --auth-lime:#e2f77b; font-family:"DM Sans",sans-serif; display:grid; grid-template-columns: 1.15fr 1fr; min-height:100svh; background:#faf9f5; color:#202341;}
+.auth-shell ::selection {background:var(--auth-lime);color:#202341;}
+.auth-shell :focus-visible {outline:3px solid #d35927;outline-offset:4px;}
+.auth-shell a {text-underline-offset:5px;}
+.auth-story {background:var(--auth-blue);color:#fff; padding:42px 48px 30px;display:flex;flex-direction:column;min-height:100svh;overflow:hidden;}
+.auth-wordmark {font-weight:750;font-size:38px;letter-spacing:-.04em;width:fit-content;}
+.auth-wordmark-dot {color:var(--auth-lime);}
+.auth-story-body {margin:auto 0;padding:68px 0 48px;}
+.auth-story h1 {font-size:clamp(42px,5.8vw,86px);line-height:1.03;font-weight:550;letter-spacing:-.04em;}
+.auth-story h1 em {font-style:normal;color:var(--auth-lime);}
+.auth-story-body>p {font-size:17px;line-height:1.6; margin-top:28px;color:#e4e7ff;}
+.auth-route {margin-top:44px;}
+.auth-route svg {width:100%;overflow:visible;}
+.auth-route path {stroke-width:3;stroke-linecap:round;}
+.route-track {stroke:#7c8aee;}
+.route-ink {stroke:var(--auth-lime);}
+.auth-route circle {fill:var(--auth-lime);stroke:var(--auth-blue);stroke-width:4;}
+.route-labels {display:flex;justify-content:space-between;font-size:12px;gap:10px;color:#e4e7ff;}
+.auth-story-footer {display:flex;justify-content:space-between;gap:16px;border-top:1px solid #6878e8;padding-top:22px;font-size:12px;color:#e4e7ff;}
+.auth-form-pane {padding:64px clamp(28px,5vw,86px) 28px;display:flex;flex-direction:column;}
+.auth-form-content {width:100%;max-width:400px;margin:auto; padding:32px 0 56px;}
+.auth-form-heading {margin-bottom:32px;}
+.auth-form-heading h1 {font-size:32px;line-height:1.2;letter-spacing:-.025em;color:#202341;}
+.auth-form-heading p {line-height:1.6;color:#515674;}
+.auth-form-heading h1 p {color:inherit;}
+.auth-form-heading a {color:var(--auth-blue);}
+.auth-fields .input {background:#fff;border:1px solid #a7abc0;border-radius:8px;min-height:50px;width:100%;color:#202341;box-shadow:none;caret-color:var(--auth-blue);}
+.auth-fields label {color:#363b57;font-size:14px;}
+.auth-fields .btn {border-radius:8px;min-height:50px;font-size:14px;font-weight:650;background:var(--auth-blue);color:white;border:1px solid var(--auth-blue);box-shadow:none;transition:background .15s;}
+.auth-fields .btn:hover {background:#1729b5;}
+.auth-fields .btn-soft {background:transparent;color:var(--auth-blue);border-color:#b4bad5;}
+.auth-fields .btn-soft:hover {background:#e9ebfb;}
+.auth-fields .btn:disabled {opacity:.55;cursor:not-allowed;}
+.auth-fields .divider {color:#666b80;font-size:12px;margin:24px 0;}
+.auth-dev-note {font-size:12px;line-height:1.5;color:#515674;margin:0 0 24px;padding:12px;background:#efeee8;border-radius:8px;display:flex;gap:10px;}
+.auth-dev-note .size-6 {width:18px;height:18px;}
+.auth-account-note {font-size:12px;text-align:center;color:#666b80;}
+@media(max-width:800px){.auth-shell{grid-template-columns:1fr}.auth-form-pane{grid-row:1;padding:28px 24px;min-height:85svh}.auth-form-content{padding:24px 0 40px}.auth-story{min-height:auto;padding:28px 24px}.auth-story-body{padding:44px 0}.auth-story h1{font-size:56px}.auth-story-footer{font-size:11px}.auth-wordmark{font-size:30px}.auth-wide-break{display:none}}

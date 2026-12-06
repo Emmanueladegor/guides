@@ -7,9 +7,9 @@ defmodule GuidesWeb.UserLive.Registration do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm">
-        <div class="text-center">
+    <Layouts.auth flash={@flash} current_scope={@current_scope}>
+      <div class="auth-fields">
+        <div class="auth-form-heading">
           <.header>
             Register for an account
             <:subtitle>
@@ -38,7 +38,7 @@ defmodule GuidesWeb.UserLive.Registration do
           </.button>
         </.form>
       </div>
-    </Layouts.app>
+    </Layouts.auth>
     """
   end
 

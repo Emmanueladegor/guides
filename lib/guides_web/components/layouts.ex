@@ -57,6 +57,55 @@ defmodule GuidesWeb.Layouts do
     """
   end
 
+  attr :flash, :map, required: true
+  attr :current_scope, :map, default: nil
+  slot :inner_block, required: true
+
+  def auth(assigns) do
+    ~H"""
+    <main id="auth-workspace" class="auth-shell" phx-hook="AuthMotion">
+      <section class="auth-story" aria-label="About Gu!des">
+        <.link href={~p"/"} class="auth-wordmark">Gu!des<span class="auth-wordmark-dot">.</span></.link>
+        <div class="auth-story-body">
+          <h1>Your next<br />chapter starts<br /><em>with you.</em></h1>
+          <p>
+            A learning path shaped around what you know<br class="auth-wide-break" />
+            and where you want to go.
+          </p>
+          <div class="auth-route" aria-label="Illustration: from current skills to your goal">
+            <svg viewBox="0 0 600 220" fill="none" aria-hidden="true">
+              <path
+                class="route-track"
+                d="M30 170 H150 Q185 170 185 135 V85 Q185 50 220 50 H350 Q385 50 385 85 V135 Q385 170 420 170 H565"
+              />
+              <path
+                class="route-ink"
+                d="M30 170 H150 Q185 170 185 135 V85 Q185 50 220 50 H350 Q385 50 385 85 V135 Q385 170 420 170 H565"
+              />
+              <circle cx="30" cy="170" r="9" /><circle cx="285" cy="50" r="9" /><circle
+                cx="565"
+                cy="170"
+                r="9"
+              />
+            </svg>
+            <div class="route-labels">
+              <span>What you know</span><span>What comes next</span><span>Your goal</span>
+            </div>
+          </div>
+        </div>
+        <div class="auth-story-footer">
+          <span>Curiosity has a direction.</span><span>Let's find yours.</span>
+        </div>
+      </section>
+      <section class="auth-form-pane" aria-label="Your account">
+        <div class="auth-form-content">{render_slot(@inner_block)}</div>
+        <p class="auth-account-note">Your learning. Your pace. Your space.</p>
+      </section>
+    </main>
+    <.flash_group flash={@flash} />
+    """
+  end
+
   @doc """
   Shows the flash group with standard titles and content.
 
