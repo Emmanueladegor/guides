@@ -174,3 +174,7 @@
 
 ## D29 — Repair API launcher before key entry
 - Single-quote the literal $5 notice so strict Bash does not expand a missing positional argument. A PTY regression test reproduces the failure then verifies startup with mock executables, no network and no exposed credentials.
+
+## D30 — Verify the live connection without contaminating learner data
+- One live skill-discovery request from a separate QA account succeeded on its first attempt, persisted across reload and reserved $0.05 of the $5 allowance. No further paid request was sent.
+- Read-only checks found zero profiles, goals, paths, journey drafts or AI requests on the learner test account. Found an unresolved quality issue: a target language was included among proposed skills; proposals were not confirmed.

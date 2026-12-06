@@ -28,7 +28,7 @@ To return to offline mode, stop the server and restart with AI_PROVIDER=disabled
 
 ## Verification status
 
-Mocked provider parsing/refusal/rate-limit tests and enabled-workspace regression checks pass. No live API call or account billing configuration has been verified yet. Enablement is not proof of connectivity.
+Mocked provider parsing/refusal/rate-limit tests and enabled-workspace regression checks pass. A separate QA account completed one live gpt-5.4-mini discovery call on 6 December 2026: ready on attempt 1, 1,159 prompt tokens and 92 completion tokens. The response survived browser reload; no console errors were observed. Five cents were reserved, leaving $4.95 of conservative allowance. Billing balance itself was not inspected.
 
 ## $5 testing guard
 
@@ -36,4 +36,8 @@ All OpenAI calls reserve five cents before transport from a database-wide $5 all
 
 The provider accepts only gpt-5.4-mini, caps the complete serialized request at 32,000 bytes and completion tokens at 2,000, uses default service tier and no paid tools. At the verified standard rates ($0.75 input / $4.50 output per million tokens), a conservative byte-based input bound plus framing allowance stays below five cents. Reverify pricing before changing models or increasing limits: https://developers.openai.com/api/docs/models/gpt-5.4-mini. This guard covers this app/database, not unrelated API usage or future provider price changes.
 
-Missing budget storage, exhausted allowance and unsupported models fail closed before network transport. Local tests mock all network calls. Live key entry and a paid smoke test remain pending. Never use the user's demo account for QA; use the separate local automation account or isolated test fixtures.
+Missing budget storage, exhausted allowance and unsupported models fail closed before network transport. Local tests mock all network calls. Live key entry and one paid smoke test are verified. Never use the user's demo account for QA; use the separate local automation account or isolated test fixtures.
+
+## Live smoke-test finding
+
+The model normalized JS and Postgres and asked a clarification, but also proposed Elixir from an aspirational sentence. That is an unresolved semantic-quality issue, not a confirmed existing skill. Suggestions remain unconfirmed and do not automatically write the profile. Guided setup and lesson generation are still offline/manual; successful skill discovery does not establish the complete agentic journey.
