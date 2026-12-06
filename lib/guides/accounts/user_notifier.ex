@@ -9,7 +9,7 @@ defmodule Guides.Accounts.UserNotifier do
     email =
       new()
       |> to(recipient)
-      |> from({"Guides", "contact@example.com"})
+      |> from(Application.get_env(:guides, :mail_from, {"Gu!des", "contact@example.com"}))
       |> subject(subject)
       |> text_body(body)
 

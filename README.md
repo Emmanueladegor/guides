@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.13.0 workspace and classroom preview
+## Current version: 0.14.0 offline learning preview
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -39,7 +39,7 @@ Open http://localhost:4000. Local PostgreSQL defaults to the current operating-s
 7. Test the Reduce motion control on login/signup; then try account settings and logout.
 8. Revisit `/workspace` after logout: it must redirect to login.
 
-Development mailbox and dashboard routes are not enabled in production. No real email provider or hosted deployment has been configured yet. Production requires database credentials, `SECRET_KEY_BASE`, host settings and a real mail delivery adapter. Local signing keys change on restart unless configured, so you may need to log in again.
+Development mailbox and dashboard routes are not enabled in production. No real email provider or hosted deployment has been configured yet. Production requires database credentials, `SECRET_KEY_BASE`, host settings, `MAIL_FROM` and `RESEND_API_KEY`; the Resend delivery adapter is configured but has not sent real mail. Local signing keys change on restart unless configured, so you may need to log in again.
 
 ## Automated checks
 
@@ -121,3 +121,7 @@ In the classroom companion, use **All / Exercises / Questions / Activity** to fi
 ### Manual path revision (v0.13)
 
 Open an accepted manual roadmap and choose **Adjust this path**. Edit estimated minutes or completion criteria, review the proposed version, then explicitly accept it. Unchanged criteria retain completion; changed criteria require fresh completion while earlier evidence remains available. Progress history displays lesson titles.
+
+### Release preparation (v0.14)
+
+Phoenix release and migration scripts are included. See the [deployment handoff](docs/release/deployment.md) and [non-LLM delivery status](docs/release/non-llm-status.md). Hosting, real email verification and live AI remain pending. Local mail still goes to the development mailbox.

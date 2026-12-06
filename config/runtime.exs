@@ -41,6 +41,13 @@ if config_env() == :dev do
 end
 
 if config_env() == :prod do
+  # Production authentication needs real delivery; never silently use the local mailbox.
+  config :guides, :mail_from, {"Gu!des", System.fetch_env!("MAIL_FROM")}
+
+  config :guides, Guides.Mailer,
+    adapter: Swoosh.Adapters.Resend,
+    api_key: System.fetch_env!("RESEND_API_KEY")
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """

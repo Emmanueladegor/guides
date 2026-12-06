@@ -156,3 +156,8 @@
 - Choice: edit effort and completion criteria on manual roadmaps, then review a version before explicit acceptance. Keep server-owned keys/outcomes and optimistic revision checks; reject invalid estimates and stale tabs.
 - Progress history resolves readable lesson titles across versions. Changed criteria require fresh completion; unchanged criteria preserve it. Editor receives keyboard focus, fields retain borderless shadows.
 - Verification: failing LiveView tests before implementation; desktop revision 50→55 minutes retained 1/2 completion, mobile cancel did not save. Progress titles and classroom resume verified, no overflow at 390px or observed console errors. Full suite 172 Elixir / 8 JS passes. LLM remains disconnected.
+
+## D20 — Prepare release and real-mail configuration without enabling AI
+- Choice: Phoenix-generated release/migration helpers and environment-only Resend sender configuration. Production requires mail settings rather than silently capturing login mail; development/test adapters stay local. No provider account provisioned or mail sent.
+- Verification: configurable-sender test failed before implementation, then passed with the 172-test suite; production assets/release assembled locally. Generated output excluded from git. A local macOS build is not a hosted/Linux deployment.
+- Handoff: document runtime/database TLS requirements, hosted acceptance checks and all deferred LLM capabilities. DisabledProvider remains the default even with API environment values.
