@@ -186,3 +186,7 @@
 ## D25 — Keep quality evidence tied to the five capabilities
 - User prioritizes offline testing before spending API credits. Added a release checklist mapping existing tests to demo gates, WCAG 2.2 AA and OWASP ASVS references, and a three-minute rehearsal sequence.
 - Verification: 176 Elixir tests and 9 JavaScript checks pass without live model calls. Full manual standards audit and real-agent demo remain explicitly pending; automated passes are not certification.
+
+## D26 — Guided entry before the learning workspace
+- User testing exposed a misleading tour CTA, crowded navigation and inconsistent auth. Researched staged questions, progressive disclosure, answer review and modal accessibility; recorded the revised journey in docs/product/guided-journey.md.
+- Next design uses resumable skills/goal questions, explicit path choice, then a focused classroom. Auth/OAuth and durable draft requirements are specified, not claimed implemented. Keep LLM disconnected for interaction tests.
