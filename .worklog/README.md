@@ -110,3 +110,11 @@
 - Validation: 158 Elixir tests and 3 JS tests pass. Browser verified desktop goal save, graph/custom gap comparison, mobile manual draft acceptance, practice completion, old-path evidence and system-theme persistence. No browser console errors during this flow.
 - Regression fixed: accepting a revision must not unset its own selected-path flag. Failing test reproduced it before the fix.
 - Limit: requirements and study estimates are manual fallback choices, not validated curricula. AI goal suggestions and personalized teaching remain deferred by participant request.
+
+## D13 — Learning pace without progress penalties
+- Scope: implement the approved plan's study-time preference while live AI remains disconnected.
+- Choice: account-owned minutes per session and study days per week, with version checks and database bounds. Start values are explicitly unsaved; concurrent tabs cannot silently overwrite preferences.
+- Estimates: round total/remaining effort up to sessions, then weeks assuming one session per study day. They are approximate effort, not calendar finish dates, reminders or automatic lesson splitting.
+- Integrity: preference saves do not write learning paths, lessons or evidence. Completed work stays complete; missed days never reset progress.
+- UI: extend the established Gamma palette and shared LearningMotion/Lenis lifecycle; native labelled numeric inputs, saved/unsaved states, responsive form and sun/moon controls.
+- Verification: domain and UI tests failed before implementation. Browser verified save/reload, full-path versus remaining estimates, desktop light and narrow-screen dark forms; measured no horizontal overflow and no console errors. Automated release totals recorded in QA notes.

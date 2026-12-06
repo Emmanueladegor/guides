@@ -151,3 +151,6 @@ Keep the existing Gamma-derived palette and motion language. The desktop workspa
 
 ## Goals and display controls — v0.7
 Goal selection uses native radio choices for role/project/stack and a visible text label. Gap analysis places reviewed requirements beside a compact add form, stacking the form above the list on narrow screens. Status copy distinguishes self-reported coverage from missing or uncertain skills. Use the existing surface and action tokens; orange is reserved for uncertainty. Display mode uses named sun, moon and system icon buttons with persistent aria-pressed state and tooltips, replacing the dropdown.
+
+## Learning pace extension (v0.8)
+`/learning-settings` extends the existing Operate surface: shared left navigation, heading and two-column form/explanation layout. Native numeric inputs remain stationary and labelled. The form collapses to one column below 950px; mobile gutters follow the existing 20px rhythm. Saved/unsaved status is visible and announced. Roadmap and progress share a compact pace summary with an adjustment link, using existing theme tokens and LearningMotion lifecycle. Browser review covered desktop light and narrow-screen dark, save and reload; no new animation owner was added.

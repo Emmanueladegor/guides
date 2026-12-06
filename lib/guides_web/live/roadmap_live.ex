@@ -8,6 +8,7 @@ defmodule GuidesWeb.RoadmapLive do
       {:ok,
        assign(socket,
          page_title: "Your learning path",
+         study_preference: Guides.StudyPreferences.get(socket.assigns.current_scope),
          data: nil,
          unavailable: false,
          revision_changes: nil,
@@ -173,6 +174,11 @@ defmodule GuidesWeb.RoadmapLive do
                   <% end %>
                 </div>
               </header>
+              <.pace_summary
+                id="roadmap-pace"
+                minutes={Learning.total_minutes(@data.version.steps)}
+                preference={@study_preference}
+              />
               <div class="roadmap-body">
                 <section>
                   <div :if={@revision_changes} class="revision-preview" id="revision-preview">

@@ -23,9 +23,46 @@ defmodule GuidesWeb.LearningComponents do
       /> Progress</.link>
       <.link navigate={~p"/workspace?panel=profile"}><.icon name="hero-user-circle" class="size-4" />
       Skill profile</.link>
+      <.link navigate={~p"/learning-settings"} aria-current={@active == "pace" && "page"}><.icon
+        name="hero-clock"
+        class="size-4"
+      /> Learning pace</.link>
       <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-4" /> Settings</.link>
       <p class="workspace-nav-note">One next step.<br />At your own pace.</p>
     </nav>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :minutes, :integer, required: true
+  attr :preference, :any, required: true
+
+  def pace_summary(assigns) do
+    assigns =
+      assign(
+        assigns,
+        :estimate,
+        Guides.StudyPreferences.estimate(assigns.minutes, assigns.preference)
+      )
+
+    ~H"""
+    <div id={@id} class="pace-summary">
+      <%= if @estimate do %>
+        <strong :if={@minutes > 0}>About {@estimate.sessions} {if @estimate.sessions == 1,
+          do: "session",
+          else: "sessions"} · {@estimate.weeks} {if @estimate.weeks == 1, do: "week", else: "weeks"} at your pace</strong>
+        <strong :if={@minutes == 0}>No remaining study time on this path</strong>
+        <p>
+          {@preference.session_minutes} min per session · {@preference.days_per_week} study days per week
+        </p>
+        <small>Approximate effort, not a finish date. Longer steps may span sessions.</small>
+        <.link navigate={~p"/learning-settings"} class="text-action">Adjust learning pace</.link>
+      <% else %>
+        <strong>What fits your week?</strong>
+        <p>Save your study time to see an approximate session plan.</p>
+        <.link navigate={~p"/learning-settings"} class="text-action">Set learning pace</.link>
+      <% end %>
+    </div>
     """
   end
 end

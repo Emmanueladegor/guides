@@ -286,6 +286,7 @@ defmodule GuidesWeb.WorkspaceLive do
           <.link navigate={~p"/gaps"}><.icon name="hero-adjustments-horizontal" class="size-4" />Goals & gaps</.link>
           <.link navigate={~p"/roadmap"}><.icon name="hero-map" class="size-4" /> Learning path</.link>
           <.link navigate={~p"/progress"}><.icon name="hero-chart-bar" class="size-4" /> Progress</.link>
+          <.link navigate={~p"/learning-settings"}><.icon name="hero-clock" class="size-4" />Learning pace</.link>
           <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-5" />Account settings</.link>
           <p class="workspace-nav-note">Start with what you know.<br />Build from there.</p>
         </aside>

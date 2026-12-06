@@ -64,6 +64,7 @@ defmodule GuidesWeb.Router do
       live "/roadmap/:id", RoadmapLive, :show
       live "/learn/:path_id/:step_key", ClassroomLive, :show
       live "/progress", ProgressLive, :index
+      live "/learning-settings", StudySettingsLive, :edit
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
     end

@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.7.0 goals and learning workspace preview
+## Current version: 0.8.0 learning pace and workspace preview
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -66,7 +66,7 @@ mix assets.build
 Work is delivered in normal commits on `feat/learning-workspace`; history is not squashed or rewritten. Never include secrets, personal account identities or unsanitized agent logs in submission artifacts.
 
 ### Frontend dependencies
-Run `npm ci --prefix assets` before `mix assets.build`. Auth uses GSAP and Lenis with reduced-motion support. Desktop (1440px) and mobile (390px) layouts, scroll-linked motion, manual reduced-motion switching, auth navigation and local email signup were browser-tested. Live OS preference switching remains untested; an unattributed browser MutationObserver console error remains under investigation. See [verification notes](docs/qa-checklist.md).
+Run `npm ci --prefix assets` before `mix assets.build`. Auth uses GSAP and Lenis with reduced-motion support. Desktop (1440px) and mobile (390px) layouts, scroll-linked motion, manual reduced-motion switching, auth navigation and local email signup were browser-tested. Live OS preference switching remains untested; the embedded-browser reload-frame workaround is documented below. See [verification notes](docs/qa-checklist.md).
 
 ### Roadmap preview (v0.3)
 Open `/roadmap` after login, choose **Explore sample path**, review the steps and effort, then accept explicitly. This is labelled authored preview content; AI remains disconnected. Continue into the saved classroom and progress screens after accepting.
@@ -81,7 +81,7 @@ On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its
 
 Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
 
-Release checks: 158 Elixir tests and 3 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+Release checks: 164 Elixir tests and 3 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
 
 ### Conversation workspace (v0.6)
 `/workspace` now keeps navigation on the left, conversation and composer in the center, and a saved learning board on the right. Switch to Skill profile to edit; switching panels preserves unsaved drafts. On mobile, use Conversation, Learning board and Skill profile to switch views. `/workspace?panel=profile` opens the editor directly.
@@ -97,3 +97,8 @@ Open `/goals` (or **Goals & gaps** in the workspace). Save a role, project or st
 **Review manual roadmap** creates a labelled draft from uncovered requirements in the order shown. Accept it explicitly to select it; previous paths and progress remain available under Saved roadmaps. The manual classroom contains your practice brief and saved-work controls; AI lessons and quizzes are not invented. Updating a goal clears its requirements for review without deleting earlier roadmaps.
 
 Theme controls now use sun, moon and system icons with accessible labels. Run `mix ecto.migrate` after pulling this version, then refresh the browser.
+
+### Learning pace (v0.8)
+Open `/learning-settings` or **Learning pace** in the sidebar. Save minutes per session (5–180) and study days per week (1–7). The initial 20-minute/3-day values are suggestions until saved. Roadmap estimates cover the whole path; Progress estimates cover unfinished steps only. Estimates assume one session per study day and are not finish-date promises. Changing pace preserves all learning history; live AI remains disconnected.
+
+After pulling, run `mix ecto.migrate` and `mix assets.build`, then refresh the browser.

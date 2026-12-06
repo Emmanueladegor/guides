@@ -5,6 +5,7 @@ defmodule GuidesWeb.ProgressLive do
 
   def mount(params, _, socket) do
     scope = socket.assigns.current_scope
+    socket = assign(socket, :study_preference, Guides.StudyPreferences.get(scope))
 
     result =
       if params["path_id"] do
@@ -51,6 +52,11 @@ defmodule GuidesWeb.ProgressLive do
                                                                                                           "Manual"} path version {@summary.version.number}</small>
               </div>
             </header>
+            <.pace_summary
+              id="progress-pace"
+              minutes={@summary.remaining_minutes}
+              preference={@study_preference}
+            />
             <div class="progress-body">
               <%= if @summary.next do %>
                 <div id="next-step" class="next-step-card">

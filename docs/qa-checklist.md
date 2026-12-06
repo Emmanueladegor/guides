@@ -47,3 +47,10 @@
 - Sun/moon/system icons replace the select. Dark mode worked on mobile; system-mode pressed state persisted after reload. Live OS theme changes are not separately emulated.
 - Automated: 158 Elixir tests, 3 JS tests; format/compile/assets pass. Covers scoped data, stale writes/profile versions, invalid requirements, duplicate build reuse, no-gap state, manual lesson provenance, path selection and preserved history.
 - No error logs observed in the browser during this flow. Live LLM calls remain disabled.
+
+## v0.8 learning pace
+- Domain/UI tests cover account isolation, stale writes, bounds, rounding, persistence, roadmap estimates and completion preservation after pace changes.
+- Browser: saved 25 minutes / 4 days; roadmap showed 2 sessions for 50 minutes, Progress showed 1 session for 20 remaining minutes. Existing completion stayed 1/2.
+- Narrow-screen dark: changed to 20 minutes, saved and reloaded successfully. Requested 390px viewport; browser reported 433px actual CSS width and matching document width (no horizontal overflow). Desktop override 1440px; light layout reviewed. Temporary viewport/theme restored.
+- Browser console errors: none observed during this check. Reuses existing GSAP/Lenis lifecycle; no new motion behavior added. Real-device keyboard/touch remains unverified.
+- Release checks: 164 Elixir tests, 3 JavaScript tests, format/compile and assets build. LLM remains disconnected.
