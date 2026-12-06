@@ -3,7 +3,7 @@ defmodule GuidesWeb.ClassroomLive do
   alias Guides.Learning
 
   def mount(_, _, socket),
-    do: {:ok, assign(socket, data: nil, page_title: "Classroom", error: nil)}
+    do: {:ok, assign(socket, data: nil, page_title: "Classroom", error: nil, drafts: %{})}
 
   def handle_params(%{"path_id" => id, "step_key" => key}, _, socket) do
     case Learning.open_lesson(socket.assigns.current_scope, id, key) do
@@ -12,6 +12,7 @@ defmodule GuidesWeb.ClassroomLive do
         done = Enum.find(progress.steps, &(&1["key"] == key))["done"]
         index = Enum.find_index(data.version.steps, &(&1["key"] == key))
         entries = Learning.lesson_entries(socket.assigns.current_scope, data.lesson.id)
+        draft = Map.get(socket.assigns.drafts, data.lesson.id, %{})
 
         {:noreply,
          socket
@@ -21,13 +22,14 @@ defmodule GuidesWeb.ClassroomLive do
            progress: progress,
            lesson_number: index + 1,
            error: nil,
+           history_empty: entries == [],
            page_title: data.step["title"],
            previous: if(index > 0, do: Enum.at(data.version.steps, index - 1)),
            next: Enum.at(data.version.steps, index + 1),
            attempt: entries |> Enum.filter(&(&1.kind == "quiz")) |> List.last(),
            quiz_form: to_form(%{}, as: :answers),
-           evidence_form: to_form(%{"text" => ""}, as: :evidence),
-           coach_form: to_form(%{"text" => ""}, as: :coach),
+           evidence_form: to_form(%{"text" => Map.get(draft, :evidence, "")}, as: :evidence),
+           coach_form: to_form(%{"text" => Map.get(draft, :coach, "")}, as: :coach),
            entry_key: Ecto.UUID.generate()
          )
          |> stream(:outline, Enum.map(progress.steps, &Map.put(&1, :id, &1["key"])), reset: true)
@@ -35,6 +37,44 @@ defmodule GuidesWeb.ClassroomLive do
 
       {:error, reason} ->
         {:noreply, assign(socket, data: nil, error: reason)}
+    end
+  end
+
+  def handle_event("draft_evidence", %{"evidence" => %{"text" => text}}, socket),
+    do: {:noreply, put_draft(socket, :evidence, text)}
+
+  def handle_event("draft_coach", %{"coach" => %{"text" => text}}, socket),
+    do: {:noreply, put_draft(socket, :coach, text)}
+
+  def handle_event("restore_exercise", %{"id" => id}, socket) do
+    text = socket.assigns.evidence_form[:text].value || ""
+
+    entry =
+      Learning.lesson_entries(socket.assigns.current_scope, socket.assigns.data.lesson.id)
+      |> Enum.find(&(&1.id == id and &1.kind == "evidence"))
+
+    cond do
+      text != "" ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "Save or clear your current draft before restoring earlier work."
+         )}
+
+      is_nil(entry) ->
+        {:noreply,
+         put_flash(socket, :error, "That saved exercise is unavailable in this lesson.")}
+
+      true ->
+        {:noreply,
+         socket
+         |> put_draft(:evidence, entry.text)
+         |> push_event("exercise-restored", %{})
+         |> put_flash(
+           :info,
+           "Exercise copied to your draft. Save when you're ready to record a new submission."
+         )}
     end
   end
 
@@ -54,7 +94,8 @@ defmodule GuidesWeb.ClassroomLive do
          |> assign(
            completed: action == "complete",
            entry_key: Ecto.UUID.generate(),
-           progress: progress
+           progress: progress,
+           history_empty: false
          )
          |> stream(:outline, Enum.map(progress.steps, &Map.put(&1, :id, &1["key"])), reset: true)
          |> stream_insert(:history, entry)
@@ -80,7 +121,7 @@ defmodule GuidesWeb.ClassroomLive do
       {:ok, entry} ->
         {:noreply,
          socket
-         |> assign(attempt: entry, entry_key: Ecto.UUID.generate())
+         |> assign(attempt: entry, entry_key: Ecto.UUID.generate(), history_empty: false)
          |> stream_insert(:history, entry)}
 
       _ ->
@@ -95,6 +136,22 @@ defmodule GuidesWeb.ClassroomLive do
   def handle_event("coach", %{"coach" => %{"text" => text}} = params, socket),
     do: save_text(socket, text, :coach, params["operation_token"])
 
+  defp put_draft(socket, kind, text) do
+    if byte_size(text) > 20_000 do
+      put_flash(socket, :error, "Keep your draft within 20,000 bytes.")
+    else
+      lesson_id = socket.assigns.data.lesson.id
+      draft = socket.assigns.drafts |> Map.get(lesson_id, %{}) |> Map.put(kind, text)
+
+      socket
+      |> assign(:drafts, Map.put(socket.assigns.drafts, lesson_id, draft))
+      |> assign(
+        if(kind == :evidence, do: :evidence_form, else: :coach_form),
+        to_form(%{"text" => text}, as: kind)
+      )
+    end
+  end
+
   defp save_text(socket, text, kind, token) do
     fun = if kind == :evidence, do: &Learning.submit_evidence/4, else: &Learning.save_question/4
 
@@ -108,7 +165,8 @@ defmodule GuidesWeb.ClassroomLive do
         {:noreply,
          socket
          |> stream_insert(:history, entry)
-         |> assign(entry_key: Ecto.UUID.generate())
+         |> assign(entry_key: Ecto.UUID.generate(), history_empty: false)
+         |> put_draft(kind, "")
          |> push_event("reset-saved-form", %{id: "#{kind}-form"})
          |> put_flash(
            :info,
@@ -216,6 +274,7 @@ defmodule GuidesWeb.ClassroomLive do
                 for={@evidence_form}
                 id="evidence-form"
                 phx-submit="evidence"
+                phx-change="draft_evidence"
                 phx-hook="SavedForm"
               >
                 <input type="hidden" name="operation_token" value={@entry_key} />
@@ -226,7 +285,7 @@ defmodule GuidesWeb.ClassroomLive do
                   maxlength="20000"
                   required
                 /><div class="form-actions">
-                  <span>Saved only when you submit.</span><button
+                  <span>Draft kept while this classroom stays open. Save before leaving or refreshing.</span><button
                     class="learning-button"
                     phx-disable-with="Saving…"
                   >Save exercise</button>
@@ -303,7 +362,13 @@ defmodule GuidesWeb.ClassroomLive do
           <aside class="lesson-coach">
             <h2>Your lesson companion</h2><p id="coach-status">
               AI is disconnected. Save a question here for later; nothing is sent or answered automatically.
-            </p><.form for={@coach_form} id="coach-form" phx-submit="coach" phx-hook="SavedForm">
+            </p><.form
+              for={@coach_form}
+              id="coach-form"
+              phx-submit="coach"
+              phx-change="draft_coach"
+              phx-hook="SavedForm"
+            >
               <input type="hidden" name="operation_token" value={@entry_key} />
               <.input
                 field={@coach_form[:text]}
@@ -316,9 +381,27 @@ defmodule GuidesWeb.ClassroomLive do
               <summary>Lesson resources</summary><p>
                 This preview is complete without a video. Relevant YouTube discovery will be connected later.
               </p>
-            </details><h3>Your saved work</h3><div id="lesson-history" phx-update="stream">
+            </details><h3>Your saved work</h3><p
+              :if={@history_empty}
+              id="history-empty"
+              class="history-empty"
+            >
+              Your saved exercises, questions and attempts will appear here. Drafts aren't submissions.
+            </p><div id="lesson-history" phx-update="stream">
               <div :for={{id, entry} <- @streams.history} id={id} class="history-entry">
-                <strong>{entry_label(entry.kind)}</strong><p :if={entry.text}>{entry.text}</p><p :if={
+                <strong>{entry_label(entry.kind)}</strong><details
+                  :if={entry.text}
+                  class="saved-work-detail"
+                >
+                  <summary>Read saved work</summary><pre>{entry.text}</pre>
+                </details>
+                <button
+                  :if={entry.kind == "evidence"}
+                  type="button"
+                  phx-click="restore_exercise"
+                  phx-value-id={entry.id}
+                  class="restore-exercise"
+                >Use as a new draft <.icon name="hero-arrow-up-left" class="size-4" /></button><p :if={
                   entry.kind == "quiz"
                 }>
                   {entry.score} / {entry.total} correct

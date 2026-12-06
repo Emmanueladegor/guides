@@ -430,6 +430,17 @@ defmodule GuidesWeb.WorkspaceLive do
               class="learning-button"
             >Resume learning <.icon name="hero-arrow-right" class="size-4" /></.link>
           </section>
+          <section
+            :if={@learning_progress && @learning_progress.completed == @learning_progress.total}
+            class="board-resume"
+            id="board-finished"
+          >
+            <.icon name="hero-check-circle" class="size-7" /><h3>Every step, accounted for.</h3>
+            <p>
+              You've marked this path complete. Revisit your evidence or choose what to learn next.
+            </p>
+            <.link navigate={~p"/progress?path_id=#{@learning_path.id}"} class="learning-button">Review your work</.link>
+          </section>
           <section class="board-section">
             <h3>Your goal</h3><.link navigate={~p"/gaps"} class="text-action">Choose goal & review gaps</.link><p>
               {cond do
@@ -475,8 +486,11 @@ defmodule GuidesWeb.WorkspaceLive do
               <% end %>
             <% else %>
               <p class="message-note">
-                A personal path needs AI. You can explore the labelled sample while disconnected.
-              </p><.link navigate={~p"/roadmap"} class="text-action">Explore sample path</.link>
+                Add your goal and requirements to build a manual path, or explore the labelled sample. AI personalization remains disconnected.
+              </p><.link navigate={~p"/goals"} class="text-action">Set your goal</.link><.link
+                navigate={~p"/roadmap"}
+                class="text-action"
+              >Explore sample path</.link>
             <% end %>
           </section>
         </aside>

@@ -133,3 +133,10 @@
 - Classroom: show position in the course and real self-reported completion in the outline; update on completion/reopening. Add accessible anchors to learning, practice, quiz (when present) and completion without hiding content or changing evidence semantics.
 - Verification: new outline test failed before implementation. Browser tested board → resume → classroom, mobile anchors/focus, completion 1/2 → 2/2 → reopening 1/2, preserved evidence, desktop light and narrow dark layouts. No observed console errors or horizontal page overflow.
 - Release: 166 Elixir tests, 6 JS tests and asset build. Live AI, generated teaching and video search remain disconnected.
+
+## D16 — Resume classroom work without overwriting drafts
+- Choice: lesson-keyed transient LiveView drafts for exercises/questions during classroom navigation. Explicit Save remains the persistence boundary; leaving or refreshing loses unsaved drafts and the exercise form states this.
+- Saved exercises can be copied into an empty editor. Restore looks up entries within the current account and lesson, rejects other entry kinds and refuses to overwrite nonempty drafts. Original evidence stays immutable.
+- Presentation: expandable saved-work history, bounded code wrapping, clear empty history and completed-board state. Restore uses the existing Lenis scroll owner and focuses the editor.
+- Verification: draft navigation test failed before implementation. Browser verified lesson isolation, draft recovery, save/restore and overwrite protection on desktop and narrow layout; no observed console errors or horizontal overflow.
+- Release: 168 Elixir tests, 7 JS tests and asset build. No LLM connection or provider testing; no generated teaching claimed.

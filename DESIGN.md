@@ -160,3 +160,6 @@ User-directed refinement adds pale navy/sky/orange surface gradients and softene
 
 ## Classroom orientation and saved board (v0.10)
 The board adds a quiet sky/citrus resume surface tied to actual unfinished work. Conversation and composer use a shared maximum reading width. The classroom outline includes a compact progress bar, self-report label and completed step marks; a lesson position label and section shortcuts make longer lessons easier to navigate. Native anchors preserve access to all content and keyboard focus. Desktop light and narrow-screen dark layouts were reviewed in the browser; completion/reopening updates were verified.
+
+## Classroom recovery (v0.11)
+Saved evidence uses compact expandable details with wrapped, bounded code. Restore is a named secondary action that scrolls to and focuses the exercise editor; it never overwrites current work. The board distinguishes unfinished resume from completed-path review. Draft lifetime is stated beside Save; no automatic submission or mastery claim is introduced.

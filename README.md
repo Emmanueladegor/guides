@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.10.0 workspace and classroom preview
+## Current version: 0.11.0 workspace and classroom preview
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -81,7 +81,7 @@ On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its
 
 Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
 
-Release checks: 166 Elixir tests and 6 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+Release checks: 168 Elixir tests and 7 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
 
 ### Conversation workspace (v0.6)
 `/workspace` now keeps navigation on the left, conversation and composer in the center, and a saved learning board on the right. Switch to Skill profile to edit; switching panels preserves unsaved drafts. On mobile, use Conversation, Learning board and Skill profile to switch views. `/workspace?panel=profile` opens the editor directly.
@@ -108,3 +108,6 @@ Study rhythm now moves through minutes, study days and a review step before savi
 
 ### Resume and classroom orientation (v0.10)
 The Learning board offers **Resume learning** for unfinished accepted paths and displays the saved goal. Classroom shows your lesson number, completed outline steps and self-reported completion count. **Learn / Practice / Knowledge check / Finish** shortcuts move to the relevant section; quiz navigation appears only when the lesson contains a quiz. Completing/reopening updates the outline immediately and preserves history.
+
+### Classroom drafts and saved work (v0.11)
+Exercise and question drafts stay with their lesson while you switch lessons inside the open classroom. **Save exercise / Save question** persists them; leaving or refreshing does not preserve unsaved drafts. Expand **Read saved work** to inspect history. **Use as a new draft** restores a saved exercise into an empty editor, without changing the original or overwriting current text. The learning board offers a progress review when every step is complete. LLM integration and testing remain last.

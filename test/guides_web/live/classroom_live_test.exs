@@ -60,6 +60,70 @@ defmodule GuidesWeb.ClassroomLiveTest do
            )
   end
 
+  test "lesson drafts survive navigation and saved exercises can be restored safely", %{
+    conn: conn,
+    path: path,
+    scope: scope
+  } do
+    {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+
+    view
+    |> form("#evidence-form", evidence: %{text: "Unfinished first lesson"})
+    |> render_change()
+
+    render_patch(view, "/learn/#{path.id}/pattern-matching")
+    refute has_element?(view, "#evidence_text", "Unfinished first lesson")
+    render_patch(view, "/learn/#{path.id}/values-and-functions")
+    assert has_element?(view, "#evidence_text", "Unfinished first lesson")
+    view |> form("#evidence-form", evidence: %{text: "Saved first lesson"}) |> render_submit()
+    {:ok, data} = Learning.open_lesson(scope, path.id, "values-and-functions")
+    [entry] = Learning.lesson_entries(scope, data.lesson.id)
+
+    view
+    |> element("button[phx-click='restore_exercise'][phx-value-id='#{entry.id}']")
+    |> render_click()
+
+    assert has_element?(view, "#evidence_text", "Saved first lesson")
+    render_click(view, "restore_exercise", %{id: entry.id})
+    assert render(view) =~ "Save or clear your current draft"
+    render_click(view, "restore_exercise", %{id: Ecto.UUID.generate()})
+    assert has_element?(view, "#evidence_text", "Saved first lesson")
+  end
+
+  test "restoration rejects evidence from another lesson and finished board has no resume", %{
+    conn: conn,
+    path: path,
+    scope: scope
+  } do
+    {:ok, other} = Learning.open_lesson(scope, path.id, "pattern-matching")
+
+    {:ok, entry} =
+      Learning.submit_evidence(
+        scope,
+        other.lesson.id,
+        "Different lesson work",
+        Ecto.UUID.generate()
+      )
+
+    {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+    render_click(view, "restore_exercise", %{id: entry.id})
+    assert render(view) =~ "unavailable in this lesson"
+    refute has_element?(view, "#evidence_text", "Different lesson work")
+    {:ok, %{version: version}} = Learning.get_path(scope, path.id)
+
+    for step <- version.steps do
+      {:ok, _} =
+        Learning.complete_step(scope, path.id, step["key"], %{
+          expected_version: 1,
+          client_id: Ecto.UUID.generate()
+        })
+    end
+
+    {:ok, board, _} = live(conn, "/workspace?panel=board")
+    assert has_element?(board, "#board-finished", "Review your work")
+    refute has_element?(board, "#board-resume")
+  end
+
   test "offline coach saves question and no fake response", %{conn: conn, path: path} do
     {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
     view |> form("#coach-form", coach: %{text: "Help me understand"}) |> render_submit()

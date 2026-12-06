@@ -66,3 +66,9 @@
 - Narrow dark: verified learning board, direct resume, Finish anchor/focus, completion and reopening with live outline counts. Browser reported 433px CSS viewport and document width; no horizontal overflow.
 - Existing synthetic manual path returned to 1/2 completed after the reversible completion/reopening check; both events retained in history. No console errors observed. Temporary viewport and theme restored.
 - Final release: 166 Elixir tests, 6 JS tests, assets build. Real-device keyboard/touch and live AI remain untested/disconnected.
+
+## v0.11 classroom draft recovery
+- Desktop: board resume → classroom, type draft → previous lesson (empty editor) → next lesson (draft restored), save exercise, restore from history. Repeated restore refused to overwrite current text.
+- Narrow viewport requested 390px, reported 433px CSS width: restored editor retained text and received focus; classroom and workspace had no horizontal page overflow. Screenshot reviewed; viewport reset.
+- Browser console errors: none observed. Saved evidence remains account/lesson scoped; automated tests reject foreign-lesson restoration and check the completed learning-board state.
+- Release: 168 Elixir tests, 7 JS tests and assets build. Drafts survive classroom navigation only, not refresh/leaving; physical mobile keyboard/touch remains unverified. LLM remains disconnected and untested.

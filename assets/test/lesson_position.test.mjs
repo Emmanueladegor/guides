@@ -30,3 +30,15 @@ test('the existing smooth-scroll owner can handle navigation without a second na
   assert.equal(focused, 1)
   assert.equal(scrolled, 0)
 })
+
+test('restoring saved work focuses the editor through the existing scroll owner', () => {
+  let restore, focused = 0, scrolled = 0
+  globalThis.requestAnimationFrame = callback => callback()
+  globalThis.window = {dispatchEvent: () => false}
+  const target = {focus: () => focused++, scrollIntoView: () => scrolled++}
+  const instance = {...hook, handleEvent: (name, callback) => { assert.equal(name, 'exercise-restored'); restore = callback }, el: {dataset: {lessonKey: 'first'}, querySelector: selector => { assert.equal(selector, '#evidence_text'); return target }}}
+  instance.mounted()
+  restore()
+  assert.equal(focused, 1)
+  assert.equal(scrolled, 0)
+})
