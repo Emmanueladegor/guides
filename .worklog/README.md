@@ -182,3 +182,7 @@
 - User requested purple, green and orange. Violet owns actions, aubergine owns navigation, citrus marks selected destinations, green marks progress and orange warms highlights. Keep readable lesson surfaces and borderless fields.
 - Shared tokens cover light/dark modes; sidebar colors also apply to mobile and the illustrative public tour. No model integration changes.
 - Verification: 176 Elixir tests and asset build pass. Public tour reviewed on desktop and mobile in light/dark themes; no console errors or horizontal overflow observed. This pass changes presentation only.
+
+## D25 — Keep quality evidence tied to the five capabilities
+- User prioritizes offline testing before spending API credits. Added a release checklist mapping existing tests to demo gates, WCAG 2.2 AA and OWASP ASVS references, and a three-minute rehearsal sequence.
+- Verification: 176 Elixir tests and 9 JavaScript checks pass without live model calls. Full manual standards audit and real-agent demo remain explicitly pending; automated passes are not certification.
