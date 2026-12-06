@@ -161,3 +161,9 @@
 - Choice: Phoenix-generated release/migration helpers and environment-only Resend sender configuration. Production requires mail settings rather than silently capturing login mail; development/test adapters stay local. No provider account provisioned or mail sent.
 - Verification: configurable-sender test failed before implementation, then passed with the 172-test suite; production assets/release assembled locally. Generated output excluded from git. A local macOS build is not a hosted/Linux deployment.
 - Handoff: document runtime/database TLS requirements, hosted acceptance checks and all deferred LLM capabilities. DisabledProvider remains the default even with API environment values.
+
+## D21 — Make orientation consistent across the learning journey
+- User feedback: overall design/menu still unsatisfactory. Review found changing navigation, duplicated header links and a buried next action.
+- Choice: shared grouped left menu, compact account disclosure and one header for display controls. Preserve classroom outline, panel draft behavior and established palette. Mobile expanded menu is bounded to the viewport.
+- Accepted roadmaps expose the next lesson and completed/current/upcoming states; draft revisions do not inherit active-path progress. Test failed before implementation, then 173 Elixir tests and 8 JS checks passed.
+- Browser: desktop workspace/roadmap, mobile sidebar preferences/account menu, continuation to classroom and dark/light modes verified. No observed console errors or horizontal overflow; viewport reset. Model integration is the next phase; DisabledProvider stays enabled.

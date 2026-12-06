@@ -257,45 +257,7 @@ defmodule GuidesWeb.WorkspaceLive do
         class="learning-workspace conversation-workspace"
         data-panel={@panel}
       >
-        <aside
-          class="workspace-nav"
-          aria-label="Workspace navigation"
-          id="workspace-navigation"
-          phx-hook="WorkspaceNavigation"
-        >
-          <GuidesWeb.LearningComponents.sidebar_toggle />
-          <h2>Your space</h2>
-          <button
-            type="button"
-            phx-click="show_panel"
-            phx-value-panel="conversation"
-            aria-label="Show conversation"
-            aria-pressed={@panel == "conversation"}
-          ><.icon
-            name="hero-chat-bubble-left-right"
-            class="size-5"
-          />Conversation</button>
-          <button
-            type="button"
-            id="show-board"
-            phx-click="show_panel"
-            phx-value-panel="board"
-            aria-pressed={@panel == "board"}
-          ><.icon name="hero-squares-2x2" class="size-5" />Learning board</button>
-          <button
-            type="button"
-            id="show-profile"
-            phx-click="show_panel"
-            phx-value-panel="profile"
-            aria-pressed={@panel == "profile"}
-          ><.icon name="hero-user" class="size-5" />Skill profile</button>
-          <.link navigate={~p"/gaps"}><.icon name="hero-adjustments-horizontal" class="size-4" />Goals & gaps</.link>
-          <.link navigate={~p"/roadmap"}><.icon name="hero-map" class="size-4" /> Learning path</.link>
-          <.link navigate={~p"/progress"}><.icon name="hero-chart-bar" class="size-4" /> Progress</.link>
-          <.link navigate={~p"/learning-settings"}><.icon name="hero-clock" class="size-4" />Learning pace</.link>
-          <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-5" />Account settings</.link>
-          <p class="workspace-nav-note">Start with what you know.<br />Build from there.</p>
-        </aside>
+        <GuidesWeb.LearningComponents.navigation active={@panel} workspace />
         <section id="conversation" class="conversation-pane" aria-labelledby="conversation-title">
           <header class="conversation-header">
             <h1 id="conversation-title">Your learning conversation</h1><p>

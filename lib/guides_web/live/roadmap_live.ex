@@ -14,6 +14,7 @@ defmodule GuidesWeb.RoadmapLive do
          revision_changes: nil,
          editing: false,
          edit_form: to_form(%{}, as: :revision),
+         progress: nil,
          resume_key: nil
        )}
 
@@ -53,11 +54,23 @@ defmodule GuidesWeb.RoadmapLive do
             }
           end
 
-        resume_key =
+        progress =
           if active do
-            {:ok, progress} = Learning.progress(scope, id)
-            (progress.current || progress.next || hd(progress.steps))["key"]
+            {:ok, result} = Learning.progress(scope, id)
+            result
           end
+
+        resume_key = progress && (progress.current || progress.next || hd(progress.steps))["key"]
+        display_progress = if active && active.version.number == data.version.number, do: progress
+
+        steps =
+          Enum.map(data.version.steps, fn step ->
+            done =
+              display_progress &&
+                Enum.any?(display_progress.steps, &(&1["key"] == step["key"] && &1["done"]))
+
+            step |> Map.put(:id, step["key"]) |> Map.put(:done, done || false)
+          end)
 
         {:noreply,
          socket
@@ -66,11 +79,10 @@ defmodule GuidesWeb.RoadmapLive do
            editing: false,
            unavailable: false,
            revision_changes: changes,
+           progress: display_progress,
            resume_key: resume_key
          )
-         |> stream(:steps, Enum.map(data.version.steps, &Map.put(&1, :id, &1["key"])),
-           reset: true
-         )}
+         |> stream(:steps, steps, reset: true)}
 
       nil ->
         {:noreply,
@@ -242,6 +254,25 @@ defmodule GuidesWeb.RoadmapLive do
                   <% end %>
                 </div>
               </header>
+              <section :if={@progress} id="roadmap-resume" class="roadmap-resume">
+                <div>
+                  <h2>
+                    {if @progress.current,
+                      do: "Next: #{@progress.current["title"]}",
+                      else: "Your path is complete"}
+                  </h2>
+                  <p>{@progress.completed} of {@progress.total} steps complete · Self-reported</p>
+                  <p :if={@progress.current}>
+                    About {@progress.current["minutes"]} minutes for this step. Pick up where you left off.
+                  </p>
+                </div>
+                <.link navigate={~p"/learn/#{@data.path.id}/#{@resume_key}"} class="learning-button">
+                  {if @progress.current, do: "Continue learning", else: "Review your learning"}<.icon
+                    name="hero-arrow-right"
+                    class="size-4"
+                  />
+                </.link>
+              </section>
               <.pace_summary
                 id="roadmap-pace"
                 minutes={Learning.total_minutes(@data.version.steps)}
@@ -269,13 +300,27 @@ defmodule GuidesWeb.RoadmapLive do
                   </div><h2>Your route</h2><p class="section-description">
                     Each step gives you something concrete to practice. Time estimates are a guide, not a deadline.
                   </p><ol id="roadmap-steps" phx-update="stream" class="roadmap-steps">
-                    <li :for={{id, step} <- @streams.steps} id={id} data-path-step>
+                    <li
+                      :for={{id, step} <- @streams.steps}
+                      id={id}
+                      data-path-step
+                      data-done={to_string(step.done)}
+                    >
                       <div class="step-marker">
-                        <.icon name="hero-arrow-small-down" class="size-5" />
+                        <.icon
+                          name={if step.done, do: "hero-check", else: "hero-arrow-small-down"}
+                          class="size-5"
+                        />
                       </div><details open>
                         <summary>
                           <span>{step["title"]}</span><span>{step["minutes"]} min</span>
-                        </summary><p>{step["outcome"]}</p><dl>
+                        </summary><p :if={@progress} class="step-status">
+                          {cond do
+                            step.done -> "Completed · self-reported"
+                            step["key"] == @resume_key -> "Your next step"
+                            true -> "Upcoming"
+                          end}
+                        </p><p>{step["outcome"]}</p><dl>
                           <dt>Why this step</dt><dd>{step["why"]}</dd><dt>You'll be done when</dt><dd>
                             {step["criteria"]}
                           </dd><dt>Before you start</dt><dd>

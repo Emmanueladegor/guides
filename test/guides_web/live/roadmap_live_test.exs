@@ -19,6 +19,34 @@ defmodule GuidesWeb.RoadmapLiveTest do
     assert has_element?(roadmap, "#accepted-path")
   end
 
+  test "accepted roadmap shows the next lesson and honest completion status", %{
+    conn: conn,
+    user: user
+  } do
+    scope = Scope.for_user(user)
+    {:ok, path} = Learning.create_preview(scope)
+    {:ok, data} = Learning.get_path(scope, path.id)
+    {:ok, _} = Learning.accept_path(scope, path.id, data.version.id, 0)
+
+    {:ok, _} =
+      Learning.complete_step(scope, path.id, "values-and-functions", %{
+        client_id: "orientation",
+        expected_version: 1
+      })
+
+    {:ok, view, _} = live(conn, "/roadmap/#{path.id}")
+    assert has_element?(view, "#roadmap-resume", "1 of 3 steps complete")
+    assert has_element?(view, "#steps-values-and-functions", "Completed · self-reported")
+
+    assert has_element?(
+             view,
+             "#learning-navigation a[href='/workspace?panel=board']",
+             "Learning board"
+           )
+
+    assert has_element?(view, "#roadmap-resume a", "Continue learning")
+  end
+
   test "manual revision is reviewed before activation and changed criteria reset completion", %{
     conn: conn,
     user: user
@@ -53,6 +81,7 @@ defmodule GuidesWeb.RoadmapLiveTest do
     |> render_submit()
 
     assert has_element?(view, "#revision-preview", "criteria changed")
+    refute has_element?(view, "#roadmap-resume")
     {:ok, active} = Learning.active_path(scope, path.id)
     assert active.version.number == 1
     view |> element("#accept-path") |> render_click()

@@ -169,3 +169,6 @@ User correction supersedes the earlier mobile horizontal strip: navigation remai
 
 ## Saved-work retrieval (v0.12)
 The classroom companion adds a small wrapping group of category buttons with explicit pressed state. Pale selected surfaces use existing tokens. Empty states explain how to add the missing kind of evidence; filtering never changes progress or implies AI review.
+
+## Learning navigation and orientation (v0.15)
+One shared navigation component maintains the same order across the workspace, goals, roadmap and progress: conversation/board, skills/goals/path/progress, then preferences. Classroom retains its contextual lesson outline. Header display controls and a compact account disclosure replace repeated horizontal links. Accepted roadmaps surface the next lesson, effort and honest self-reported status; draft revisions show no inherited progress. Existing gradients, typography, shadow-only fields and GSAP/Lenis owners remain. Mobile expanded navigation is viewport-bounded so preferences remain reachable.

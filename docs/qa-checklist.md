@@ -86,3 +86,8 @@
 - Desktop: edit estimate, review 50→55 minutes, accept version 2; existing 1/2 completion retained. Cancel leaves accepted version unchanged. Editor heading receives focus.
 - Mobile: editor cancellation and classroom continuation checked at 390px; document width 390px, textarea borders 0px with soft shadows. Left rail retained. No observed console errors; viewport reset.
 - Readable lesson names now appear in progress evidence. Automated cases cover changed criteria resetting current completion while preserving history, invalid estimates and stale-tab rejection. 172 Elixir / 8 JS tests pass; asset build passes.
+
+## v0.15 navigation and next-step clarity
+- Desktop workspace → roadmap: grouped menu preserved, next lesson and 1/2 completion visible. Roadmap → classroom resumes the correct lesson. Shared navigation retains panel buttons so drafts are not discarded by panel switching.
+- Narrow viewport requested 390px (browser reported 433px CSS width): no horizontal overflow; expanded left menu exposes preferences within viewport. Account disclosure opens, dark/light controls work, classroom reading layout reviewed. No console errors observed; override reset. Physical-device touch/keyboard remains unverified.
+- Regression test covers accepted-path resume/status; draft criteria revisions suppress the accepted progress summary. 173 Elixir tests, 8 JS checks and assets build pass. LLM disconnected.

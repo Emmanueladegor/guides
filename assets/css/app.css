@@ -322,3 +322,43 @@ html[data-guides-theme="dark"]{--g-action:#506b8e;--g-soft:#233044;--g-highlight
 
 .path-editor{margin-top:36px;padding-top:28px;border-top:1px solid var(--g-line)}.path-editor>p{font-size:14px;line-height:1.7;color:var(--g-muted);margin:12px 0 24px}.path-editor fieldset{padding:20px 0}.path-editor legend{font-weight:600;font-size:16px}.path-editor .input,.path-editor .textarea{width:100%;margin-bottom:16px}.path-editor .textarea{min-height:100px}.path-editor .label{color:var(--g-ink);font-size:12px}.path-aside>.learning-button{margin-bottom:16px}
 .guides-app .alert-info{background:var(--g-highlight);color:var(--g-ink);border:0;box-shadow:0 6px 24px rgb(20 34 54 / .12)}
+
+/* One navigation vocabulary across conversation and learning surfaces. */
+.workspace-nav .nav-group-label{font-size:11px;font-weight:600;color:var(--g-muted);letter-spacing:.02em;padding:20px 12px 4px;line-height:1.4}
+.workspace-nav .nav-group-label:first-of-type{padding-top:4px}
+.workspace-nav .nav-preferences{margin-top:auto;padding-top:28px}
+.workspace-nav[data-collapsed="true"]>.nav-group-label{font-size:0;padding:0;margin:10px 12px 4px;height:1px;background:var(--g-line);flex-shrink:0}
+.workspace-nav[data-collapsed="true"]>.nav-preferences{margin-top:auto}
+.workspace-nav a,.workspace-nav button{transition:background-color .16s ease,color .16s ease}
+.workspace-nav a[aria-current="page"],.workspace-nav button[aria-pressed="true"]{background:var(--g-highlight);font-weight:650;color:var(--g-ink)}
+.guides-app .app-header{gap:20px;min-height:76px;padding:12px 24px}
+.guides-app .app-header .display-toolbar{margin-left:auto;margin-right:8px;padding:0}
+.account-menu{position:relative;font-size:13px}
+.account-menu>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:10px;border-radius:10px}
+.account-menu>summary::-webkit-details-marker{display:none}
+.account-menu>summary:hover,.account-menu[open]>summary{background:var(--g-highlight)}
+.account-menu-content{position:absolute;right:0;top:calc(100% + 8px);width:260px;z-index:30;background:var(--g-surface);border-radius:14px;padding:10px;box-shadow:0 12px 40px rgb(20 34 54 / .18)}
+.account-menu-content>a{display:block;padding:12px;border-radius:8px}
+.account-menu-content>a:hover{background:var(--g-soft);text-decoration:none}
+.account-identity{display:block;overflow-wrap:anywhere;padding:12px;color:var(--g-muted);font-size:12px}
+.roadmap-resume{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 28px;margin:24px 40px;background:linear-gradient(115deg,var(--g-soft),var(--g-highlight));border-radius:14px}
+.roadmap-resume h2{font-size:20px;margin:0 0 8px;line-height:1.3}
+.roadmap-resume p{font-size:13px;line-height:1.7;color:var(--g-muted);margin:0}
+.roadmap-resume .learning-button{flex-shrink:0}
+.roadmap-steps .step-status{font-size:12px;font-weight:650;color:var(--g-action);margin:10px 0}
+.roadmap-steps li[data-done="true"] .step-marker{background:var(--g-soft);color:var(--g-action)}
+.conversation-workspace{height:calc(100dvh - 92px)}
+@media(max-width:650px){
+ .guides-app .app-header{gap:8px;padding:10px 12px;min-height:64px;flex-wrap:wrap}
+ .guides-app .app-header .display-toolbar{gap:4px;margin-right:0}
+ .guides-app .display-toolbar button[data-app-motion]{font-size:10px;padding:8px 6px}
+ .account-menu>summary>span:not([class*="hero-"]){display:none}
+ .account-menu>summary{padding:8px;gap:4px}
+ .account-menu>summary .hero-chevron-down{display:none}
+ .theme-icons button{padding:7px!important}
+ .roadmap-resume{align-items:stretch;flex-direction:column;padding:20px;margin:20px 16px;gap:16px}
+ .guides-app .workspace-nav[data-collapsed="false"]{bottom:auto;height:calc(100dvh - 80px);max-height:calc(100dvh - 80px)}
+ .roadmap-resume h2{font-size:18px}
+ .conversation-workspace{height:calc(100dvh - 80px)}
+}
+@media(prefers-reduced-motion:reduce){.workspace-nav a,.workspace-nav button{transition:none}}

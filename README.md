@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.14.0 offline learning preview
+## Current version: 0.15.0 offline learning preview
 
 Registration, local email confirmation/login, logout, animated auth, durable discovery requests, a conversation workspace, taxonomy search, custom skills, editable proficiency and confirmed profiles are implemented. Saved messages and profiles survive reload. An opt-in authored sample roadmap, saved classroom, progress history and path revisions are also implemented. Personalized goal, gap, path and lesson generation remain pending live AI.
 
@@ -81,7 +81,7 @@ On `/roadmap`, **Preview a shorter sample** creates a draft revision. Review its
 
 Use the workspace header to select Light, Dark or System, and Reduce motion. Preferences persist locally. GSAP/ScrollTrigger and Lenis are managed through LiveView hooks with cleanup. Photography provenance and design references are in [design references](docs/design-references.md).
 
-Release checks: 172 Elixir tests and 8 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
+Release checks: 173 Elixir tests and 8 JavaScript tests pass, assets build, and desktop/mobile captures were reviewed. See [verification notes](docs/qa-checklist.md) for browser coverage and remaining limits.
 
 ### Conversation workspace (v0.6)
 `/workspace` now keeps navigation on the left, conversation and composer in the center, and a saved learning board on the right. Switch to Skill profile to edit; switching panels preserves unsaved drafts. On mobile, use Conversation, Learning board and Skill profile to switch views. `/workspace?panel=profile` opens the editor directly.
@@ -125,3 +125,7 @@ Open an accepted manual roadmap and choose **Adjust this path**. Edit estimated 
 ### Release preparation (v0.14)
 
 Phoenix release and migration scripts are included. See the [deployment handoff](docs/release/deployment.md) and [non-LLM delivery status](docs/release/non-llm-status.md). Hosting, real email verification and live AI remain pending. Local mail still goes to the development mailbox.
+
+### Consistent learning navigation (v0.15)
+
+The workspace, goals, path and progress share one grouped left menu. Display controls sit in the header beside a compact account menu. Accepted roadmaps show the next lesson and completion status immediately; draft revisions do not display accepted-path progress. Mobile navigation expands over the page and keeps preferences reachable.

@@ -1,40 +1,67 @@
 defmodule GuidesWeb.LearningComponents do
   use GuidesWeb, :html
   attr :active, :string, required: true
+  attr :workspace, :boolean, default: false
 
   def navigation(assigns) do
     ~H"""
     <nav
       class="workspace-nav"
       aria-label="Learning workspace"
-      id="learning-navigation"
+      id={if @workspace, do: "workspace-navigation", else: "learning-navigation"}
       phx-hook="WorkspaceNavigation"
     >
       <.sidebar_toggle />
-      <.link navigate={~p"/workspace"} aria-current={@active == "conversation" && "page"}><.icon
-        name="hero-chat-bubble-left-right"
-        class="size-4"
-      /> Conversation</.link>
+      <span class="nav-group-label">Your workspace</span>
+      <%= for {panel, label, icon} <- [{"conversation", "Conversation", "hero-chat-bubble-left-right"}, {"board", "Learning board", "hero-squares-2x2"}] do %>
+        <button
+          :if={@workspace}
+          type="button"
+          id={"show-#{panel}"}
+          phx-click="show_panel"
+          phx-value-panel={panel}
+          aria-label={if panel == "conversation", do: "Show conversation", else: label}
+          aria-pressed={@active == panel}
+        ><.icon name={icon} class="size-5" />{label}</button>
+        <.link
+          :if={!@workspace}
+          navigate={~p"/workspace?panel=#{panel}"}
+          aria-current={@active == panel && "page"}
+        >
+          <.icon name={icon} class="size-5" />{label}
+        </.link>
+      <% end %>
+      <span class="nav-group-label">Your learning</span>
+      <button
+        :if={@workspace}
+        type="button"
+        id="show-profile"
+        phx-click="show_panel"
+        phx-value-panel="profile"
+        aria-pressed={@active == "profile"}
+      ><.icon name="hero-user-circle" class="size-5" />Skill profile</button>
+      <.link :if={!@workspace} navigate={~p"/workspace?panel=profile"}><.icon
+        name="hero-user-circle"
+        class="size-5"
+      />Skill profile</.link>
       <.link navigate={~p"/gaps"} aria-current={@active == "goals" && "page"}><.icon
         name="hero-adjustments-horizontal"
-        class="size-4"
-      /> Goals & gaps</.link>
+        class="size-5"
+      />Goals & gaps</.link>
       <.link navigate={~p"/roadmap"} aria-current={@active == "roadmap" && "page"}><.icon
         name="hero-map"
-        class="size-4"
-      /> Learning path</.link>
+        class="size-5"
+      />Learning path</.link>
       <.link navigate={~p"/progress"} aria-current={@active == "progress" && "page"}><.icon
         name="hero-chart-bar"
-        class="size-4"
-      /> Progress</.link>
-      <.link navigate={~p"/workspace?panel=profile"}><.icon name="hero-user-circle" class="size-4" />
-      Skill profile</.link>
+        class="size-5"
+      />Progress</.link>
+      <span class="nav-group-label nav-preferences">Preferences</span>
       <.link navigate={~p"/learning-settings"} aria-current={@active == "pace" && "page"}><.icon
         name="hero-clock"
-        class="size-4"
-      /> Learning pace</.link>
-      <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-4" /> Settings</.link>
-      <p class="workspace-nav-note">One next step.<br />At your own pace.</p>
+        class="size-5"
+      />Learning pace</.link>
+      <.link navigate={~p"/users/settings"}><.icon name="hero-cog-6-tooth" class="size-5" />Account settings</.link>
     </nav>
     """
   end

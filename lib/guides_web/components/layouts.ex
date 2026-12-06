@@ -38,36 +38,46 @@ defmodule GuidesWeb.Layouts do
     <div id="guides-app" class="guides-app" phx-hook="DisplayPreferences">
       <header class="app-header">
         <.link href={~p"/"} class="text-xl font-bold tracking-tight">Gu!des</.link>
+        <div class="display-toolbar">
+          <div class="theme-icons" role="group" aria-label="Display color mode">
+            <button
+              :for={
+                {mode, label, icon} <- [
+                  {"light", "Light mode", "hero-sun"},
+                  {"dark", "Dark mode", "hero-moon"},
+                  {"system", "Use system theme", "hero-computer-desktop"}
+                ]
+              }
+              type="button"
+              data-display-mode={mode}
+              aria-label={label}
+              title={label}
+              aria-pressed="false"
+            ><.icon name={icon} class="size-5" /></button>
+          </div><button type="button" data-app-motion aria-pressed="false">Reduce motion</button>
+        </div>
         <nav class="flex items-center gap-5 text-sm" aria-label="Account">
           <%= if @current_scope do %>
-            <span class="sr-only">Signed in as {@current_scope.user.email}</span>
-            <.link navigate={~p"/workspace"}>Workspace</.link>
-            <.link navigate={~p"/users/settings"}>Settings</.link>
-            <.link href={~p"/users/log-out"} method="delete">Log out</.link>
+            <details class="account-menu">
+              <summary aria-label="Account">
+                <.icon name="hero-user-circle" class="size-5" /><span>Account</span><.icon
+                  name="hero-chevron-down"
+                  class="size-4"
+                />
+              </summary>
+              <div class="account-menu-content">
+                <span class="account-identity">{@current_scope.user.email}</span>
+                <.link navigate={~p"/workspace"}>Your workspace</.link>
+                <.link navigate={~p"/users/settings"}>Account settings</.link>
+                <.link href={~p"/users/log-out"} method="delete">Log out</.link>
+              </div>
+            </details>
           <% else %>
             <.link navigate={~p"/users/register"}>Create account</.link>
             <.link navigate={~p"/users/log-in"}>Log in</.link>
           <% end %>
         </nav>
       </header>
-      <div class="display-toolbar">
-        <div class="theme-icons" role="group" aria-label="Display color mode">
-          <button
-            :for={
-              {mode, label, icon} <- [
-                {"light", "Light mode", "hero-sun"},
-                {"dark", "Dark mode", "hero-moon"},
-                {"system", "Use system theme", "hero-computer-desktop"}
-              ]
-            }
-            type="button"
-            data-display-mode={mode}
-            aria-label={label}
-            title={label}
-            aria-pressed="false"
-          ><.icon name={icon} class="size-5" /></button>
-        </div><button type="button" data-app-motion aria-pressed="false">Reduce motion</button>
-      </div>
       <main class="app-main">
         {render_slot(@inner_block)}
       </main>
