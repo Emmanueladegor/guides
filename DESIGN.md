@@ -163,3 +163,6 @@ The board adds a quiet sky/citrus resume surface tied to actual unfinished work.
 
 ## Classroom recovery (v0.11)
 Saved evidence uses compact expandable details with wrapped, bounded code. Restore is a named secondary action that scrolls to and focuses the exercise editor; it never overwrites current work. The board distinguishes unfinished resume from completed-path review. Draft lifetime is stated beside Save; no automatic submission or mastery claim is introduced.
+
+## Borderless fields and left rail (v0.11.1)
+User correction supersedes the earlier mobile horizontal strip: navigation remains vertical at every breakpoint. Mobile starts compact, expands over content, and retains labelled controls. Text fields use offset soft shadows with stronger neutral focus shadows, no colored border. Slate-blue actions and pale neutral selected surfaces reduce visual weight.

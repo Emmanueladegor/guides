@@ -12,3 +12,11 @@ test('sidebar restores its preference and toggles accessible state without losin
   assert.equal(attributes['aria-expanded'],'true');assert.equal(store.get('guides-sidebar-collapsed'),'false')
   instance.updated();assert.equal(instance.el.dataset.collapsed,'false');instance.destroyed()
 })
+
+test('narrow screens start with a compact left rail without changing the desktop preference',()=>{
+  globalThis.window={matchMedia:()=>({matches:true})}
+  globalThis.localStorage={getItem:()=> 'false',setItem:()=>assert.fail('mount must not overwrite preference')}
+  const instance={...hook,el:{dataset:{},querySelector:()=>({setAttribute(){}}),querySelectorAll:()=>[],addEventListener(){},removeEventListener(){}}}
+  instance.mounted();assert.equal(instance.el.dataset.collapsed,'true');instance.destroyed()
+  delete globalThis.window
+})

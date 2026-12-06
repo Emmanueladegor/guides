@@ -72,3 +72,7 @@
 - Narrow viewport requested 390px, reported 433px CSS width: restored editor retained text and received focus; classroom and workspace had no horizontal page overflow. Screenshot reviewed; viewport reset.
 - Browser console errors: none observed. Saved evidence remains account/lesson scoped; automated tests reject foreign-lesson restoration and check the completed learning-board state.
 - Release: 168 Elixir tests, 7 JS tests and assets build. Drafts survive classroom navigation only, not refresh/leaving; physical mobile keyboard/touch remains unverified. LLM remains disconnected and untested.
+
+## v0.11.1 softer fields and vertical navigation
+- Browser: mobile workspace rail measures 60px collapsed / 240px expanded, flex direction column; board → classroom retains left rail. No horizontal page overflow. Classroom textarea has 0px border and soft shadow. Desktop classroom screenshot reviewed; no console errors observed.
+- Checks: 168 Elixir tests, 8 JS tests, asset build. Mobile dimensions remain an emulated viewport, not a physical-device check. LLM disconnected.

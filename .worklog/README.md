@@ -140,3 +140,8 @@
 - Presentation: expandable saved-work history, bounded code wrapping, clear empty history and completed-board state. Restore uses the existing Lenis scroll owner and focuses the editor.
 - Verification: draft navigation test failed before implementation. Browser verified lesson isolation, draft recovery, save/restore and overwrite protection on desktop and narrow layout; no observed console errors or horizontal overflow.
 - Release: 168 Elixir tests, 7 JS tests and asset build. No LLM connection or provider testing; no generated teaching claimed.
+
+## D17 — Softer controls and left navigation at every size
+- User correction: remove colored textbox borders, reduce heavy blue, retain a left sidebar instead of horizontal navigation.
+- Choice: borderless soft-shadow inputs, neutral focus shadows, slate-blue actions and pale selected surfaces. Mobile mounts a compact left rail; expansion overlays content instead of squeezing it.
+- Verification: failing mobile-default hook test now passes. Browser checked vertical rail, expand/collapse, board → classroom, zero-width field borders, shadows, desktop layout and no mobile page overflow; no console errors observed. LLM remains disconnected.

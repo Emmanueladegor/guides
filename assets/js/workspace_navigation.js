@@ -2,6 +2,7 @@ import {ScrollTrigger} from "gsap/ScrollTrigger"
 export default {
   mounted() {
     try { this.collapsed = localStorage.getItem("guides-sidebar-collapsed") === "true" } catch (_) { this.collapsed = false }
+    if (typeof window !== "undefined" && window.matchMedia?.("(max-width: 650px)").matches) this.collapsed = true
     this.onClick = event => {
       if (!event.target.closest("[data-sidebar-toggle]")) return
       this.collapsed = !this.collapsed
