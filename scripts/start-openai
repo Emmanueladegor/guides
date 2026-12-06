@@ -12,7 +12,7 @@ if [[ ! -t 0 ]]; then
   exit 1
 fi
 LLM_MODEL=gpt-5.4-mini
-echo "Testing guard: $5 total reserved allowance, maximum 100 paid attempts, shared across accounts."
+echo 'Testing guard: $5 total reserved allowance, maximum 100 paid attempts, shared across accounts.'
 if [[ -z "${OPENAI_API_KEY:-}" ]]; then
   read -r -s -p "OpenAI API key (hidden input): " OPENAI_API_KEY
   printf '\n'

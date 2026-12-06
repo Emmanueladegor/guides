@@ -171,3 +171,6 @@
 - Reset only the synthetic learner’s learning records at their request; preserved login and created separate QA credentials outside the repo. Default login now resumes /continue, which sends fresh users to /start.
 - User authorized a $5 total test cap. Reserve five cents per attempt atomically in shared persistent storage, at most 100 calls; restrict model/request/output size and fail closed. No refunds for uncertain calls, no reset with account data.
 - Regression tests cover fresh entry, transport blocked at budget exhaustion and model rejection. API key and live call are pending local setup; no live connection is claimed.
+
+## D29 — Repair API launcher before key entry
+- Single-quote the literal $5 notice so strict Bash does not expand a missing positional argument. A PTY regression test reproduces the failure then verifies startup with mock executables, no network and no exposed credentials.
