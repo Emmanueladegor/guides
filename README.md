@@ -6,6 +6,10 @@ A personal learning-path service that takes a developer’s current skills, expe
 
 Planning stage. No application has been implemented. The implementation stack will be selected from the assigned Rust or Elixir options. Local run instructions will be added with the implementation.
 
+## Product plan
+
+Read the [complete product plan](docs/product/product-plan.md) for the agreed conversation, roadmap and classroom journey, agent behavior, fallback states and hackathon acceptance criteria. Stack selection remains open.
+
 ## Required capabilities
 
 - Skill profile with skills, levels, experience and goal.
