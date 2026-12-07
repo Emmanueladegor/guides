@@ -24,6 +24,7 @@ defmodule GuidesWeb.ClassroomLive do
         index = Enum.find_index(data.version.steps, &(&1["key"] == key))
         entries = Learning.lesson_entries(socket.assigns.current_scope, data.lesson.id)
         draft = Map.get(socket.assigns.drafts, data.lesson.id, %{})
+        attempt = entries |> Enum.filter(&(&1.kind == "quiz")) |> List.last()
 
         {:noreply,
          socket
@@ -38,7 +39,8 @@ defmodule GuidesWeb.ClassroomLive do
            page_title: data.step["title"],
            previous: if(index > 0, do: Enum.at(data.version.steps, index - 1)),
            next: Enum.at(data.version.steps, index + 1),
-           attempt: entries |> Enum.filter(&(&1.kind == "quiz")) |> List.last(),
+           attempt: attempt,
+           quiz_answers: if(attempt, do: attempt.answers, else: %{}),
            quiz_form: to_form(%{}, as: :answers),
            evidence_form: to_form(%{"text" => Map.get(draft, :evidence, "")}, as: :evidence),
            coach_form: to_form(%{"text" => Map.get(draft, :coach, "")}, as: :coach),
@@ -132,6 +134,10 @@ defmodule GuidesWeb.ClassroomLive do
     end
   end
 
+  def handle_event("edit_quiz", %{"answers" => answers}, socket) do
+    {:noreply, assign(socket, quiz_answers: answers, attempt: nil)}
+  end
+
   def handle_event("quiz", params, socket) do
     case Learning.score_quiz(
            socket.assigns.current_scope,
@@ -142,8 +148,9 @@ defmodule GuidesWeb.ClassroomLive do
       {:ok, entry} ->
         {:noreply,
          socket
-         |> assign(attempt: entry, entry_key: Ecto.UUID.generate())
-         |> refresh_history()}
+         |> assign(attempt: entry, quiz_answers: entry.answers, entry_key: Ecto.UUID.generate())
+         |> refresh_history()
+         |> push_event("quiz-checked", %{})}
 
       _ ->
         {:noreply,
@@ -156,6 +163,16 @@ defmodule GuidesWeb.ClassroomLive do
 
   def handle_event("coach", %{"coach" => %{"text" => text}} = params, socket),
     do: save_text(socket, text, :coach, params["operation_token"])
+
+  defp quiz_explanation(text), do: String.replace(text, ~r/^\s*Correct[.!:]\s*/i, "")
+
+  defp quiz_result(nil, _, _, _), do: nil
+
+  defp quiz_result(attempt, key, question_id, option_id) do
+    if attempt.answers[question_id] == option_id do
+      if key[question_id]["answer"] == option_id, do: "is-correct", else: "is-incorrect"
+    end
+  end
 
   defp refresh_history(socket) do
     entries = Learning.lesson_entries(socket.assigns.current_scope, socket.assigns.data.lesson.id)
@@ -317,7 +334,17 @@ defmodule GuidesWeb.ClassroomLive do
             <.link navigate={~p"/workspace"} class="back-link"><.icon
               name="hero-arrow-left"
               class="size-4"
-            /> Back to conversation</.link><h2>{@data.path.title}</h2><p>
+            /> Back to conversation</.link>
+            <div class="sidebar-goal">
+              <span class="sidebar-goal-label">Your goal</span>
+              <details :if={String.length(@data.path.title) > 140}>
+                <summary>
+                  <span class="sidebar-goal-preview">{String.slice(@data.path.title, 0, 140)}…</span><span class="goal-expand">Read full goal</span>
+                </summary>
+                <p>{@data.path.title}</p>
+              </details>
+              <p :if={String.length(@data.path.title) <= 140}>{@data.path.title}</p>
+            </div><p>
               {if @data.path.source == "preview",
                 do: "Sample Elixir classroom",
                 else:
@@ -439,25 +466,49 @@ defmodule GuidesWeb.ClassroomLive do
                 for={@quiz_form}
                 id="quiz-form"
                 phx-submit="quiz"
+                phx-change="edit_quiz"
               >
                 <input type="hidden" name="operation_token" value={@entry_key} />
                 <fieldset :for={question <- @data.lesson.content["quiz"]}>
                   <legend>{question["question"]}</legend><label
                     :for={option <- question["options"]}
-                    class="quiz-option"
-                  ><input
-                    type="radio"
-                    name={"answers[#{question["id"]}]"}
-                    value={option["id"]}
-                    required
-                  /><span>{option["label"]}</span></label>
+                    class={[
+                      "quiz-option",
+                      quiz_result(@attempt, @data.lesson.quiz_key, question["id"], option["id"])
+                    ]}
+                  >
+                    <input
+                      type="radio"
+                      name={"answers[#{question["id"]}]"}
+                      value={option["id"]}
+                      checked={@quiz_answers[question["id"]] == option["id"]}
+                      required
+                    /><span>{option["label"]}</span>
+                    <span
+                      :if={quiz_result(@attempt, @data.lesson.quiz_key, question["id"], option["id"])}
+                      class="quiz-verdict"
+                    >
+                      <.icon
+                        name={
+                          if quiz_result(
+                               @attempt,
+                               @data.lesson.quiz_key,
+                               question["id"],
+                               option["id"]
+                             ) == "is-correct", do: "hero-check-circle", else: "hero-x-circle"
+                        }
+                        class="size-6"
+                      />
+                      {if quiz_result(@attempt, @data.lesson.quiz_key, question["id"], option["id"]) ==
+                            "is-correct", do: "Correct", else: "Incorrect"}
+                    </span>
+                  </label>
+                  <p :if={@attempt} class="quiz-explanation">
+                    {quiz_explanation(@data.lesson.quiz_key[question["id"]]["explanation"])}
+                  </p>
                 </fieldset><button class="learning-button secondary" phx-disable-with="Checking…">Check answer</button>
               </.form><div :if={@attempt} id="quiz-feedback" class="quiz-feedback" role="status">
-                <strong>{@attempt.score} / {@attempt.total} correct · attempt saved</strong><p :for={
-                  {_id, key} <- @data.lesson.quiz_key
-                }>
-                  {key["explanation"]}
-                </p><p class="fine-print">
+                <strong>{@attempt.score} / {@attempt.total} correct · attempt saved</strong><p class="fine-print">
                   A quiz score does not complete this step automatically. Choose another answer to save a new attempt.
                 </p>
               </div>
@@ -486,6 +537,13 @@ defmodule GuidesWeb.ClassroomLive do
               >Reopen this step</button>
             </section>
             <footer class="lesson-footer">
+              <p :if={!@next} id="path-end-note" class="path-end-note">
+                {if length(@progress.steps) == 1,
+                  do: "This path has one focused lesson.",
+                  else: "This is the last lesson in your current path."} Review the completion criteria, then check your progress. You can revisit any lesson from the outline.
+              </p>
+              <a :if={!@next && !@completed} href="#lesson-completion" class="learning-button">Review completion
+              <.icon name="hero-arrow-up" class="size-4" /></a>
               <.link
                 :if={@previous}
                 patch={~p"/learn/#{@data.path.id}/#{@previous["key"]}"}
@@ -497,7 +555,7 @@ defmodule GuidesWeb.ClassroomLive do
               >Next lesson <.icon name="hero-arrow-right" class="size-4" /></.link><.link
                 :if={!@next}
                 navigate={~p"/progress?path_id=#{@data.path.id}"}
-                class="learning-button"
+                class={["learning-button", !@completed && "secondary"]}
               >View progress</.link>
             </footer>
           </article>

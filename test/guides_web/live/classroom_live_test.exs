@@ -12,6 +12,39 @@ defmodule GuidesWeb.ClassroomLiveTest do
     %{path: path, scope: scope}
   end
 
+  test "quiz selections retain inline results, reset on editing and restore on reload", %{
+    conn: conn,
+    path: path
+  } do
+    {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+    view |> form("#quiz-form", answers: %{q1: "a"}) |> render_submit()
+    assert has_element?(view, ".quiz-option.is-incorrect input[value=a][checked]")
+    assert has_element?(view, ".quiz-option.is-incorrect .hero-x-circle")
+    view |> form("#quiz-form", answers: %{q1: "b"}) |> render_change()
+    refute has_element?(view, ".quiz-option.is-incorrect")
+    refute has_element?(view, ".quiz-option.is-correct")
+    view |> form("#quiz-form", answers: %{q1: "b"}) |> render_submit()
+    assert has_element?(view, ".quiz-option.is-correct input[value=b][checked]")
+    assert has_element?(view, ".quiz-option.is-correct .hero-check-circle")
+    {:ok, resumed, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+    assert has_element?(resumed, ".quiz-option.is-correct input[value=b][checked]")
+  end
+
+  test "final lesson explains the end of the path and points to completion", %{
+    conn: conn,
+    path: path,
+    scope: scope
+  } do
+    {:ok, %{version: version}} = Learning.get_path(scope, path.id)
+    last = List.last(version.steps)
+    {:ok, view, _} = live(conn, "/learn/#{path.id}/#{last["key"]}")
+    assert has_element?(view, "#path-end-note", "last lesson")
+    assert has_element?(view, ".lesson-footer a[href='#lesson-completion']", "Review completion")
+    view |> element("#complete-step") |> render_click()
+    refute has_element?(view, ".lesson-footer a[href='#lesson-completion']")
+    assert has_element?(view, ".lesson-footer a", "View progress")
+  end
+
   test "classroom keeps answer explanation hidden until an attempt and saves exercise", %{
     conn: conn,
     path: path

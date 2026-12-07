@@ -14,11 +14,20 @@ export default {
         if (target && completed) this.feedback = gsap.fromTo(target, {scale: .97}, {scale: 1, duration: .5, ease: "expo.out", clearProps: "transform"})
       })
     })
+    this.handleEvent("quiz-checked", () => {
+      if (this.isReduced()) return
+      this.quizFrame = requestAnimationFrame(() => {
+        this.quizMotion?.revert()
+        this.quizMotion = gsap.context(() => {
+          gsap.fromTo(this.el.querySelectorAll(".quiz-verdict"), {scale: .7, opacity: 0}, {scale: 1, opacity: 1, duration: .3, ease: "back.out(1.4)", clearProps: "transform,opacity"})
+        }, this.el)
+      })
+    })
     this.setupMotion()
   },
   isReduced() { let manual = false; try { manual = localStorage.getItem("guides-reduced-motion") === "true" } catch (_) {} return manual || this.query.matches },
   setupMotion() {
-    this.context?.revert(); this.feedback?.kill()
+    this.context?.revert(); this.feedback?.kill(); this.quizMotion?.revert(); cancelAnimationFrame(this.quizFrame)
     if (this.isReduced()) return
     this.context = gsap.context(() => {
       const q = gsap.utils.selector(this.el)
@@ -35,7 +44,7 @@ export default {
   },
   updated() { ScrollTrigger.refresh() },
   destroyed() {
-    this.context?.revert(); this.feedback?.kill()
+    this.context?.revert(); this.feedback?.kill(); this.quizMotion?.revert(); cancelAnimationFrame(this.quizFrame)
     this.query.removeEventListener("change", this.onPreference)
     window.removeEventListener("guides-motion-change", this.onPreference)
   }

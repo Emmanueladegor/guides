@@ -221,3 +221,11 @@
 - Tightened planning schema with catalogue-ID enum, list/text limits and practice-minute bounds. Kept bounded retries and the shared budget. Diagnostics retain usage and boolean validation checks, not raw model responses or learner text.
 - Added a failing reproduction, then regression checks for canonical names, invalid IDs, custom skills and outbound schema constraints. Changed the goal heading to What would you like to achieve next? and made failed-request retry explicit.
 - Validation: 218 tests and asset build passed. Live retry of the participant's unchanged saved scenario succeeded on attempt one in about two seconds, showing AI Engineering, RAG and Azure with SPFx-related reasoning. Proposal left unaccepted for participant review. This timing is one observed run, not a latency guarantee. No account reset.
+
+## D43: Clarify classroom results, final steps and sidebar hierarchy
+- Participant found quiz results detached from unselected-looking answers and final-lesson navigation confusing. Added tests reproducing missing selected-state feedback and missing end-of-path guidance.
+- Restore saved selections, mark checked answers with red cross/Incorrect or green check/Correct, and show explanations beside their question. Editing clears stale grading until resubmission. Elixir still grades and stores each attempt; no LLM calls added.
+- Added brief GSAP verdict reveal respecting OS and manual reduced-motion preferences, with lifecycle cleanup. Neutralized leading Correct in generated explanations so wrong selections do not receive a contradictory verdict.
+- Final lesson explains that there is no next lesson; unfinished steps offer Review completion before progress. Visiting or passing a quiz still does not claim completion.
+- Sidebar goal now uses regular 13px text with a short expandable preview, keeping progress and lesson navigation visible.
+- Validation: 220 Elixir tests, 21 JavaScript tests and asset build passed. Browser verified existing saved right/wrong selections, icons and actual green/red border colors plus smaller sidebar typography. No learner attempts or progress were changed during verification.
