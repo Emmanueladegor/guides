@@ -2,6 +2,40 @@ defmodule Guides.OpenAIProviderTest do
   use Guides.DataCase, async: true
   alias Guides.AI.OpenAIProvider
 
+  test "planning schema constrains catalogue IDs and practice bounds before generation" do
+    Req.Test.stub(__MODULE__, fn conn ->
+      schema = conn.body_params["response_format"]["json_schema"]["schema"]
+      requirements = schema["properties"]["requirements"]
+      fields = requirements["items"]["properties"]
+      assert requirements["maxItems"] == 6
+      assert 558 in fields["skill_id"]["enum"]
+      assert nil in fields["skill_id"]["enum"]
+      refute 999_999 in fields["skill_id"]["enum"]
+      assert fields["minutes"]["maximum"] == 180
+      assert fields["criteria"]["maxLength"] == 500
+
+      Req.Test.json(conn, %{
+        "choices" => [
+          %{
+            "finish_reason" => "stop",
+            "message" => %{
+              "content" => Jason.encode!(%{"summary" => "Test", "requirements" => []})
+            }
+          }
+        ]
+      })
+    end)
+
+    assert {:ok, _, _} =
+             OpenAIProvider.generate(
+               "plan_path",
+               %{"text" => "SPFx React and Shopify dashboards to AI deployment"},
+               api_key: "test-only",
+               model: "gpt-5.4-mini",
+               plug: {Req.Test, __MODULE__}
+             )
+  end
+
   test "missing API key is an honest configuration failure" do
     assert {:error, :not_configured} =
              OpenAIProvider.generate("discover_skills", %{"text" => "SQL"},

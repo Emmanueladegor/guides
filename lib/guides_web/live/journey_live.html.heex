@@ -253,8 +253,8 @@
               />
             </div>
             <div :if={@stage == 2}>
-              <h1 tabindex="-1">Where would you like to go?</h1><p>
-                Pick a direction, then describe what success would look like.
+              <h1 tabindex="-1">What would you like to achieve next?</h1><p>
+                Your experience gives us a starting point. Choose a goal, and AI will help identify what to learn next.
               </p>
               <div :if={@data["detail"] != "goal"} class="journey-choices">
                 <button
@@ -457,7 +457,11 @@
             >
               {if @stage < 2,
                 do: "Help identify my current skills",
-                else: "Find my learning gaps"}
+                else:
+                  if(@ai_request && @ai_request.status == "failed",
+                    do: "Retry gap analysis",
+                    else: "Find my learning gaps"
+                  )}
             </button>
             <h1 :if={@stage == 0} tabindex="-1">Let’s find your strengths.</h1>
             <div :if={@ai_request} role="status">
@@ -468,7 +472,7 @@
                   else: "Connecting your skills to your goal…"}
               </p>
               <p :if={@ai_request.status == "failed"}>
-                Your answers are saved. {Guides.AI.Failure.message(@ai_request.error_category)} Go back to edit your answers or retry when the issue is resolved.
+                Your answers are saved. {Guides.AI.Failure.message(@ai_request.error_category)} You can retry with the same answers or go back to adjust them.
               </p>
               <div :if={@ai_request.status == "ready"}>
                 <p>{@ai_request.result["question"] || @ai_request.result["summary"]}</p>

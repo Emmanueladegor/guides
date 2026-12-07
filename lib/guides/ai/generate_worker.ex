@@ -35,6 +35,28 @@ defmodule Guides.AI.GenerateWorker do
         {:ok, valid, usage}
       end
 
+    diagnostics =
+      case {outcome, result} do
+        {{:error, :invalid_output}, {:ok, data, usage}} ->
+          Map.put(usage, "validation", %{
+            "operation" => request.operation,
+            "requirement_checks" =>
+              Enum.map(List.wrap(data["requirements"]), fn r ->
+                if is_map(r),
+                  do: %{
+                    "valid" => Guides.Goals.valid_requirement?(r),
+                    "catalogue_id_valid" =>
+                      is_nil(r["skill_id"]) or not is_nil(Guides.Skills.get(r["skill_id"])),
+                    "minutes_valid" => is_integer(r["minutes"]) and r["minutes"] in 1..600
+                  },
+                  else: %{"valid" => false}
+              end)
+          })
+
+        _ ->
+          %{}
+      end
+
     {attrs, return} =
       case outcome do
         {:ok, valid, usage} ->
@@ -46,7 +68,7 @@ defmodule Guides.AI.GenerateWorker do
 
           status = if retry?, do: "queued", else: "failed"
 
-          {[status: status, error_category: Atom.to_string(category)],
+          {[status: status, error_category: Atom.to_string(category), usage: diagnostics],
            if(retry?, do: {:error, category}, else: :ok)}
       end
 

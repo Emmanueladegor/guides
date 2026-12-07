@@ -27,7 +27,12 @@ defmodule Guides.AI.Validator do
     end
   end
 
-  def validate("plan_path", %{"summary" => summary, "requirements" => requirements} = data, _) do
+  def validate("plan_path", %{"summary" => summary, "requirements" => requirements} = data, _)
+      when is_list(requirements) do
+    # Catalogue IDs are the identity; display labels are owned by our taxonomy.
+    requirements = Enum.map(requirements, &canonical_requirement/1)
+    data = Map.put(data, "requirements", requirements)
+
     if text?(summary, 2000) and is_list(requirements) and length(requirements) in 1..6 and
          Enum.all?(
            requirements,
@@ -50,6 +55,15 @@ defmodule Guides.AI.Validator do
   end
 
   def validate(_, _, _), do: {:error, :invalid_output}
+
+  defp canonical_requirement(%{"skill_id" => id} = requirement) when is_integer(id) do
+    case Guides.Skills.get(id) do
+      %{"name" => name} -> Map.put(requirement, "name", name)
+      _ -> requirement
+    end
+  end
+
+  defp canonical_requirement(requirement), do: requirement
 
   # Defense in depth for explicit aspirational clauses. Ambiguous skills remain proposals.
   defp goal_only?(skill, %{"text" => text}) do

@@ -213,3 +213,11 @@
 - Learning routes show the confirmed foundation with a green check. Lesson checks still depend on recorded completion, not navigation or an AI proposal; reopening clears them.
 - Added failing regressions for forward/back setup navigation, both responsive maps, confirmed foundation and reopened lesson rendering. No account reset or model requests are needed for this visual correction.
 - Validation: 216 Elixir tests passed, asset build passed, and diff whitespace checks passed. Learner CV-upload acceptance remains next.
+
+## D42: Resolve catalogue identities before validating AI plans
+- Participant's CV-derived Microsoft platform profile plus SPFx/React experience and forward-deployed AI goal repeatedly failed gap analysis. Three existing requests each failed after two attempts in about 24 seconds.
+- Instrumented a reproduction and observed a valid catalogue ID 558 paired with the generated label Azure OpenAI; the canonical catalogue name is OpenAI API. Exact name/ID validation rejected the entire otherwise useful plan.
+- Decision: catalogue IDs are authoritative for AI proposals. Elixir resolves canonical labels before validation. Unknown IDs remain rejected, custom skills retain null IDs, and manual goal validation stays strict. This avoids asking the model to reproduce redundant identity data perfectly.
+- Tightened planning schema with catalogue-ID enum, list/text limits and practice-minute bounds. Kept bounded retries and the shared budget. Diagnostics retain usage and boolean validation checks, not raw model responses or learner text.
+- Added a failing reproduction, then regression checks for canonical names, invalid IDs, custom skills and outbound schema constraints. Changed the goal heading to What would you like to achieve next? and made failed-request retry explicit.
+- Validation: 218 tests and asset build passed. Live retry of the participant's unchanged saved scenario succeeded on attempt one in about two seconds, showing AI Engineering, RAG and Azure with SPFx-related reasoning. Proposal left unaccepted for participant review. This timing is one observed run, not a latency guarantee. No account reset.

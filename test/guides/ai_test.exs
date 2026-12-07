@@ -10,6 +10,45 @@ defmodule Guides.AITest do
     %{scope: Scope.for_user(user_fixture())}
   end
 
+  test "planning derives catalogue names from valid IDs and rejects invented IDs" do
+    requirement = %{
+      "name" => "Azure OpenAI",
+      "skill_id" => 558,
+      "level" => "intermediate",
+      "minutes" => 120,
+      "criteria" => "Deploy a client assistant",
+      "why" => "Bridge from SPFx and Shopify dashboards to AI delivery",
+      "outcome" => "Integrate a model API"
+    }
+
+    plan = %{
+      "summary" => "Build on React and Microsoft platform experience",
+      "requirements" => [requirement]
+    }
+
+    assert {:ok, %{"requirements" => [%{"name" => "OpenAI API", "skill_id" => 558}]}} =
+             Guides.AI.Validator.validate("plan_path", plan, %{})
+
+    assert {:error, :invalid_output} =
+             Guides.AI.Validator.validate(
+               "plan_path",
+               %{plan | "requirements" => [%{requirement | "skill_id" => 999_999}]},
+               %{}
+             )
+
+    assert {:ok, %{"requirements" => [%{"name" => "Client discovery"}]}} =
+             Guides.AI.Validator.validate(
+               "plan_path",
+               %{
+                 plan
+                 | "requirements" => [
+                     %{requirement | "name" => "Client discovery", "skill_id" => nil}
+                   ]
+               },
+               %{}
+             )
+  end
+
   test "explicit rediscovery replaces an obsolete prompt result", %{scope: scope} do
     context = %{"text" => "Built React and Supabase ecommerce"}
     {:ok, old} = AI.request(scope, "discover_skills", context, "old")

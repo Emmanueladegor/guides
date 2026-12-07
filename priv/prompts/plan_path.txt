@@ -3,3 +3,5 @@ Produce 2 to 5 ordered skill requirements for the stated role, project or stack 
 
 Keep all prose fields short: summary at most 60 words; each criterion, reason and outcome at most 25 words. Prefer 3 requirements.
 Use clear sentences without em dashes in prose fields.
+
+For catalogue skills, choose the skill_id as the authoritative identity. The service resolves its canonical display name from the catalogue. Choose the closest relevant catalogue capability, not a nonexistent vendor-specific ID. Use null for genuinely custom skills. Use the experience field as evidence alongside the skill list. Using AI tools at work does not by itself establish AI deployment expertise.
