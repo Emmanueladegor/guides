@@ -553,3 +553,5 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 
 .journey-map .mobile-journey-map{display:none}.map-active circle{fill:#d7f58b}
 @media(max-width:720px){.journey-map .desktop-journey-map{display:none}.journey-map .mobile-journey-map{display:block;height:auto;max-height:64px;margin:4px 0 14px}.journey-map .map-node text{font-size:13px}}
+
+#journey-panel .thinking-dots i{animation:none}

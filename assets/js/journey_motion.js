@@ -1,7 +1,10 @@
 import {gsap} from "gsap"
+import {Flip} from "gsap/Flip"
+gsap.registerPlugin(Flip)
 
 export default {
   mounted() {
+    this.direction = 1
     this.stage = this.el.dataset.stage
     this.version = this.el.dataset.version
     this.preference = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -11,16 +14,24 @@ export default {
     this.onAdvance = e => {
       const action = e.type === "submit" ? e.target.id === "journey-form" : e.target.closest('[phx-click="choose"], [phx-click="back"], #confirm-skills, [phx-click="edit_skill_input"]')
       if (!action || this.reduced()) return
+      this.direction = e.target.closest('[phx-click="back"], [phx-click="edit_skill_input"]') ? -1 : 1
       this.departure?.revert()
       this.departure = gsap.to(this.el.querySelector("#journey-question"), {y: -8, opacity: .65, duration: .16, ease: "power2.inOut"})
     }
     this.el.addEventListener("click", this.onAdvance)
     this.el.addEventListener("submit", this.onAdvance)
-    this.onMotion = () => { this.animation?.revert(); this.mapAnimation?.revert(); this.departure?.revert(); this.startPrompts() }
+    this.onMotion = () => { this.animation?.revert(); this.mapAnimation?.revert(); this.nodeAnimation?.revert(); this.thinking?.revert(); this.chipAnimation?.revert(); this.departure?.revert(); this.startPrompts() }
     this.preference.addEventListener("change", this.onMotion)
     window.addEventListener("guides-motion-change", this.onMotion)
     this.reveal(false)
     this.startPrompts()
+  },
+  beforeUpdate() {
+    this.chipAnimation?.progress(1)
+    this.chipAnimation?.kill()
+    const chips = this.el.querySelectorAll(".skill-chip")
+    if (chips.length) this.animation?.progress(1)
+    this.chipState = !this.reduced() && chips.length ? Flip.getState(chips) : null
   },
   updated() {
     this.departure?.revert()
@@ -33,7 +44,10 @@ export default {
       this.stage = this.el.dataset.stage
       this.reveal(true)
       this.startPrompts()
+    } else if (this.chipState && !this.reduced()) {
+      this.chipAnimation = Flip.from(this.chipState, {targets: this.el.querySelectorAll(".skill-chip"), duration: .32, ease: "power3.out", onEnter: elements => gsap.fromTo(elements, {scale: .9, opacity: 0}, {scale: 1, opacity: 1, duration: .25, clearProps: "transform,opacity"})})
     }
+    this.chipState = null
   },
   startPrompts() {
     clearTimeout(this.promptTimer)
@@ -61,23 +75,46 @@ export default {
   },
   reveal(focus) {
     this.animation?.revert()
-    this.mapAnimation?.revert()
+    this.thinking?.revert()
     const panel = focus ? this.el.querySelector("#journey-question") : this.el
     if (focus) {
       panel?.querySelector("h1")?.focus({preventScroll: true})
-      const top = this.el.getBoundingClientRect().top + window.scrollY - 20
-      window.scrollTo({top: Math.max(0, top), behavior: "instant"})
+      let handled = false
+      if (!this.reduced()) {
+        const navigation = new CustomEvent("guides-journey-navigation", {detail: {target: this.el}, cancelable: true})
+        window.dispatchEvent(navigation)
+        handled = navigation.defaultPrevented
+      }
+      if (!handled) {
+        const top = this.el.getBoundingClientRect().top + window.scrollY - 20
+        window.scrollTo({top: Math.max(0, top), behavior: "instant"})
+      }
     }
-    if (!this.reduced() && panel) {
-      this.animation = gsap.fromTo(panel, {y: focus ? 36 : 48, opacity: .2, clipPath: "inset(0 0 6% 0)"}, {y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: .65, ease: "expo.out", clearProps: "transform,opacity,clipPath"})
-      const route = this.el.querySelectorAll(".map-route")
-      if (route.length) this.mapAnimation = gsap.fromTo(route, {strokeDashoffset: 1}, {strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut"})
+    if (this.reduced() || !panel) return
+    this.animation = gsap.timeline({defaults: {ease: "expo.out"}})
+      .fromTo(panel, {x: focus ? 26 * (this.direction || 1) : 0, y: focus ? 0 : 42, opacity: .3}, {x: 0, y: 0, opacity: 1, duration: focus ? .5 : .75, clearProps: "transform,opacity"})
+    const items = panel.querySelectorAll(".journey-choices button, .skill-chip, .journey-path li")
+    if (items.length) this.animation.fromTo(items, {y: 14, opacity: 0}, {y: 0, opacity: 1, duration: .4, stagger: {amount: .22}, clearProps: "transform,opacity"}, .12)
+    const chapter = Number(this.el.dataset.chapter || 0)
+    if (this.chapter !== chapter) {
+      this.mapAnimation?.revert()
+      this.nodeAnimation?.revert()
+      const routes = this.el.querySelectorAll(".map-route")
+      if (routes.length) this.mapAnimation = gsap.fromTo(routes, {strokeDashoffset: this.chapter == null ? 1 : 1 - this.chapter / 2}, {strokeDashoffset: 1 - chapter / 2, duration: .85, ease: "power2.inOut"})
+      const nodes = this.el.querySelectorAll(".map-active circle")
+      if (nodes.length) this.nodeAnimation = gsap.fromTo(nodes, {scale: .65, transformOrigin: "50% 50%"}, {scale: 1, duration: .65, ease: "back.out(1.7)", clearProps: "transform"})
+      this.chapter = chapter
     }
+    const dots = this.el.querySelectorAll(".thinking-dots i")
+    if (dots.length) this.thinking = gsap.to(dots, {y: -4, opacity: .35, duration: .4, stagger: .12, repeat: -1, yoyo: true, ease: "sine.inOut"})
   },
   destroyed() {
     clearTimeout(this.promptTimer)
     this.animation?.revert()
     this.mapAnimation?.revert()
+    this.nodeAnimation?.revert()
+    this.thinking?.revert()
+    this.chipAnimation?.revert()
     this.departure?.revert()
     this.el.removeEventListener("click", this.onAdvance)
     this.el.removeEventListener("submit", this.onAdvance)

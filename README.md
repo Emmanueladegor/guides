@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.22.0 editable AI skill discovery
+## Current version: 0.23.0 coordinated journey motion
 
 Start at `/start` after signing in: short skills, experience, goal and rhythm questions save to your account; review the answers, build a local practice path, then explicitly accept it to open the classroom. `/continue` resumes accepted learning or setup. The main menu is Learn, My path and Progress; editing tools live under Edit my plan.
 
@@ -150,4 +150,4 @@ AI never treats a proposed skill as confirmed without your action. Changing the 
 
 Run `npm ci --prefix assets` and `mix assets.build`, then refresh `/start`. The build includes a same-origin PDF.js worker. Skills can be typed or extracted from a text PDF/TXT CV (2 MB, 10 pages maximum). Text extraction happens on the device. Choosing a CV requests AI skill extraction directly; the browser filters phone numbers, emails and URLs before transmission, and the server filters again before storing/sending the text. Up to 16,000 UTF-8 bytes of extracted text are accepted without truncation; longer CVs receive an explicit error. Review the resulting skill chips, remove any with ×, or add custom skills. Edits persist across reloads and make no AI calls. Confirm the reviewed list to continue. Typed skill lists also have a no-AI review option. Scanned/password-protected PDFs and DOCX are not supported; paste text instead. The source file is not uploaded. Saved answer text and AI requests follow existing account persistence.
 
-Single choices save and advance; Back and reload retain the current question. Setup uses native page scrolling, a responsive journey map, reduced-motion-aware GSAP question transitions and local typing examples. Pending extraction and editable results replace the input screen instead of appearing below it. AI discovery still requires explicit review; the shared $5 cap is unchanged.
+Single choices save and advance; Back and reload retain the current question. Setup shares the app’s Lenis owner, driven by the GSAP ticker. GSAP timelines coordinate directional questions and staggered choices; Flip animates skill-chip reflow. The map advances between Skills, Goal and Path rather than redrawing after every answer. Touch and nested text controls retain native scrolling; reduced motion disables smoothing and animated transitions. Local typing examples make no model requests. Pending extraction and editable results replace the input screen instead of appearing below it. AI discovery still requires explicit review; the shared $5 cap is unchanged.

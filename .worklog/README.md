@@ -4,7 +4,7 @@
 | Stack | Elixir, Phoenix, LiveView; PostgreSQL |
 | Interface | Web |
 | Coding agent | Codex; session model recorded in available session metadata |
-| Product LLM | Disconnected by participant request; integration comes last |
+| Product LLM | OpenAI connected with a shared $5 test cap |
 ## D1. Build with Elixir and Phoenix LiveView
 - **When:** December 6, before implementation.
 - **Area:** Architecture.
@@ -166,32 +166,29 @@
 - Added authenticated, durable skills/goal/rhythm questions, review, local practice path and explicit acceptance into classroom. Three main nav items replace the crowded menu; login uses branded SVG motion and a single password form with email recovery.
 - GSAP animates question changes; OS reduced-motion remains respected. Mobile sidebar contrast and save status corrected. LLM remains disconnected; target selection and practice estimates are explicitly manual.
 - Final review: fixed stale settings overwrite with baseline checks and explicit replacement; fixed post-plan version race by returning the transaction snapshot. Regression tests observed RED before fixes. 182 Elixir and 11 JS tests pass; desktop/mobile browser flow checked. Google OAuth and generated recommendations remain pending.
-
 ## D28 — Fresh learner entry and bounded API testing
 - Reset only the synthetic learner’s learning records at their request; preserved login and created separate QA credentials outside the repo. Default login now resumes /continue, which sends fresh users to /start.
 - User authorized a $5 total test cap. Reserve five cents per attempt atomically in shared persistent storage, at most 100 calls; restrict model/request/output size and fail closed. No refunds for uncertain calls, no reset with account data.
 - Regression tests cover fresh entry, transport blocked at budget exhaustion and model rejection. API key and live call are pending local setup; no live connection is claimed.
-
 ## D29 — Repair API launcher before key entry
 - Single-quote the literal $5 notice so strict Bash does not expand a missing positional argument. A PTY regression test reproduces the failure then verifies startup with mock executables, no network and no exposed credentials.
-
 ## D30 — Verify the live connection without contaminating learner data
 - One live skill-discovery request from a separate QA account succeeded on its first attempt, persisted across reload and reserved $0.05 of the $5 allowance. No further paid request was sent.
 - Read-only checks found zero profiles, goals, paths, journey drafts or AI requests on the learner test account. Found an unresolved quality issue: a target language was included among proposed skills; proposals were not confirmed.
-
 ## D31 — Connect reviewed AI planning and saved lessons
 - Separate current experience from aspirations in discovery prompts and clause filtering. Add validated roadmap proposals and on-demand lessons with explanations, examples, exercises and server-graded quizzes. Learners review proposals and accept paths before lessons.
 - Preserve the shared $5 guard. Cache by owner/operation/context, invalidate proposals when skills change, and check lesson fingerprints. Final review found three regressions; failing tests preceded fixes. Keep model output as escaped data and quiz keys server-side.
 - Live QA: discovery excluded the desired stack; roadmap failed validation then succeeded on explicit retry; lesson succeeded and quiz persisted at 2/2. Seven total attempts reserve $0.35, leaving $4.65. Learner account remains fresh. 192 Elixir tests pass. Desktop and 390px mobile checked; no console errors or horizontal overflow observed. Tutoring/video discovery remain pending.
-
 ## D32 — Conversational setup and local CV reading
 - Apply Typeform’s one-question pattern: saved single choices reveal the next question; typed answers stay editable. Use native document scrolling in setup, GSAP entry/step motion, local typing examples and real request status.
 - Read PDF/TXT CVs locally with PDF.js; review a bounded text excerpt before saving or sending it through the existing capped discovery pipeline. Never upload the source file or accept extracted skills without review. Preserve the shared $5 ledger and learner data.
 - Verification: 195 Elixir and 15 JS checks pass; assets build. Browser covers mobile/short-height scroll to footer, animated prompts, PDF extraction/review/reload, explicit AI review and saved choice progression. Real clicks exposed reserved button-value collision; fixed with named choice payload. One live QA discovery reserves another $0.05; ledger $0.40/$5. Learner account untouched.
-
 ## D33 — Extract CV skills directly; make corrections free and visible
 - Replace the raw-CV copy/truncation flow with server-redacted, bounded AI discovery and a durable editable chip review. Phone/email/URL output is excluded; custom Microsoft technologies remain valid. No model calls for chip add/remove, manual skill review or motion.
 - Replace stacked input/result panels with focused states and a responsive animated journey map; retain native scrolling, reduced motion and explicit confirmation before profile/path use. Typeform one-question flow informed the interaction, not its visual identity.
 - QA uses automation-qa only; synthetic long CV live extraction excluded contact details and future Elixir/Phoenix goals. Shared $5 ledger remains unchanged (50 cents reserved after this test); learner account untouched.
 - Final review fixed: client contact filtering before LiveView logs, late-roadmap response isolation, UTF-8/maximum skill-list bounds, and Back restoring saved chips; each reproduced RED→GREEN.
 - Validation: 201 Elixir and 16 JS tests; live synthetic CV and measured 390×666 / 1365×600 browser checks. Details: docs/qa/2026-12-07-skill-discovery.md.
+## D34 — One coordinated GSAP and Lenis motion system
+- User asked for authored experience beyond literal suggestions. Use one GSAP-driven Lenis owner for journey navigation, directional question timelines, bounded choice staggers, Flip chip reflow and chapter-based map progress. Preserve native touch/nested controls and reduced motion; no extra LLM calls.
+- QA confirmed real Flip transforms, Lenis wheel scrolling to mobile Continue, incoming heading focus and return to the top after long review. Regression tests cover owner reuse, reduced motion and no competing native scroll.

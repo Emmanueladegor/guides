@@ -23,6 +23,8 @@ export default {
       event.preventDefault()
     }
     window.addEventListener("guides-lesson-navigation", this.onLessonNavigation)
+    this.onJourneyNavigation = event => this.navigateJourney(event)
+    window.addEventListener("guides-journey-navigation", this.onJourneyNavigation)
     this.onSystemTheme = () => this.applyTheme()
     this.onSystemMotion = () => this.applyMotion()
     this.el.addEventListener("click", this.onClick)
@@ -41,22 +43,30 @@ export default {
     const button = this.el.querySelector("[data-app-motion]")
     if (button) { button.setAttribute("aria-pressed", String(reduced)); button.textContent = reduced ? "Motion reduced" : "Reduce motion" }
     window.dispatchEvent(new CustomEvent("guides-motion-change", {detail: {reduced}}))
-    if (!reduced && !this.el.querySelector("#guided-journey")) {
-      this.lenis = new Lenis({autoRaf: false, duration: .7, anchors: true, prevent: node => !!node.closest("textarea, pre, [data-lenis-prevent]")})
+    if (!reduced) {
+      this.lenis = new Lenis({autoRaf: false, duration: .7, syncTouch: false, anchors: true, prevent: node => !!node.closest("textarea, pre, [data-lenis-prevent]")})
       this.tick = seconds => this.lenis?.raf(seconds * 1000)
       this.lenis.on("scroll", ScrollTrigger.update)
       gsap.ticker.add(this.tick)
     }
+  },
+  navigateJourney(event) {
+    const target = event.detail?.target
+    if (!target || !this.el.contains(target) || !this.lenis) return
+    this.lenis.resize()
+    this.lenis.scrollTo(target, {duration: .55, offset: -20, lock: false, force: true})
+    event.preventDefault()
   },
   stopScroll() {
     if (this.tick) gsap.ticker.remove(this.tick)
     this.lenis?.off("scroll", ScrollTrigger.update)
     this.lenis?.destroy(); this.lenis = null
   },
-  updated() { if (this.el.querySelector("#guided-journey") && this.lenis) this.stopScroll(); this.applyTheme(); const b = this.el.querySelector("[data-app-motion]"); const r = this.reduced || this.motionQuery.matches; if (b) { b.setAttribute("aria-pressed", String(r)); b.textContent = r ? "Motion reduced" : "Reduce motion" } },
+  updated() { this.lenis?.resize(); this.applyTheme(); const b = this.el.querySelector("[data-app-motion]"); const r = this.reduced || this.motionQuery.matches; if (b) { b.setAttribute("aria-pressed", String(r)); b.textContent = r ? "Motion reduced" : "Reduce motion" } },
   destroyed() {
     this.stopScroll()
     window.removeEventListener("guides-lesson-navigation", this.onLessonNavigation)
+    window.removeEventListener("guides-journey-navigation", this.onJourneyNavigation)
     this.el.removeEventListener("click", this.onClick)
     this.darkQuery.removeEventListener("change", this.onSystemTheme)
     this.motionQuery.removeEventListener("change", this.onSystemMotion)

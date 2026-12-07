@@ -11,3 +11,10 @@ Tested only with automation-qa@example.test and a synthetic CV. No learner-accou
 - Final review fixes have failing-then-passing tests: pre-transmission CV contact filtering, late roadmap result isolation, maximum-length UTF-8 skill lists, and Back restoring chips rather than defaulting to paid rediscovery.
 
 Limits: PDF/TXT only; no OCR or DOCX. File reading remains local; sanitized text is sent for AI extraction. Extracted text over 16,000 UTF-8 bytes receives an explicit shorter-CV request rather than silent truncation. AI proposals are still editable and require confirmation. Phone/email/URL filters do not claim complete personal-data anonymization.
+
+# Coordinated motion — v0.23
+
+- Re-enabled the single root Lenis owner for the journey, sharing GSAP's ticker with ScrollTrigger. No second scrolling instance or animation loop. Native touch handling retained (`syncTouch: false`); textarea/pre/nested scroll opt-outs remain.
+- Actual browser checks on automation-qa: DOM reports the Lenis owner; removing a chip produces live Flip transforms that clear on completion; mobile width 390 has no horizontal overflow; wheel scrolling reaches Continue; Next from the bottom returns the focused heading to the viewport.
+- Distinct entry, directional question and bounded choice/chip timelines. Map progress changes by chapter, not by every saved answer. Queued/running AI status shares one visual phase.
+- 201 Elixir tests and 19 JS tests passed. Regression checks include one owner across patches, reduced-motion cleanup and no competing native scroll when Lenis handles question navigation. No paid AI request was needed for these motion checks.

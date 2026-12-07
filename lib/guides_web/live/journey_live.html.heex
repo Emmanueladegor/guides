@@ -5,7 +5,8 @@
       id="journey-panel"
       class="journey-panel"
       phx-hook="JourneyMotion"
-      data-stage={"#{@stage}-#{@data["detail"]}-#{if @ai_request, do: @ai_request.status, else: "idle"}"}
+      data-stage={"#{@stage}-#{@data["detail"]}-#{if @ai_request, do: (if @ai_request.status in ["queued", "running"], do: "working", else: @ai_request.status), else: "idle"}"}
+      data-chapter={if @stage < 2, do: 0, else: if(@stage < 6, do: 1, else: 2)}
       data-version={@version}
       aria-label="Build your learning path"
     >
@@ -44,6 +45,7 @@
             <path class="map-track" d="M40 40 C40 70 40 85 40 115 S40 160 40 190" fill="none" />
             <path
               class="map-route"
+              style={"stroke-dashoffset: #{if @stage < 2, do: 1, else: if(@stage < 6, do: 0.5, else: 0)}"}
               d="M40 40 C40 70 40 85 40 115 S40 160 40 190"
               fill="none"
               pathLength="1"
@@ -67,7 +69,13 @@
             aria-label="Skills, then goal, then your path"
           >
             <path class="map-track" d="M30 18 H290" fill="none" />
-            <path class="map-route" d="M30 18 H290" fill="none" pathLength="1" />
+            <path
+              class="map-route"
+              style={"stroke-dashoffset: #{if @stage < 2, do: 1, else: if(@stage < 6, do: 0.5, else: 0)}"}
+              d="M30 18 H290"
+              fill="none"
+              pathLength="1"
+            />
             <g class={[@stage < 2 && "map-active", "map-node"]}>
               <circle cx="30" cy="18" r="10" /><text x="30" y="52" text-anchor="middle">
                 Skills
@@ -306,6 +314,7 @@
                   name <- Enum.map(Journey.skills(@data["review_skills"] || ""), & &1["name"])
                 }
                 class="skill-chip"
+                data-flip-id={name}
               >
                 {name}<button
                   type="button"
