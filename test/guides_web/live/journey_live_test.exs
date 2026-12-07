@@ -3,6 +3,22 @@ defmodule GuidesWeb.JourneyLiveTest do
   import Phoenix.LiveViewTest
   setup :register_and_log_in_user
 
+  test "autosave acknowledges persisted values and reports conflicting writes", %{conn: conn} do
+    {:ok, first, _} = live(conn, "/start")
+    {:ok, stale, _} = live(conn, "/start")
+    first |> form("#journey-form", journey: %{skills: "React"}) |> render_change()
+    assert_push_event(first, "journey-saved", %{values: %{"skills" => "React"}})
+
+    assert has_element?(
+             first,
+             "#journey-save-status[phx-update=ignore][phx-hook=JourneySaveStatus]"
+           )
+
+    stale |> form("#journey-form", journey: %{skills: "SQL"}) |> render_change()
+    assert_push_event(stale, "journey-save-failed", %{})
+    refute_push_event(stale, "journey-saved", %{})
+  end
+
   test "setup checks follow completed chapters and clear when going back", %{conn: conn} do
     {:ok, view, _} = live(conn, "/start")
     refute has_element?(view, ".journey-stages .is-done")

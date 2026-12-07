@@ -27,6 +27,7 @@ import CVImport from "./cv_import"
 import CopyReport from "./copy_report"
 import RouteTimeline from "./route_timeline"
 import JourneyMotion from "./journey_motion"
+import JourneySaveStatus from "./journey_save_status"
 import LandingMotion from "./landing_motion"
 import StudyFlow from "./study_flow"
 import WorkspaceNavigation from "./workspace_navigation"
@@ -41,7 +42,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, CopyReport, RouteTimeline, CVImport, JourneyMotion, LandingMotion, StudyFlow, WorkspaceNavigation, AuthMotion, LearningMotion, DisplayPreferences, LessonPosition, ConversationThread, SavedForm: {
+  hooks: {...colocatedHooks, CopyReport, RouteTimeline, CVImport, JourneySaveStatus, JourneyMotion, LandingMotion, StudyFlow, WorkspaceNavigation, AuthMotion, LearningMotion, DisplayPreferences, LessonPosition, ConversationThread, SavedForm: {
     mounted() { this.handleEvent("reset-saved-form", ({id}) => { if (id === this.el.id) this.el.reset() }) }
   }},
 })

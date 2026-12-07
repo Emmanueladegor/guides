@@ -470,15 +470,18 @@ defmodule GuidesWeb.JourneyLive do
            saved: true,
            error: nil
          )
-         |> put_form()}
+         |> put_form()
+         |> push_event("journey-saved", %{values: values})}
 
       {:error, _} ->
         {:noreply,
-         assign(socket,
+         socket
+         |> assign(
            saved: false,
            error:
              "Not saved. Another tab may have changed your setup. Reload saved answers before continuing."
-         )}
+         )
+         |> push_event("journey-save-failed", %{})}
     end
   end
 

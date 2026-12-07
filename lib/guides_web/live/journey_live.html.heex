@@ -651,10 +651,24 @@
           </div>
         </div>
       </div>
-      <p id="journey-save-status" class="journey-save-status" role="status">
-        <span class="journey-save-state"><span class="journey-saving-label">Saving…</span><span class="journey-saved-label">{if @saved,
-          do: "Saved to your account. You can leave and pick up here later.",
-          else: "Your answers will save to your account as you go."}</span></span>
+      <p
+        id="journey-save-status"
+        class="journey-save-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        phx-hook="JourneySaveStatus"
+        phx-update="ignore"
+        data-saved={to_string(@saved)}
+      >
+        <span class="journey-save-icon" aria-hidden="true">
+          <span class="journey-save-spinner"></span>
+          <.icon name="hero-check-circle" class="journey-save-check size-4" />
+          <.icon name="hero-exclamation-circle" class="journey-save-warning size-4" />
+        </span>
+        <span class="journey-save-label">{if @saved,
+          do: "Saved to your account.",
+          else: "Your answers save as you go."}</span>
       </p>
     </section>
     <div :if={@closed} class="journey-paused">

@@ -606,3 +606,15 @@ This audit adds verified commit references and missing dates to existing entries
 - **Agent's role:** The participant rejected the confusing recording and specified the desired landing-to-skills flow. Codex added failing navigation tests before implementing the change and is recording the real flow again.
 - **Commits:** `544ca90`.
 - **Looking back:** A consistent primary action and a conditional resume action make first-time and returning states explicit.
+
+### D54. Keep autosave feedback independent of page patches
+
+- **When:** day 4
+- **Area:** interface reliability and documentation
+- **Context:** The participant saw the saved footer flicker in the real demo. Browser sampling showed LiveView removing the saving class within about 20 milliseconds during input updates. The README also mixed current features with old AI-disabled milestones.
+- **Options considered:** Reapply the panel class after every patch; isolate a status hook and use explicit persistence acknowledgements. For documentation, retain chronological notes inline or separate current capabilities from history.
+- **Choice:** An ignored, accessible status element owns its spinner and text. The server acknowledges persisted field values; newer dirty text cannot be marked saved by an older reply. Brief typing pauses stay in one saving state. The README lists all five capabilities, extensions and limitations, with historical notes in a separate file.
+- **Why:** Stable feedback must reflect actual persistence without blinking on every patch. A short settling interval trades immediate confirmation for readability. Current documentation should not contradict enabled live AI behavior.
+- **Agent's role:** The participant identified the visual bug and emphasized an LLM doing real work. Codex reproduced the flicker, wrote a failing persistence-event test, and separated real model operations from manual progress, saved questions and curated media in the README.
+- **Commits:** Pending implementation commit.
+- **Looking back:** Save feedback belongs to the persistence lifecycle, not the question animation lifecycle. Keep explicit errors and reduced-motion support as the interface evolves.
