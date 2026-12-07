@@ -3,6 +3,20 @@ defmodule GuidesWeb.JourneyLiveTest do
   import Phoenix.LiveViewTest
   setup :register_and_log_in_user
 
+  test "setup checks follow completed chapters and clear when going back", %{conn: conn} do
+    {:ok, view, _} = live(conn, "/start")
+    refute has_element?(view, ".journey-stages .is-done")
+    view |> form("#journey-form", journey: %{skills: "SQL"}) |> render_submit()
+    view |> element("button[phx-value-field=level][phx-value-choice=beginner]") |> render_click()
+    view |> form("#journey-form", journey: %{experience: "Built a report"}) |> render_submit()
+    assert has_element?(view, ".journey-stages .is-done", "Skills")
+    assert has_element?(view, ".desktop-journey-map .map-done .map-check")
+    assert has_element?(view, ".mobile-journey-map .map-done .map-check")
+    view |> element(".journey-header button[phx-click=back]") |> render_click()
+    refute has_element?(view, ".journey-stages .is-done")
+    refute has_element?(view, ".map-done")
+  end
+
   test "step answers survive closing and reload; acceptance opens a classroom", %{conn: conn} do
     {:ok, view, _} = live(conn, "/start")
 
@@ -30,6 +44,9 @@ defmodule GuidesWeb.JourneyLiveTest do
     end
 
     assert has_element?(view, "#journey-review", "JavaScript")
+    assert has_element?(view, ".journey-stages .is-done", "Skills")
+    assert has_element?(view, ".journey-stages .is-done", "Goal")
+    assert has_element?(view, ".journey-stages .current", "Your path")
     view |> element("button[phx-click=close]") |> render_click()
     assert has_element?(view, "#journey-resume")
     {:ok, resumed, _} = live(conn, "/start")

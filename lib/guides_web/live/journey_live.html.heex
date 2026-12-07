@@ -28,13 +28,25 @@
           class="journey-header-back"
         ><.icon name="hero-arrow-left" class="size-5" /> Home</.link>
         <div class="journey-stages" aria-label="Setup progress">
-          <span class={@stage < 2 && "current"}>Skills</span><.icon
-            name="hero-chevron-right"
-            class="size-3"
-          /><span class={@stage in 2..5 && "current"}>Goal</span><.icon
-            name="hero-chevron-right"
-            class="size-3"
-          /><span class={@stage >= 6 && "current"}>Your path</span>
+          <%= for {label, chapter} <- [{"Skills", 0}, {"Goal", 1}, {"Your path", 2}] do %>
+            <.icon :if={chapter > 0} name="hero-chevron-right" class="size-3" />
+            <span class={[
+              "setup-stage",
+              if(@stage < 2, do: 0, else: if(@stage < 6, do: 1, else: 2)) == chapter && "current",
+              @stage >= 2 && chapter == 0 && "is-done",
+              @stage >= 6 && chapter == 1 && "is-done"
+            ]}>
+              <.icon
+                :if={(chapter == 0 && @stage >= 2) || (chapter == 1 && @stage >= 6)}
+                name="hero-check-circle"
+                class="size-4"
+              />
+              {label}<span
+                :if={(chapter == 0 && @stage >= 2) || (chapter == 1 && @stage >= 6)}
+                class="sr-only"
+              > completed</span>
+            </span>
+          <% end %>
         </div>
         <button type="button" phx-click="close" aria-label="Close setup" class="journey-close"><.icon
           name="hero-x-mark"
@@ -66,11 +78,27 @@
               fill="none"
               pathLength="1"
             />
-            <g class={[@stage < 2 && "map-active", "map-node"]}>
-              <circle cx="40" cy="40" r="18" /><text x="75" y="45">Your skills</text>
+            <g class={[@stage < 2 && "map-active", @stage >= 2 && "map-done", "map-node"]}>
+              <circle cx="40" cy="40" r="18" /><path
+                :if={@stage >= 2}
+                class="map-check"
+                d="M33 40 l5 5 l9 -10"
+              /><title>{if @stage >= 2, do: "Completed", else: "Current or upcoming"}</title><text
+                x="75"
+                y="45"
+              >
+                Your skills
+              </text>
             </g>
-            <g class={[@stage in 2..5 && "map-active", "map-node"]}>
-              <circle cx="40" cy="115" r="18" /><text x="75" y="120">
+            <g class={[@stage in 2..5 && "map-active", @stage >= 6 && "map-done", "map-node"]}>
+              <circle cx="40" cy="115" r="18" /><path
+                :if={@stage >= 6}
+                class="map-check"
+                d="M33 115 l5 5 l9 -10"
+              /><title>{if @stage >= 6, do: "Completed", else: "Current or upcoming"}</title><text
+                x="75"
+                y="120"
+              >
                 Your goal
               </text>
             </g>
@@ -92,13 +120,29 @@
               fill="none"
               pathLength="1"
             />
-            <g class={[@stage < 2 && "map-active", "map-node"]}>
-              <circle cx="30" cy="18" r="10" /><text x="30" y="52" text-anchor="middle">
+            <g class={[@stage < 2 && "map-active", @stage >= 2 && "map-done", "map-node"]}>
+              <circle cx="30" cy="18" r="10" /><path
+                :if={@stage >= 2}
+                class="map-check"
+                d="M26 18 l3 3 l5 -6"
+              /><title>{if @stage >= 2, do: "Completed", else: "Current or upcoming"}</title><text
+                x="30"
+                y="52"
+                text-anchor="middle"
+              >
                 Skills
               </text>
             </g>
-            <g class={[@stage in 2..5 && "map-active", "map-node"]}>
-              <circle cx="160" cy="18" r="10" /><text x="160" y="52" text-anchor="middle">
+            <g class={[@stage in 2..5 && "map-active", @stage >= 6 && "map-done", "map-node"]}>
+              <circle cx="160" cy="18" r="10" /><path
+                :if={@stage >= 6}
+                class="map-check"
+                d="M156 18 l3 3 l5 -6"
+              /><title>{if @stage >= 6, do: "Completed", else: "Current or upcoming"}</title><text
+                x="160"
+                y="52"
+                text-anchor="middle"
+              >
                 Goal
               </text>
             </g>

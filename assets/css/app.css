@@ -615,3 +615,10 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 .progress-report textarea { width: 100%; padding: 1rem; margin: .5rem 0 1rem; border: 1px solid #bca3dd; border-radius: .7rem; font: .82rem/1.6 ui-monospace, monospace; resize: vertical; }
 .progress-report [data-copy-status] { min-height: 1.5em; }
 @media (max-width: 850px) { .comparison-list > li { grid-template-columns: minmax(0, 1fr); } .comparison-list .gap-status { justify-self: start; } }
+
+/* Completed setup chapters follow the current stage, including backward navigation. */
+.journey-stages .setup-stage{display:inline-flex;align-items:center;gap:5px}
+.journey-stages .is-done{color:#258343;font-weight:600}
+.map-done circle{fill:#258343}
+.map-done text{fill:var(--g-ink);font-weight:600}
+.map-check{fill:none;stroke:white;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}

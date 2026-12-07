@@ -206,3 +206,10 @@
 - **UX:** Shared actionable explanations cover missing configuration, rejected credentials, timeouts and invalid output. Saved answers and practice remain available.
 - **Validation:** 214 Elixir tests and asset build pass. No learner account writes, live API calls or deliberate production failures. The release includes a focused review document and a three-minute recording checklist; live recording remains pending.
 - **Log policy:** Preserve useful decision detail rather than compressing to 200 lines. Retain the original challenge document unchanged; record the organizer clarification as supplied by the participant.
+
+## D41: Make completed timeline stages visible
+- Participant identified empty foundation and earlier-stage circles during acceptance testing and supplied a Proxify reference.
+- Setup header and desktop/mobile maps now check passed chapters; deriving them from the current stage clears checks when returning to an earlier chapter.
+- Learning routes show the confirmed foundation with a green check. Lesson checks still depend on recorded completion, not navigation or an AI proposal; reopening clears them.
+- Added failing regressions for forward/back setup navigation, both responsive maps, confirmed foundation and reopened lesson rendering. No account reset or model requests are needed for this visual correction.
+- Validation: 216 Elixir tests passed, asset build passed, and diff whitespace checks passed. Learner CV-upload acceptance remains next.

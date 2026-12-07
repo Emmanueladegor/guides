@@ -68,8 +68,8 @@ defmodule GuidesWeb.PathVisuals do
           else: "Completion is self-reported"}</small>
       </div>
       <ol class="route-stops">
-        <li class="route-origin">
-          <span class="route-dot" aria-hidden="true"></span><strong>Your foundation</strong><small>Skills you bring</small>
+        <li class="route-origin is-done">
+          <span class="route-dot" aria-hidden="true"><.icon name="hero-check" class="size-4" /></span><strong>Your foundation</strong><small>Foundation confirmed</small>
         </li>
         <li
           :for={{step, index} <- Enum.with_index(@steps, 1)}
