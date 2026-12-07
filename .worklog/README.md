@@ -604,5 +604,5 @@ This audit adds verified commit references and missing dates to existing entries
 - **Choice:** Keep Build my learning path on the landing page, route it to setup, and show Continue my learning in the account menu only for an owned, selected, accepted path.
 - **Why:** Account authentication is not evidence that learning has started. Resume remains available without replacing the main starting action. A scoped existence query adds a small header-render cost.
 - **Agent's role:** The participant rejected the confusing recording and specified the desired landing-to-skills flow. Codex added failing navigation tests before implementing the change and is recording the real flow again.
-- **Commits:** Pending implementation commit.
+- **Commits:** `544ca90`.
 - **Looking back:** A consistent primary action and a conditional resume action make first-time and returning states explicit.
