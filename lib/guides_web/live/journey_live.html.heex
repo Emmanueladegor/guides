@@ -543,6 +543,10 @@
                 else:
                   "Built from your confirmed answers with local planning rules. This path uses your manually chosen requirements."}
             </p>
+            <GuidesWeb.PathVisuals.comparison
+              id="journey-skill-comparison"
+              gaps={@skill_comparison}
+            />
             <GuidesWeb.PathVisuals.route
               id="recommended-gap-route"
               steps={@path.version.steps}

@@ -76,6 +76,14 @@ defmodule Guides.Goals do
 
   def gaps(_, _), do: []
 
+  @doc "Compare the current profile only with the goal that produced this path."
+  def gaps_for_path(%Scope{} = scope, path_id) do
+    case get(scope) do
+      %Goal{path_id: ^path_id} = goal when not is_nil(path_id) -> gaps(scope, goal)
+      _ -> []
+    end
+  end
+
   def build_path(%Scope{user: user} = scope, expected, expected_profile_version \\ nil) do
     Repo.transaction(fn ->
       lock(user.id)

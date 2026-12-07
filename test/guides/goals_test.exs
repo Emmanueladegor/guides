@@ -41,6 +41,9 @@ defmodule Guides.GoalsTest do
     assert Goals.get(user_scope_fixture()) == nil
     assert {:ok, path} = Goals.build_path(scope, goal.version)
     assert path.source == "manual"
+    assert [%{status: :develop}] = Goals.gaps_for_path(scope, path.id)
+    assert Goals.gaps_for_path(user_scope_fixture(), path.id) == []
+    assert Goals.gaps_for_path(scope, Ecto.UUID.generate()) == []
     assert {:ok, same} = Goals.build_path(scope, goal.version)
     assert path.id == same.id
     {:ok, %{version: version}} = Learning.get_path(scope, path.id)
@@ -49,6 +52,9 @@ defmodule Guides.GoalsTest do
     assert {:ok, data} = Learning.open_lesson(scope, path.id, hd(version.steps)["key"])
     assert data.lesson.content["quiz"] == []
     assert data.lesson.content["exercise"] == requirement["criteria"]
+    current_goal = Goals.get(scope)
+    {:ok, _} = Goals.save(scope, %{"title" => "Another destination"}, current_goal.version)
+    assert Goals.gaps_for_path(scope, path.id) == []
   end
 
   test "unknown proficiency needs confirmation; an empty gap does not create a path" do

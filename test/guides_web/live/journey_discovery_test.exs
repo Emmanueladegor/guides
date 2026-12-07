@@ -89,6 +89,14 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
 
     {:ok, failed, _} = live(conn, "/start")
     assert has_element?(failed, "#journey-back")
+    assert has_element?(failed, "#journey-ai", "Your answers are saved")
+
+    assert has_element?(
+             failed,
+             "button[phx-click=generate_ai]",
+             "Help identify my current skills"
+           )
+
     failed |> element("#journey-back") |> render_click()
     assert has_element?(failed, "#journey-form")
     assert length(Guides.AI.list_requests(scope)) == 1

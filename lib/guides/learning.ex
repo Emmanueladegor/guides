@@ -401,6 +401,13 @@ defmodule Guides.Learning do
     end
   end
 
+  @doc "Portable account-scoped summary, without raw saved answers or account identifiers."
+  def progress_report(scope, path_id) do
+    with {:ok, summary} <- progress(scope, path_id) do
+      {:ok, Guides.Learning.ProgressReport.render(summary)}
+    end
+  end
+
   def total_minutes(steps), do: Enum.sum(Enum.map(steps, & &1["minutes"]))
 
   def validate_steps(steps) when is_list(steps) and length(steps) in 1..40 do

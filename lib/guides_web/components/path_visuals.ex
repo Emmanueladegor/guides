@@ -2,6 +2,59 @@ defmodule GuidesWeb.PathVisuals do
   use GuidesWeb, :html
 
   attr :id, :string, required: true
+  attr :gaps, :list, required: true
+
+  def comparison(assigns) do
+    ~H"""
+    <section
+      :if={@gaps != []}
+      id={@id}
+      class="skill-comparison"
+      aria-label="Current skills compared with goal requirements"
+    >
+      <span class="gap-label">YOUR SKILLS → YOUR GOAL</span>
+      <h2>See exactly what to build on.</h2>
+      <p>
+        Compared with your confirmed profile today. Levels are self-reported; unknown means we still need your input.
+      </p>
+      <div class="comparison-counts">
+        <span><strong>{Enum.count(@gaps, &(&1.status == :covered))}</strong> covered</span>
+        <span><strong>{Enum.count(@gaps, &(&1.status in [:missing, :develop]))}</strong> to develop</span>
+        <span><strong>{Enum.count(@gaps, &(&1.status == :confirm))}</strong> to confirm</span>
+      </div>
+      <ul class="comparison-list">
+        <li :for={gap <- @gaps}>
+          <div>
+            <strong>{gap.requirement["name"]}</strong><small class="skill-provenance">{if gap.requirement[
+                                                                                            "skill_id"
+                                                                                          ],
+                                                                                          do:
+                                                                                            "Starter graph · ##{gap.requirement["skill_id"]}",
+                                                                                          else:
+                                                                                            "Custom skill · added beyond the graph"}</small>
+          </div>
+          <div class="level-comparison">
+            <span><small>Current</small>{gap.current || "Not listed"}</span><.icon
+              name="hero-arrow-right"
+              class="size-4"
+            /><span><small>Required</small>{gap.requirement["level"]}</span>
+          </div>
+          <span class={"gap-status gap-#{gap.status}"}>{case gap.status do
+            :covered -> "Covered by self-report"
+            :missing -> "Missing from profile"
+            :develop -> "Build to target level"
+            :confirm -> "Confirm your level"
+          end}</span>
+          <p :if={gap.requirement["why"]} class="comparison-reason">{gap.requirement["why"]}</p>
+        </li>
+      </ul>
+      <.link navigate={~p"/workspace?panel=profile"} class="text-action">Review my skill levels
+      <.icon name="hero-arrow-right" class="size-4" /></.link>
+    </section>
+    """
+  end
+
+  attr :id, :string, required: true
   attr :steps, :list, required: true
   attr :current, :string, default: nil
   attr :proposed, :boolean, default: false

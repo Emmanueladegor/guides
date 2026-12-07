@@ -209,9 +209,10 @@ defmodule GuidesWeb.GoalsLive do
                   <h2>{@goal.title}</h2><p>{@goal.kind} goal · saved by you</p>
                 </div><.link navigate={~p"/goals"} class="text-action">Edit goal</.link>
               </section>
+              <GuidesWeb.PathVisuals.comparison id="goal-skill-comparison" gaps={@gaps} />
               <div class="gap-layout">
                 <section>
-                  <h2>Review your requirements</h2><p class="section-description">
+                  <h2>Edit requirements and completion criteria</h2><p class="section-description">
                     Choose skills from the starter graph or add your own. Comparison uses only your confirmed profile; matching a level is not proof of mastery.
                   </p>
                   <p :if={@gaps == []} id="no-requirements" class="preview-notice">

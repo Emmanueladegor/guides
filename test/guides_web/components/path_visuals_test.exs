@@ -2,6 +2,30 @@ defmodule GuidesWeb.PathVisualsTest do
   use ExUnit.Case, async: true
   import Phoenix.LiveViewTest
 
+  test "comparison distinguishes taxonomy provenance and unknown proficiency" do
+    html =
+      render_component(&GuidesWeb.PathVisuals.comparison/1,
+        id: "comparison",
+        gaps: [
+          %{
+            requirement: %{"name" => "RAG", "skill_id" => 1319, "level" => "intermediate"},
+            current: "unknown",
+            status: :confirm
+          },
+          %{
+            requirement: %{"name" => "My framework", "skill_id" => nil, "level" => "beginner"},
+            current: nil,
+            status: :missing
+          }
+        ]
+      )
+
+    assert html =~ "Starter graph · #1319"
+    assert html =~ "Custom skill"
+    assert html =~ "Confirm your level"
+    assert html =~ "Not listed"
+  end
+
   test "route distinguishes completion, current work, upcoming work and destination" do
     html =
       render_component(&GuidesWeb.PathVisuals.route/1,

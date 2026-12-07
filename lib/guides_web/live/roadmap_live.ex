@@ -15,6 +15,7 @@ defmodule GuidesWeb.RoadmapLive do
          editing: false,
          edit_form: to_form(%{}, as: :revision),
          progress: nil,
+         skill_comparison: [],
          resume_key: nil
        )}
 
@@ -76,6 +77,7 @@ defmodule GuidesWeb.RoadmapLive do
          socket
          |> assign(
            data: data,
+           skill_comparison: Guides.Goals.gaps_for_path(scope, data.path.id),
            editing: false,
            unavailable: false,
            revision_changes: changes,
@@ -283,6 +285,10 @@ defmodule GuidesWeb.RoadmapLive do
                 id="roadmap-pace"
                 minutes={Learning.total_minutes(@data.version.steps)}
                 preference={@study_preference}
+              />
+              <GuidesWeb.PathVisuals.comparison
+                id="roadmap-skill-comparison"
+                gaps={@skill_comparison}
               />
               <GuidesWeb.PathVisuals.route
                 id="roadmap-route"

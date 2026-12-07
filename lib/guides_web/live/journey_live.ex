@@ -33,6 +33,7 @@ defmodule GuidesWeb.JourneyLive do
        saved: not is_nil(draft),
        closed: false,
        path: nil,
+       skill_comparison: [],
        ai_enabled: AI.enabled?(),
        ai_request: nil
      )
@@ -484,8 +485,14 @@ defmodule GuidesWeb.JourneyLive do
 
   defp load_path(socket, id) do
     case Learning.get_path(socket.assigns.current_scope, id) do
-      {:ok, data} -> assign(socket, path: data)
-      _ -> assign(socket, stage: 6)
+      {:ok, data} ->
+        assign(socket,
+          path: data,
+          skill_comparison: Guides.Goals.gaps_for_path(socket.assigns.current_scope, data.path.id)
+        )
+
+      _ ->
+        assign(socket, stage: 6)
     end
   end
 end

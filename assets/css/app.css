@@ -594,3 +594,24 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 .lesson-video h4 { font-weight: 700; margin: .5rem 0; }
 .lesson-video a { text-decoration: underline; font-size: .85rem; }
 @media (max-width: 600px) { .route-map { padding: 1rem; } }
+
+/* D39: explain the comparison and make the next session actionable. */
+.skill-comparison, .session-focus, .progress-report { margin: 1.5rem 0; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid #d8c9f2; border-radius: 1.2rem; background: color-mix(in srgb, var(--color-base-100, #fff) 96%, #8656c8); }
+.skill-comparison h2, .session-focus h2 { font-size: clamp(1.25rem, 2vw, 1.8rem); font-weight: 750; margin: .8rem 0; }
+.skill-comparison > p, .progress-report > p { font-size: .9rem; line-height: 1.6; }
+.comparison-counts { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1.1rem 0; }
+.comparison-counts > span { padding: .5rem .75rem; background: #f0e9f8; color: #40265f; border-radius: .6rem; font-size: .85rem; }
+.comparison-counts strong { font-size: 1.1rem; }
+.comparison-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+.comparison-list > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 1fr) auto; align-items: center; gap: .7rem 1rem; padding: 1rem 0; border-top: 1px solid #d8c9f2; }
+.skill-provenance { display: block; font-size: .73rem; opacity: .8; margin-top: .3rem; }
+.level-comparison { display: flex; align-items: center; gap: 1rem; font-size: .9rem; text-transform: capitalize; }
+.level-comparison small { display: block; font-size: .7rem; opacity: .75; text-transform: uppercase; letter-spacing: .06em; }
+.comparison-reason { grid-column: 1 / -1; font-size: .86rem; line-height: 1.5; margin: 0; }
+.session-focus { border-left: 4px solid #7c3ed0; }
+.session-focus .learning-button { margin-top: .75rem; }
+.progress-report summary { cursor: pointer; font-weight: 700; }
+.progress-report label { display: block; margin-top: 1rem; font-size: .85rem; }
+.progress-report textarea { width: 100%; padding: 1rem; margin: .5rem 0 1rem; border: 1px solid #bca3dd; border-radius: .7rem; font: .82rem/1.6 ui-monospace, monospace; resize: vertical; }
+.progress-report [data-copy-status] { min-height: 1.5em; }
+@media (max-width: 850px) { .comparison-list > li { grid-template-columns: minmax(0, 1fr); } .comparison-list .gap-status { justify-self: start; } }

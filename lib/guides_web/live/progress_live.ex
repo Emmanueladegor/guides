@@ -21,7 +21,16 @@ defmodule GuidesWeb.ProgressLive do
       {:ok, summary} ->
         {:ok,
          socket
-         |> assign(page_title: "Your progress", summary: summary)
+         |> assign(
+           page_title: "Your progress",
+           summary: summary,
+           session_plan:
+             Guides.StudyPreferences.session_plan(
+               summary.current || summary.next,
+               socket.assigns.study_preference
+             ),
+           progress_report: Guides.Learning.ProgressReport.render(summary)
+         )
          |> stream(:steps, Enum.map(summary.steps, &Map.put(&1, :id, &1["key"])))
          |> stream(:history, summary.history)}
 
@@ -44,12 +53,9 @@ defmodule GuidesWeb.ProgressLive do
                   value={@summary.completed}
                   max={@summary.total}
                   aria-label="Completed learning steps"
-                >{@summary.completed} of {@summary.total}</progress><small>Self-reported progress · {if @summary.path.source ==
-                                                                                                          "preview",
-                                                                                                        do:
-                                                                                                          "Sample",
-                                                                                                        else:
-                                                                                                          "Manual"} path version {@summary.version.number}</small>
+                >{@summary.completed} of {@summary.total}</progress><small>Self-reported progress · {Guides.Learning.ProgressReport.source(
+                  @summary.path.source
+                )} path version {@summary.version.number}</small>
               </div>
             </header>
             <.pace_summary
@@ -57,17 +63,48 @@ defmodule GuidesWeb.ProgressLive do
               minutes={@summary.remaining_minutes}
               preference={@study_preference}
             />
+            <GuidesWeb.PathVisuals.route
+              id="progress-route"
+              steps={@summary.steps}
+              current={@summary.current && @summary.current["key"]}
+            />
+            <section :if={@summary.current} id="next-session" class="session-focus">
+              <span class="gap-label">YOUR NEXT FOCUSED SESSION</span>
+              <h2 id="next-step">{@summary.current["title"]}</h2>
+              <p :if={@session_plan}>
+                Set aside <strong>{@session_plan.minutes} minutes</strong>. This step is about {@session_plan.sessions} {if @session_plan.sessions ==
+                                                                                                                              1,
+                                                                                                                            do:
+                                                                                                                              "session",
+                                                                                                                            else:
+                                                                                                                              "sessions"} at your saved pace.
+              </p>
+              <p :if={!@session_plan}>
+                Choose a comfortable timebox and work toward this concrete result.
+              </p>
+              <p class="done-criterion">
+                <.icon name="hero-check-circle" class="size-5" /><span>{@summary.current["criteria"]}</span>
+              </p>
+              <p class="route-guidance">
+                Save an exercise or explanation before you stop. Returning to a lesson does not mark it complete.
+              </p>
+              <.link
+                navigate={~p"/learn/#{@summary.path.id}/#{@summary.current["key"]}"}
+                class="learning-button"
+              >Start this session <.icon name="hero-arrow-right" class="size-4" /></.link>
+            </section>
+            <details id="progress-report" class="progress-report" phx-hook="CopyReport">
+              <summary>Take your progress with you</summary>
+              <p>
+                A portable summary of this path, completion criteria and activity counts. Raw saved answers are not included.
+              </p>
+              <label for="progress-report-text">Your progress report</label>
+              <textarea id="progress-report-text" readonly rows="10" data-lenis-prevent>{@progress_report}</textarea>
+              <button type="button" class="learning-button secondary" data-copy-report>Copy progress report</button>
+              <p data-copy-status role="status" aria-live="polite"></p>
+            </details>
             <div class="progress-body">
-              <%= if @summary.next do %>
-                <div id="next-step" class="next-step-card">
-                  <div>
-                    <h2>Up next: {@summary.next["title"]}</h2><p>{@summary.next["outcome"]}</p><.link
-                      navigate={~p"/learn/#{@summary.path.id}/#{@summary.next["key"]}"}
-                      class="learning-button"
-                    >Continue learning <.icon name="hero-arrow-right" class="size-4" /></.link>
-                  </div><span class="time-chip">{@summary.next["minutes"]} min</span>
-                </div>
-              <% else %>
+              <%= if is_nil(@summary.next) do %>
                 <div class="next-step-card" id="path-complete">
                   <div>
                     <h2>Every step, completed.</h2><p>

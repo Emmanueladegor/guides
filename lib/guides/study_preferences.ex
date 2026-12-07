@@ -22,6 +22,14 @@ defmodule Guides.StudyPreferences do
     end)
   end
 
+  @doc "A suggested timebox, not a timer or a claim that practice is complete."
+  def session_plan(%{"minutes" => minutes}, %{session_minutes: session})
+      when is_integer(minutes) and minutes > 0 and is_integer(session) and session > 0 do
+    %{minutes: min(minutes, session), sessions: div(minutes + session - 1, session)}
+  end
+
+  def session_plan(_, _), do: nil
+
   def estimate(_, nil), do: nil
 
   def estimate(minutes, %{session_minutes: session, days_per_week: days})

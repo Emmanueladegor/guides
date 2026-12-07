@@ -15,6 +15,9 @@ defmodule GuidesWeb.ProgressLiveTest do
     {:ok, progress, _} = live(conn, "/progress")
     assert has_element?(progress, "#progress-summary", "1 of 3")
     assert has_element?(progress, "#progress-summary", "50")
+    assert has_element?(progress, "#next-session", "Let the shape guide the code")
+    assert has_element?(progress, "#progress-report textarea[readonly]", "1 of 3")
+    assert has_element?(progress, "#progress-route", "Done")
     assert has_element?(progress, "#progress-history", "Think in values and functions")
     assert has_element?(progress, "#next-step", "Let the shape guide the code")
   end
