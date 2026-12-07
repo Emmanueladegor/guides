@@ -117,4 +117,4 @@ The submission code is delivered on `main`, preserving the implementation commit
 
 ### Agent session evidence
 
-[Selected native session excerpts](docs/agent/session-excerpts.md) show participant corrections and visible Codex replies. They are a privacy-reviewed selection, not the full transcript. The [work log](.worklog/README.md) links decisions to implementation history and discloses historical omissions.
+[Selected native session excerpts](docs/agent/session-excerpts.md) contain selected technical Codex responses. Participant direction is summarized in the work log. They are a privacy-reviewed selection, not the full transcript. The [work log](.worklog/README.md) links decisions to implementation history and discloses historical omissions.

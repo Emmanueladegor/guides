@@ -41,4 +41,4 @@ The checklist above records the earlier audit state. The implementation is now o
 
 GitHub Actions run 47869658522 passed compilation, formatting, 229 Elixir tests, 25 browser-hook tests, the launcher test, asset build and decision-history validation. Automated provider tests use controlled responses; live API evidence is separate.
 
-[Native session excerpts](../agent/session-excerpts.md) now provide selected authentic participant corrections and visible Codex replies. This is a privacy-reviewed excerpt export, not a complete transcript. Historical work-log omissions remain disclosed. The participant must still confirm their assigned stack distance in the dashboard and submit the form.
+[Native session excerpts](../agent/session-excerpts.md) provide selected authentic technical Codex responses; participant direction is summarized in the work log. This is a privacy-reviewed excerpt export, not a complete transcript. Historical work-log omissions remain disclosed. The participant must still confirm their assigned stack distance in the dashboard and submit the form.
