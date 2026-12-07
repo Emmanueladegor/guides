@@ -2,7 +2,7 @@
 
 The local review edit uses real browser recordings and real model results. It includes a separate, labelled missing-key test. Playback runs at normal speed; cuts remove waiting and switch between the typed, CV and failure examples. Narration uses a male HeyGen voice and the edit uses Remotion. The review export is 1920×1080, from 1600×900 screen captures. It is not native 4K.
 
-The participant approved the 2:55 edit, and it was uploaded to YouTube as Unlisted. Its URL is shared directly for the submission rather than published in this repository. A hosted application is not claimed here.
+The participant approved the 2:55 v6 edit, and it was uploaded to YouTube as Unlisted. After identifying two editing discontinuities, a v7 cut restores chronological setup footage and is pending review before a new upload. Both retain the same length and five capability sections. The unlisted URL is shared directly, not published in this repository. A hosted application is not claimed here.
 
 | Time | On-screen capability | Evidence |
 | --- | --- | --- |
@@ -10,8 +10,8 @@ The participant approved the 2:55 edit, and it was uploaded to YouTube as Unlist
 | 0:10–0:26 | 1. Skill profile | Typed background, AI suggestions and review |
 | 0:26–0:44 | 1. Skill profile: CV extension | PDF import, processing and removable proposed skills |
 | 0:44–0:58 | 1. Skill profile | Experience and goal for a booking API |
-| 0:58–1:18 | 2. Gap analysis | Goal-specific recommendations, current and required levels |
-| 1:18–1:58 | 3. Learning path | Pace, acceptance, effort estimates, transfer explanation, twenty-minute activity, saved practice and quiz feedback |
+| 0:58–1:11 | 2. Gap analysis | Goal-specific recommendations and reasons |
+| 1:11–1:58 | 3. Learning path | Pace, reviewed profile, current and required levels, single acceptance, effort estimates, transfer explanation, twenty-minute activity, saved practice and quiz feedback |
 | 1:58–2:09 | 4. Progress check | Self-reported completion and next step |
 | 2:09–2:25 | 4. Progress check: path revision | Edit criteria, review, accept, then show completion reset for the changed step |
 | 2:25–2:36 | 5. Agent feature | Actual generated teaching content and generation state |
