@@ -9,6 +9,7 @@
 - Test new behavior with a failing test, implement, then run the relevant tests and full suite before claiming completion.
 - Keep secrets outside version control and logs. Use environment variables with empty example values.
 - Record decisions before or with implementation in .worklog/README.md. The organizer relaxed the 200-line cap on December 7, as relayed by the participant. Prefer clear, concise decisions over compressed lines. Add Decision: Dn commit trailers.
+- Every new decision uses all nine starter-template fields, including at least two real alternatives and the participant/agent steering. Run `python3 scripts/check_worklog.py` before committing. Use one exact `Decision: Dn` trailer per decision as the final contiguous lines. Historical exceptions are disclosed, never rewritten.
 - Commit and push tested milestones to the implementation branch. Do not squash, rebase or force-push.
 - Keep README local-run instructions and test/preview instructions accurate. No deployment or test success claims without observed evidence.
 

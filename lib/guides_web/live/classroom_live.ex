@@ -424,10 +424,24 @@ defmodule GuidesWeb.ClassroomLive do
               >Generate lesson with AI</button>
             </div>
             <nav class="lesson-jumps" aria-label="In this lesson">
-              <a href="#lesson-explanation">Learn</a><a href="#lesson-practice">Practice</a>
+              <a href="#lesson-explanation">Learn</a>
+              <a :if={@data.lesson.content["session_activity"]} href="#session-activity">Short activity</a>
+              <a href="#lesson-practice">Practice</a>
               <a :if={@data.lesson.content["quiz"] != []} href="#lesson-check">Knowledge check</a>
               <a href="#lesson-completion">Finish</a>
             </nav>
+            <section
+              :if={(@data.lesson.content["transfers"] || []) != []}
+              id="lesson-transfers"
+              class="lesson-personalization"
+            >
+              <h2>What carries over</h2>
+              <div :for={transfer <- @data.lesson.content["transfers"]}>
+                <h3>{transfer["source_skill"]}</h3>
+                <p>{transfer["carries_over"]}</p>
+                <p><strong>What to learn next:</strong> {transfer["new_learning"]}</p>
+              </div>
+            </section>
             <section id="lesson-explanation" tabindex="-1">
               <h2>The idea</h2><p>{@data.lesson.content["explanation"]}</p><pre
                 :if={@data.lesson.content["code"] != ""}
@@ -435,6 +449,34 @@ defmodule GuidesWeb.ClassroomLive do
               ><code>{@data.lesson.content["code"]}</code></pre><p>
                 {@data.lesson.content["walkthrough"]}
               </p>
+            </section>
+            <section
+              :if={@data.lesson.content["session_activity"]}
+              id="session-activity"
+              class="lesson-personalization"
+              tabindex="-1"
+            >
+              <h2>
+                Your {Enum.sum(
+                  Enum.map(@data.lesson.content["session_activity"]["steps"], & &1["minutes"])
+                )}-minute activity
+              </h2>
+              <h3>{@data.lesson.content["session_activity"]["title"]}</h3>
+              <ol>
+                <li :for={action <- @data.lesson.content["session_activity"]["steps"]}>
+                  <strong>{action["minutes"]} min:</strong> {action["instruction"]}
+                </li>
+              </ol>
+              <p>
+                <strong>Stop when:</strong> {@data.lesson.content["session_activity"]["done_when"]}
+              </p>
+              <p>
+                <strong>When you return:</strong> {@data.lesson.content["session_activity"]["resume"]}
+              </p>
+              <p class="fine-print">
+                A practice timebox, not the whole lesson. Save your result and next action below. If you miss a day, resume from your saved work. This saved activity keeps its original timing if you change your pace.
+              </p>
+              <a href="#evidence-form" class="learning-button secondary">Save your activity notes</a>
             </section>
             <section id="lesson-practice" tabindex="-1">
               <h2>Make it your own</h2><p>{@data.lesson.content["exercise"]}</p><p class="fine-print">

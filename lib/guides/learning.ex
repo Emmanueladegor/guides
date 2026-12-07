@@ -151,6 +151,7 @@ defmodule Guides.Learning do
 
   def lesson_context(scope, data) do
     profile = Guides.Profiles.get(scope)
+    preference = Guides.StudyPreferences.get(scope)
 
     %{
       "text" =>
@@ -158,6 +159,7 @@ defmodule Guides.Learning do
           lesson_id: data.lesson.id,
           fingerprint: data.lesson.fingerprint,
           goal: data.path.goal,
+          session_minutes: if(preference, do: preference.session_minutes, else: 20),
           step: data.step,
           skills: if(profile, do: profile.skills, else: []),
           experience: if(profile, do: profile.experience, else: "")

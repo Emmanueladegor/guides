@@ -12,6 +12,48 @@ defmodule GuidesWeb.ClassroomLiveTest do
     %{path: path, scope: scope}
   end
 
+  test "timed activity and transfer explanation survive saved work without completing the lesson",
+       %{conn: conn, scope: scope, path: path} do
+    {:ok, data} = Learning.open_lesson(scope, path.id, "values-and-functions")
+
+    content =
+      Map.merge(data.lesson.content, %{
+        "transfers" => [
+          %{
+            "source_skill" => "JavaScript",
+            "carries_over" => "Function inputs carry over",
+            "new_learning" => "Learn pattern matching"
+          }
+        ],
+        "session_activity" => %{
+          "title" => "Write double/1",
+          "steps" => [
+            %{
+              "minutes" => 20,
+              "instruction" => "Write double/1, run it with 2 and save the output"
+            }
+          ],
+          "done_when" => "Function and output saved",
+          "resume" => "Try a negative number next"
+        }
+      })
+
+    data.lesson |> Ecto.Changeset.change(content: content) |> Guides.Repo.update!()
+    {:ok, view, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+    assert has_element?(view, "#lesson-transfers", "Function inputs carry over")
+    assert has_element?(view, "#session-activity", "20-minute activity")
+    assert has_element?(view, "#session-activity", "Try a negative number next")
+
+    view
+    |> form("#evidence-form", evidence: %{text: "double(2) returned 4; next try -1"})
+    |> render_submit()
+
+    {:ok, resumed, _} = live(conn, "/learn/#{path.id}/values-and-functions")
+    assert has_element?(resumed, "#session-activity", "Write double/1")
+    assert has_element?(resumed, "#lesson-history", "Saved exercise")
+    assert has_element?(resumed, "#classroom-progress", "0 of 3")
+  end
+
   test "quiz selections retain inline results, reset on editing and restore on reload", %{
     conn: conn,
     path: path

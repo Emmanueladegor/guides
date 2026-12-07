@@ -14,7 +14,7 @@ defmodule Guides.AI.AgentRequest do
     field :error_category, :string
     field :usage, :map, default: %{}
     field :model, :string
-    field :prompt_version, :string, default: "5"
+    field :prompt_version, :string, default: "7"
     timestamps(type: :utc_datetime)
   end
 

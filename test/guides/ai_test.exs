@@ -29,6 +29,26 @@ defmodule Guides.AITest do
     assert {:ok, %{"requirements" => [%{"name" => "OpenAI API", "skill_id" => 558}]}} =
              Guides.AI.Validator.validate("plan_path", plan, %{})
 
+    assert {:ok, %{"requirements" => [%{"name" => "Elixir", "skill_id" => nil}]}} =
+             Guides.AI.Validator.validate(
+               "plan_path",
+               %{
+                 plan
+                 | "requirements" => [%{requirement | "name" => "Elixir", "skill_id" => 52}]
+               },
+               %{}
+             )
+
+    assert {:ok, %{"requirements" => [%{"name" => "OpenAI API", "skill_id" => 558}]}} =
+             Guides.AI.Validator.validate(
+               "plan_path",
+               %{
+                 plan
+                 | "requirements" => [%{requirement | "name" => "OpenAI API", "skill_id" => 52}]
+               },
+               %{}
+             )
+
     assert {:error, :invalid_output} =
              Guides.AI.Validator.validate(
                "plan_path",
@@ -52,10 +72,10 @@ defmodule Guides.AITest do
   test "explicit rediscovery replaces an obsolete prompt result", %{scope: scope} do
     context = %{"text" => "Built React and Supabase ecommerce"}
     {:ok, old} = AI.request(scope, "discover_skills", context, "old")
-    old |> Ecto.Changeset.change(status: "ready", prompt_version: "4") |> Guides.Repo.update!()
+    old |> Ecto.Changeset.change(status: "ready", prompt_version: "6") |> Guides.Repo.update!()
     {:ok, fresh} = AI.generate_cached(scope, "discover_skills", context)
     refute fresh.id == old.id
-    assert fresh.prompt_version == "5"
+    assert fresh.prompt_version == "7"
     {:ok, cached} = AI.generate_cached(scope, "discover_skills", context)
     assert cached.id == fresh.id
   end

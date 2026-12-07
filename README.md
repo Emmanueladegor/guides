@@ -161,3 +161,9 @@ Progress includes a focused-session suggestion using saved study pace and a copy
 ### Reliability review (v0.28)
 
 Unexpected AI adapter exceptions and invalid return shapes now fail cleanly without leaving requests running. Plain-language recovery messages preserve saved answers. See the [focused Elixir review](docs/release/elixir-review-2026-12-07.md) and [three-minute demo checklist](docs/release/demo-script.md). User acceptance and recording remain pending.
+
+### Transfer explanations and short activities
+
+New AI lessons include relevant connections to the learner's existing skills and a concrete activity sized to their saved session preference (20 minutes if unset). Elixir validates source-skill references and action durations. Activities have a stopping point and return instruction; saved notes never automatically complete a lesson. Existing saved lessons retain their content and timing.
+
+Before committing, run `python3 scripts/check_worklog.py` (Python 3 standard library only). It checks log fields, ordered IDs, commit references and exact trailers outside disclosed historical exceptions. It cannot establish the truth of historical deliberation. See the [starter-kit audit](docs/release/starter-kit-audit-2026-12-07.md) for requirement coverage and remaining submission evidence.

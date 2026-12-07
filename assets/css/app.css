@@ -649,3 +649,13 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 .journey-path .goal-summary{margin:12px 0 24px}
 .roadmap-resume h2{font-size:22px;line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:650px){.guides-app .goal-summary{font-size:14px}.learning-main .path-heading h1{font-size:26px}}
+
+.lesson-personalization {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--learning-border, #ddd2ed);
+  border-radius: 1rem;
+  margin-block: 1.5rem;
+}
+.lesson-personalization h3 { font-size: 1rem; margin-block: .8rem .4rem; }
+.lesson-personalization ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.lesson-personalization li { margin-block: .75rem; line-height: 1.6; }

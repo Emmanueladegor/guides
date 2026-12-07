@@ -78,6 +78,16 @@ defmodule Guides.AIJourneyTest do
       "code" => "example",
       "walkthrough" => "How it works",
       "exercise" => "Try it",
+      "transfers" => [],
+      "session_activity" => %{
+        "title" => "Try one function",
+        "steps" => [
+          %{"minutes" => 5, "instruction" => "Write a function"},
+          %{"minutes" => 5, "instruction" => "Save its output"}
+        ],
+        "done_when" => "Output saved",
+        "resume" => "Try another input"
+      },
       "quiz" => [q]
     }
 

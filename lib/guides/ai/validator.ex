@@ -1,7 +1,10 @@
 defmodule Guides.AI.Validator do
   @graph_path Path.expand("../../../skills.json", __DIR__)
   @external_resource @graph_path
-  @ids @graph_path |> File.read!() |> Jason.decode!() |> Enum.map(& &1["id"]) |> MapSet.new()
+  @graph @graph_path |> File.read!() |> Jason.decode!()
+  @ids @graph |> Enum.map(& &1["id"]) |> MapSet.new()
+  @names Map.new(@graph, &{String.downcase(&1["name"]), &1})
+  @aliases %{"azure openai" => "openai api"}
 
   def validate("discover_skills", %{"question" => question, "skills" => skills} = data, context)
       when is_binary(question) and is_list(skills) do
@@ -29,7 +32,7 @@ defmodule Guides.AI.Validator do
 
   def validate("plan_path", %{"summary" => summary, "requirements" => requirements} = data, _)
       when is_list(requirements) do
-    # Catalogue IDs are the identity; display labels are owned by our taxonomy.
+    # Resolve identities without replacing an unfamiliar subject with an unrelated skill.
     requirements = Enum.map(requirements, &canonical_requirement/1)
     data = Map.put(data, "requirements", requirements)
 
@@ -44,22 +47,39 @@ defmodule Guides.AI.Validator do
        else: {:error, :invalid_output}
   end
 
-  def validate("lesson", %{"quiz" => quiz} = data, _) do
+  def validate("lesson", %{"quiz" => quiz} = data, context) do
     if Enum.all?(~w(explanation walkthrough exercise), &text?(data[&1], 12000)) and
          is_binary(data["code"]) and byte_size(data["code"]) <= 12000 and is_list(quiz) and
          length(quiz) in 1..3 and
          Enum.all?(quiz, &valid_question?/1) and
-         length(Enum.uniq_by(quiz, & &1["id"])) == length(quiz),
-       do: {:ok, Map.take(data, ~w(explanation code walkthrough exercise quiz))},
+         length(Enum.uniq_by(quiz, & &1["id"])) == length(quiz) and
+         Guides.AI.LessonActivity.valid?(data, context),
+       do:
+         {:ok,
+          Map.take(
+            data,
+            ~w(explanation code walkthrough exercise quiz transfers session_activity)
+          )},
        else: {:error, :invalid_output}
   end
 
   def validate(_, _, _), do: {:error, :invalid_output}
 
-  defp canonical_requirement(%{"skill_id" => id} = requirement) when is_integer(id) do
-    case Guides.Skills.get(id) do
-      %{"name" => name} -> Map.put(requirement, "name", name)
-      _ -> requirement
+  defp canonical_requirement(%{"skill_id" => id, "name" => name} = requirement)
+       when (is_integer(id) or is_nil(id)) and is_binary(name) do
+    # Nonexistent IDs remain invalid rather than silently becoming trusted entries.
+    if is_nil(id) or MapSet.member?(@ids, id) do
+      normalized = name |> String.trim() |> String.downcase()
+
+      case Map.get(@names, Map.get(@aliases, normalized, normalized)) do
+        %{"id" => canonical_id, "name" => canonical_name} ->
+          requirement |> Map.put("skill_id", canonical_id) |> Map.put("name", canonical_name)
+
+        nil ->
+          Map.put(requirement, "skill_id", nil)
+      end
+    else
+      requirement
     end
   end
 
