@@ -106,3 +106,7 @@ Automated provider tests use controlled fixtures; they do not claim to be live n
 - [Demo coverage and review status](docs/release/demo-script.md)
 
 The submission code is delivered on `main`, preserving the implementation commits and decision trailers without squashing or rewriting history. Never include secrets, personal account identities or unsanitized agent logs in submission artifacts.
+
+### Agent session evidence
+
+[Selected native session excerpts](docs/agent/session-excerpts.md) show participant corrections and visible Codex replies. They are a privacy-reviewed selection, not the full transcript. The [work log](.worklog/README.md) links decisions to implementation history and discloses historical omissions.

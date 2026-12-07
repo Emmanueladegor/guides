@@ -34,3 +34,11 @@ Activities have two to four timed actions, a visible stopping artifact and a ret
 New regression tests first failed for missing context, absent UI sections and the catalogue mismatch, then passed after implementation. The live QA scenario moved from JavaScript/React into Elixir/Phoenix/PostgreSQL with no RAG requirement. A real lesson generated a 20-minute activity (5 + 7 + 5 + 3), source-skill explanations, and persisted saved notes without completion. Desktop activity layout and narrow-screen overflow were checked. A second real lesson, Phoenix routing, produced a 5+8+4+3-minute design activity within its longer 25-minute lesson and a subsequent controller implementation step to resume. The Short activity navigation link was verified after reload.
 
 The live lesson also exposed imperfect prose and a syntax-incomplete code example. Prompt instructions were tightened for complete definitions and non-repetitive resume guidance. This does not establish universal code correctness; the service does not execute learner or generated code. Review examples while practising.
+
+## Final submission update
+
+The checklist above records the earlier audit state. The implementation is now on public `main`. The approved 2:55 demo was uploaded as unlisted; its URL is shared directly, not published in this repository. A later transition-edit correction is under review and will need a fresh upload if accepted. All five capability sections, CV import, path revision and the controlled missing-key case remain in the cut.
+
+GitHub Actions run 47869658522 passed compilation, formatting, 229 Elixir tests, 25 browser-hook tests, the launcher test, asset build and decision-history validation. Automated provider tests use controlled responses; live API evidence is separate.
+
+[Native session excerpts](../agent/session-excerpts.md) now provide selected authentic participant corrections and visible Codex replies. This is a privacy-reviewed excerpt export, not a complete transcript. Historical work-log omissions remain disclosed. The participant must still confirm their assigned stack distance in the dashboard and submit the form.
