@@ -9,7 +9,7 @@ export default {
     this.version = this.el.dataset.version
     this.preference = window.matchMedia("(prefers-reduced-motion: reduce)")
     this.reduced = () => { try { return this.preference.matches || localStorage.getItem("guides-reduced-motion") === "true" } catch (_) { return this.preference.matches } }
-    this.onInput = e => { if (e.target.closest("#journey-form")) this.el.classList.add("journey-saving") }
+    this.onInput = e => { if (e.target.closest("#journey-form")) { clearTimeout(this.saveTimer); this.el.classList.add("journey-saving") } }
     this.el.addEventListener("input", this.onInput)
     this.onAdvance = e => {
       const action = e.type === "submit" ? e.target.id === "journey-form" : e.target.closest('[phx-click="choose"], [phx-click="back"], #confirm-skills, [phx-click="edit_skill_input"]')
@@ -38,7 +38,8 @@ export default {
     this.departure = null
     if (this.version !== this.el.dataset.version) {
       this.version = this.el.dataset.version
-      this.el.classList.remove("journey-saving")
+      clearTimeout(this.saveTimer)
+      this.saveTimer = setTimeout(() => this.el.classList.remove("journey-saving"), 900)
     }
     if (this.stage !== this.el.dataset.stage) {
       this.stage = this.el.dataset.stage
@@ -109,6 +110,7 @@ export default {
     if (dots.length) this.thinking = gsap.to(dots, {y: -4, opacity: .35, duration: .4, stagger: .12, repeat: -1, yoyo: true, ease: "sine.inOut"})
   },
   destroyed() {
+    clearTimeout(this.saveTimer)
     clearTimeout(this.promptTimer)
     this.animation?.revert()
     this.mapAnimation?.revert()

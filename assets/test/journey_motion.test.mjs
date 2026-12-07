@@ -4,11 +4,11 @@ import {readFile} from 'node:fs/promises'
 const source = (await readFile(new URL('../js/journey_motion.js', import.meta.url), 'utf8')).replace('import {gsap} from "gsap"', 'const gsap = {registerPlugin(){},timeline(){return {fromTo(){return this},revert(){}}}}')
 const patched = source.replace('import {Flip} from "gsap/Flip"', 'const Flip = {}')
 const {default: hook} = await import(`data:text/javascript;base64,${Buffer.from(patched).toString('base64')}`)
-test('saving clears only when a persisted version arrives and stage changes reveal the next question',()=>{
+test('saving clears only when a persisted version arrives and stage changes reveal the next question',async()=>{
   let cleared=0, revealed=0
   const h={...hook,version:'1',stage:'0',el:{dataset:{version:'1',stage:'0'},classList:{remove:()=>cleared++}},reveal:()=>revealed++,startPrompts:()=>{}}
   h.updated(); assert.equal(cleared,0)
-  h.el.dataset.version='2';h.updated();assert.equal(cleared,1);assert.equal(revealed,0)
+  h.el.dataset.version='2';h.updated();assert.equal(cleared,0);await new Promise(resolve=>setTimeout(resolve,1000));assert.equal(cleared,1);assert.equal(revealed,0)
   h.el.dataset.stage='1';h.updated();assert.equal(revealed,1)
 })
 test('reduced motion skips tween but still focuses the new question',()=>{

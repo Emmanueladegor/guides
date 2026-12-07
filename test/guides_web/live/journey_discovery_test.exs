@@ -10,6 +10,65 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
     :ok
   end
 
+  test "submitting a goal starts AI planning without asking for a curriculum", %{
+    conn: conn,
+    user: user
+  } do
+    scope = Guides.Accounts.Scope.for_user(user)
+
+    {:ok, _} =
+      Guides.Journey.save(
+        scope,
+        %{
+          "skills" => "React, Supabase",
+          "experience" => "Built ecommerce",
+          "level" => "intermediate",
+          "kind" => "role",
+          "targets" => "Elixir, Phoenix",
+          "detail" => "goal"
+        },
+        2,
+        0
+      )
+
+    {:ok, view, _} = live(conn, "/start")
+
+    view
+    |> form("#journey-form", journey: %{goal: "Forward deployed AI engineer"})
+    |> render_submit()
+
+    refute has_element?(view, "textarea[name='journey[targets]']")
+    assert has_element?(view, "#journey-ai", "Connecting")
+    [request] = Guides.AI.list_requests(scope)
+    assert request.operation == "plan_path"
+    assert request.context["text"] =~ "Forward deployed"
+    assert Jason.decode!(request.context["text"])["targets"] == ""
+
+    result = %{
+      "summary" => "Build on your web experience",
+      "requirements" => [
+        %{
+          "name" => "LLM integration",
+          "skill_id" => nil,
+          "level" => "beginner",
+          "minutes" => 90,
+          "criteria" => "Build a grounded assistant",
+          "why" => "Connect AI to your existing application",
+          "outcome" => "Ship a working assistant"
+        }
+      ]
+    }
+
+    request |> Ecto.Changeset.change(status: "ready", result: result) |> Guides.Repo.update!()
+    send(view.pid, {:agent_request_updated, request.id})
+    view |> element("#accept-ai-focus") |> render_click()
+    assert Guides.Journey.get(scope).stage == 4
+    assert Guides.Journey.get(scope).data["_ai_requirements"] != nil
+    view |> element("#journey-back") |> render_click()
+    assert has_element?(view, "#saved-ai-focus", "LLM integration")
+    assert length(Guides.AI.list_requests(scope)) == 1
+  end
+
   test "header back arrow returns from pending and failed extraction without extra calls", %{
     conn: conn,
     user: user

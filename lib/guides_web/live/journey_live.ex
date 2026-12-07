@@ -180,17 +180,19 @@ defmodule GuidesWeb.JourneyLive do
              socket.assigns.version
            ) do
       {:ok, draft} ->
-        {:noreply,
-         socket
-         |> assign(
-           data: draft.data,
-           version: draft.version,
-           stage: draft.stage,
-           saved: true,
-           ai_request: nil,
-           error: nil
-         )
-         |> put_form()}
+        updated =
+          socket
+          |> assign(
+            data: draft.data,
+            version: draft.version,
+            stage: draft.stage,
+            saved: true,
+            ai_request: nil,
+            error: nil
+          )
+          |> put_form()
+
+        if draft.stage == 3, do: persist(updated, %{}, 4), else: {:noreply, updated}
 
       _ ->
         {:noreply,
@@ -228,8 +230,14 @@ defmodule GuidesWeb.JourneyLive do
     end
   end
 
-  def handle_event("save", %{"journey" => values}, socket),
-    do: persist(socket, values, socket.assigns.stage)
+  def handle_event("save", %{"journey" => values}, socket) do
+    values =
+      if Map.has_key?(values, "goal") and values["goal"] != socket.assigns.data["goal"],
+        do: Map.put(values, "targets", ""),
+        else: values
+
+    persist(socket, values, socket.assigns.stage)
+  end
 
   def handle_event(
         "next",
@@ -261,11 +269,24 @@ defmodule GuidesWeb.JourneyLive do
   end
 
   def handle_event("next", %{"journey" => values}, socket) do
+    values =
+      if socket.assigns.stage == 2 and values["goal"] != socket.assigns.data["goal"],
+        do: Map.put(values, "targets", ""),
+        else: values
+
     data = Map.merge(socket.assigns.data, values)
 
     case Journey.validate_stage(data, socket.assigns.stage) do
-      :ok -> persist(socket, Map.put(values, "detail", ""), min(socket.assigns.stage + 1, 6))
-      {:error, message} -> {:noreply, socket |> assign(data: data, error: message) |> put_form()}
+      :ok ->
+        {:noreply, saved} =
+          persist(socket, Map.put(values, "detail", ""), min(socket.assigns.stage + 1, 6))
+
+        if socket.assigns.stage == 2 and saved.assigns.ai_enabled and is_nil(saved.assigns.error),
+          do: handle_event("generate_ai", %{"operation" => "plan_path"}, saved),
+          else: {:noreply, saved}
+
+      {:error, message} ->
+        {:noreply, socket |> assign(data: data, error: message) |> put_form()}
     end
   end
 

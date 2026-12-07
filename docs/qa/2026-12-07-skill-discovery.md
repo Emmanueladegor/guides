@@ -27,3 +27,10 @@ Limits: PDF/TXT only; no OCR or DOCX. File reading remains local; sanitized text
 - Kept 2,000 output-token bound and 32,000-byte payload bound, two-attempt limit and five-cent reservation. Ledger increased from 65 to 75 cents. No learner-account writes or reset.
 - Live provider verification used durable QA requests through the running worker; chip labels/removal/reload covered by LiveView tests, not a new manual browser pass.
 - Final verification: mix precommit passes all 204 tests, including formatting and warnings checks. No JS behavior changed.
+
+# Goal-led workflow — v0.25
+- Reproduced missing automatic planning and per-ack save-label swaps in failing LiveView/JS tests before fixes.
+- Separate authenticated QA browser: confirmed existing skills/experience, changed goal to forward-deployed AI engineering, submitted, received a real three-requirement proposal, reviewed it, chose 30 minutes / three days and built a 180-minute practice roadmap.
+- No target-skills input in the connected flow; previously chosen targets cleared when goal changed. Back to accepted focus covered by regression, with no duplicate AI request.
+- Desktop roadmap visually inspected. Mobile was not re-tested in this pass. Saving state now settles after server acknowledgement and a quiet interval; both labels retain a shared layout footprint.
+- 206 Elixir tests and 19 JS tests passed; assets built. User learner data untouched.

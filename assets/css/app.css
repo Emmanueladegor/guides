@@ -562,3 +562,9 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 .journey-header-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--g-soft);color:var(--g-ink);font-weight:600;cursor:pointer;box-shadow:0 3px 12px rgb(34 16 52 / .05)}
 .journey-header-back:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:480px){.journey-header{gap:6px;padding:10px 16px}.journey-header .journey-stages{grid-row:2;grid-column:1 / -1;font-size:12px}.journey-header .journey-close{grid-column:3;grid-row:1}}
+
+.journey-save-state{display:grid;min-height:2.6em;align-items:center}
+.journey-save-state .journey-saving-label,.journey-save-state .journey-saved-label{display:block;grid-area:1 / 1;visibility:visible}
+.journey-save-state .journey-saving-label{visibility:hidden}
+.journey-saving .journey-save-state .journey-saving-label{visibility:visible}
+.journey-saving .journey-save-state .journey-saved-label{visibility:hidden}

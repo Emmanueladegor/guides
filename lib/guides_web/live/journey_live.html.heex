@@ -131,10 +131,14 @@
             {@error} <button type="button" phx-click="reload">Reload saved answers</button>
           </p>
           <.form
-            :if={@stage < 6 && !(@stage == 0 && (@data["detail"] == "review" || @ai_request))}
+            :if={
+              @stage < 6 && !(@stage == 3 && @ai_enabled) &&
+                !(@stage == 0 && (@data["detail"] == "review" || @ai_request))
+            }
             for={@form}
             id="journey-form"
             phx-change="save"
+            phx-debounce="400"
             phx-submit="next"
           >
             <div :if={@stage == 0}>
@@ -241,7 +245,7 @@
               />
             </div>
             <div :if={@stage == 3}>
-              <h1 tabindex="-1">What should your path cover?</h1><p>
+              <h1 tabindex="-1">Choose your learning focus</h1><p>
                 Ask me for suggestions below, or name the skills you want to work toward. You’ll review the path before starting.
               </p>
               <.input
@@ -389,13 +393,18 @@
           <aside
             :if={
               @ai_enabled &&
-                (@stage in [3, 6] || (@stage == 0 && @ai_request && @data["detail"] != "review"))
+                ((@stage == 3 && !@data["_ai_requirements"]) ||
+                   (@stage == 0 && @ai_request && @data["detail"] != "review"))
             }
             class="journey-ai"
             id="journey-ai"
           >
+            <h1 :if={@stage == 3} tabindex="-1">Connecting your experience to your goal.</h1>
+            <p :if={@stage == 3}>
+              I’ll recommend what to learn and explain how each step helps. Review the proposal before we set your pace.
+            </p>
             <button
-              :if={@stage != 0 || (@ai_request && @ai_request.status == "failed")}
+              :if={!@ai_request || @ai_request.status == "failed"}
               type="button"
               phx-click="generate_ai"
               phx-value-operation={if @stage < 2, do: "discover_skills", else: "plan_path"}
@@ -404,7 +413,7 @@
             >
               {if @stage < 2,
                 do: "Help identify my current skills",
-                else: "Suggest my roadmap with AI"}
+                else: "Find my learning gaps"}
             </button>
             <h1 :if={@stage == 0} tabindex="-1">Let’s find your strengths.</h1>
             <div :if={@ai_request} role="status">
@@ -433,9 +442,14 @@
                     </div>
                   </li>
                 </ol>
-                <button type="button" phx-click="use_ai" class="learning-button secondary">Use these suggestions</button>
+                <button
+                  id="accept-ai-focus"
+                  type="button"
+                  phx-click="use_ai"
+                  class="learning-button"
+                >Continue with this direction <.icon name="hero-arrow-right" class="size-4" /></button>
                 <p>
-                  You can edit your answers to correct or remove suggestions before continuing.
+                  Go back to adjust your goal if this direction does not fit. You can review individual gaps in the roadmap.
                 </p>
               </div>
             </div>
@@ -447,6 +461,22 @@
             >Back to my experience</button>
           </aside>
 
+          <div :if={@stage == 3 && @ai_enabled && @data["_ai_requirements"]} id="saved-ai-focus">
+            <h1 tabindex="-1">Your recommended learning focus.</h1>
+            <p>{@data["_ai_summary"]}</p>
+            <ol class="journey-path">
+              <li :for={requirement <- @data["_ai_requirements"]}>
+                <div>
+                  <strong>{requirement["name"]}</strong><p>{requirement["why"]}</p><p>
+                    {requirement["outcome"]}
+                  </p>
+                </div>
+              </li>
+            </ol>
+            <button phx-click="manual" class="learning-button">Continue to study time
+            <.icon name="hero-arrow-right" class="size-4" /></button>
+            <button phx-click="edit" phx-value-stage="2" class="journey-back">Adjust my goal</button>
+          </div>
           <div :if={@stage == 6} id="journey-review">
             <h1 tabindex="-1">Does this sound like you?</h1><p>
               Confirm your answers before we put the practice path together.
@@ -473,7 +503,7 @@
                 <dt>Target skills</dt><dd>{@data["targets"]}</dd><button
                   phx-click="edit"
                   phx-value-stage="3"
-                >Change targets</button>
+                >Review learning focus</button>
               </div>
               <div>
                 <dt>Your rhythm</dt><dd>
@@ -517,9 +547,9 @@
                 phx-disable-with="Opening…"
               >Yes, start this path <.icon name="hero-arrow-right" class="size-4" /></button><button
                 phx-click="edit"
-                phx-value-stage="3"
+                phx-value-stage="2"
                 class="journey-back"
-              >Suggest a different focus</button>
+              >Adjust my goal</button>
             </div>
             <.link navigate={~p"/roadmap/#{@path.path.id}"} class="journey-detail-link">Review gaps, estimates and completion criteria</.link>
             <button phx-click="edit" phx-value-stage="0" class="journey-back">Edit my answers</button>
@@ -527,9 +557,9 @@
         </div>
       </div>
       <p id="journey-save-status" class="journey-save-status" role="status">
-        <span class="journey-saving-label">Saving…</span><span class="journey-saved-label">{if @saved,
+        <span class="journey-save-state"><span class="journey-saving-label">Saving…</span><span class="journey-saved-label">{if @saved,
           do: "Saved to your account. You can leave and pick up here later.",
-          else: "Your answers will save to your account as you go."}</span>
+          else: "Your answers will save to your account as you go."}</span></span>
       </p>
     </section>
     <div :if={@closed} class="journey-paused">
