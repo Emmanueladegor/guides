@@ -12,6 +12,14 @@ The main engineering choices are D1–D3 (stack, accounts and durable jobs), D9/
 | LLM used in the agent feature | OpenAI `gpt-5.4-mini`, with a shared $5 test cap |
 | Extensions built, if any | CV import, transferable-skill explanations, timed activities, path revisions, saved practice, curated videos and progress export |
 
+## Note for reviewers
+
+The final submission review found that the work-log process had not been followed consistently: several early entries lacked the full template fields, and six implementation commits had missing or incorrectly formatted decision trailers. Decisions were recorded as the project developed, but their documentation and commit tagging needed correction.
+
+The remedy was to check the original entries and implementation history, add verified commit references, and recover technical rationale and steering. Comparisons and reflections added on December 7 are explicitly marked retrospective. The original commits remain unchanged to respect the instruction against rewriting history. The detailed exceptions and recovery sources are listed under [Anything else](#anything-else).
+
+A repository check now verifies required fields, decision IDs, commit references and exact trailers outside the listed historical exceptions, and runs in GitHub CI. This improves traceability and prevents the same structural omissions in subsequent commits; it does not turn retrospective additions into contemporaneous records. The process lesson is to enforce the template and trailer checks from the first implementation commit.
+
 ## Decisions
 ### D1. Build with Elixir and Phoenix LiveView
 - **When:** Day 3, December 6, before implementation.
@@ -527,7 +535,7 @@ The main engineering choices are D1–D3 (stack, accounts and durable jobs), D9/
 - **Choice:** Preserve history, add existing commit hashes and missing dates, and document the exceptions explicitly.
 - **Why:** The brief prohibits history rewriting. A later reference improves navigation but cannot retroactively satisfy an omitted trailer. Reconstructed comparisons are now labeled separately from contemporaneous deliberation.
 - **Agent's role:** The participant challenged adherence to the supplied process. Codex inspected the log and commit bodies, acknowledged omissions and added verifiable references without claiming full compliance.
-- **Commits:** `ed4fbc0`.
+- **Commits:** `ed4fbc0`, `b92669b`.
 - **Looking back:** Use the full template and validate trailers before every implementing commit. Audit should have happened earlier.
 
 ### D48. Generate transferable explanations and bounded practice activities
@@ -548,7 +556,7 @@ The main engineering choices are D1–D3 (stack, accounts and durable jobs), D9/
 - **Choice:** Normalize fields, preserve disclosed historical omissions, and check decision order, required fields, commit references and exact new trailers. Do not rewrite history.
 - **Why:** A repeatable check catches new omissions. Recovered comparisons improve the current document; missing contemporaneous fields and original trailer errors remain disclosed historical limitations.
 - **Agent's role:** Participant required the audit. Codex compared the cloned README, stack tiers, work-log template and unchanged taxonomy with the application, then recorded implementation and submission gaps separately.
-- **Commits:** `d319bea`, `db111a5`.
+- **Commits:** `d319bea`, `db111a5`, `b92669b`.
 - **Looking back:** The log now follows the field structure, but historical entries without recorded alternatives are not claimed substantively compliant. Add this check at project start next time.
 
 ### D50. Preserve custom skills when generated catalogue identities disagree
