@@ -36,6 +36,9 @@ defmodule GuidesWeb.Layouts do
   attr :landing, :boolean, default: false
 
   def app(assigns) do
+    assigns =
+      assign(assigns, :can_resume, Guides.Learning.has_accepted_path?(assigns.current_scope))
+
     ~H"""
     <div
       id="guides-app"
@@ -72,6 +75,7 @@ defmodule GuidesWeb.Layouts do
               </summary>
               <div class="account-menu-content">
                 <span class="account-identity">{@current_scope.user.email}</span>
+                <.link :if={@can_resume} id="account-continue" navigate={~p"/continue"}>Continue my learning</.link>
                 <.link navigate={~p"/workspace"}>Your workspace</.link>
                 <.link navigate={~p"/users/settings"}>Account settings</.link>
                 <.link href={~p"/users/log-out"} method="delete">Log out</.link>

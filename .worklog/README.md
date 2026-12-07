@@ -593,3 +593,16 @@ This audit adds verified commit references and missing dates to existing entries
 - **Agent's role:** The participant flagged the issue during recording. Codex adjusted the shared comparison component and checked responsive rendering.
 - **Commits:** `a32c7db`.
 - **Looking back:** Comparison values deserve their own space, especially for long catalogue names.
+
+
+### D53. Separate starting a path from resuming accepted learning
+
+- **When:** day 4
+- **Area:** navigation and demo workflow
+- **Context:** Signing in changed the landing button to Continue my learning even when the account had no path. This made the first-run journey misleading.
+- **Options considered:** Change the hero label only when a path exists; keep a consistent build action and place resume in the account menu.
+- **Choice:** Keep Build my learning path on the landing page, route it to setup, and show Continue my learning in the account menu only for an owned, selected, accepted path.
+- **Why:** Account authentication is not evidence that learning has started. Resume remains available without replacing the main starting action. A scoped existence query adds a small header-render cost.
+- **Agent's role:** The participant rejected the confusing recording and specified the desired landing-to-skills flow. Codex added failing navigation tests before implementing the change and is recording the real flow again.
+- **Commits:** Pending implementation commit.
+- **Looking back:** A consistent primary action and a conditional resume action make first-time and returning states explicit.

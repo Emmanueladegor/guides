@@ -14,10 +14,10 @@
       <div class="landing-actions" data-hero-reveal>
         <.link
           id="landing-start"
-          navigate={~p"/continue"}
+          navigate={~p"/start"}
           class="landing-primary"
         >
-          {if @current_scope, do: "Continue my learning", else: "Build my learning path"}<.icon
+          Build my learning path<.icon
             name="hero-arrow-up-right"
             class="size-5"
           />
@@ -212,9 +212,9 @@ end</code></pre>
     <section class="landing-close" data-scroll-reveal>
       <h2>Your next chapter<br />starts with a step.</h2>
       <.link
-        navigate={~p"/continue"}
+        navigate={~p"/start"}
         class="landing-primary"
-      >{if @current_scope, do: "Continue your learning", else: "Create your workspace"}<.icon
+      >Build my learning path<.icon
         name="hero-arrow-up-right"
         class="size-5"
       /></.link>
@@ -227,6 +227,6 @@ end</code></pre>
       /></a>
     </footer>
   </div>
-  <.link navigate={~p"/continue"} class="floating-guide"><span class="guide-avatar">G!</span>
+  <.link navigate={~p"/start"} class="floating-guide"><span class="guide-avatar">G!</span>
   Build my learning path</.link>
 </Layouts.app>

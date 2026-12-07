@@ -7,6 +7,15 @@ defmodule Guides.Learning do
   def list_paths(%Scope{user: user}),
     do: Repo.all(from p in Path, where: p.user_id == ^user.id, order_by: [desc: p.inserted_at])
 
+  def has_accepted_path?(nil), do: false
+
+  def has_accepted_path?(%Scope{user: user}) do
+    Repo.exists?(
+      from p in Path,
+        where: p.user_id == ^user.id and p.selected and not is_nil(p.active_version)
+    )
+  end
+
   def current_path(%Scope{user: user}) do
     Repo.one(
       from p in Path,
