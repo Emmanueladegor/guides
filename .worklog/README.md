@@ -654,3 +654,15 @@ This audit adds verified commit references and missing dates to existing entries
 - **Agent's role:** The participant asked whether everything was covered. Codex compared the starter checklist, found the pending export, selected and reviewed native messages, and kept historical work-log omissions visible.
 - **Commits:** `1a6142e`.
 - **Looking back:** Export privacy-reviewed evidence during development rather than waiting for the submission audit. Never reconstruct missing historical records.
+
+### D58. Explain inferred skills at the point reviewers assess the product
+
+- **When:** day 4
+- **Area:** documentation and submission
+- **Context:** The participant requested an explanation of the Inferred label so judges understand why suggested skills do not establish expertise. They approved the corrected demo for upload.
+- **Options considered:** Leave the label unexplained; explain it only in the submission text; document its purpose and enforcement in the README with test evidence.
+- **Choice:** Add a README section distinguishing contextual suggestions, user review and proficiency, linked to the existing validator tests. Retain the approved demo as an unlisted upload and share its URL directly.
+- **Why:** Reviewers can check the rationale against code. This documents existing behavior without introducing a late product change or publishing the unlisted link in the repository.
+- **Agent's role:** The participant asked for this explanation and approved the video. Codex checked the label rendering and validator test before describing the behavior, and used the approved cut for upload.
+- **Commits:** Pending the first documentation commit.
+- **Looking back:** Keep provenance labels and proficiency separate, and explain both in the product documentation.

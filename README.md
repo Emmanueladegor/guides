@@ -32,6 +32,14 @@ Using AI tools is not evidence of AI engineering or deployment proficiency. Prop
 - **Responsive interface:** light/dark display, compact navigation, GSAP route and question transitions, Lenis scrolling and reduced-motion support. The recording uses actual application screens; video editing is not a service capability.
 - **Accounts and durable learning:** authenticated, account-scoped data; database-backed AI jobs, context-aware reuse and persisted lessons; previous paths and evidence remain accessible.
 
+## Why some skills are labelled Inferred
+
+**Inferred** means the model suggested a skill from the context of your experience, rather than something you explicitly named. For example, “I built a React site” may suggest JavaScript as a supporting skill. The label makes that assumption visible so you can keep it, remove it or correct the profile before confirming.
+
+An inferred skill is not a verified ability or a proficiency score. The validator sets its proposed level to **unknown**, even if the model returns a stronger rating. Keeping the skill does not establish how well you know it; individual levels still need your review. Unknown levels remain unconfirmed in the gap analysis, rather than being counted as covered.
+
+This matters when someone uses AI tools at work: that alone is not evidence that they can build, evaluate or deploy AI systems. Learning goals are also kept separate from existing skills. The path should reflect the goal and the reviewed profile, without treating suggestions as proof of expertise. See the [inference and goal-separation tests](test/guides/ai_journey_test.exs).
+
 ## AI setup and failure handling
 
 **AI is disabled by default.** To enable real generation, run `./scripts/start-openai` and enter the key at its hidden prompt. The launcher configures `AI_PROVIDER=openai`, `OPENAI_API_KEY` and `LLM_MODEL`. Keys are never entered into the app UI or committed. See [OpenAI setup](docs/release/openai-setup.md) for the supported model, request limits, database-wide testing allowance and environment configuration.
