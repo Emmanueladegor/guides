@@ -536,7 +536,7 @@ Entries were recorded during implementation. Field labels and commit references 
 - **Choice:** Generate evidence-linked transfer explanations and timed actions as part of each new lesson. Validate references against supplied profile names and durations against saved session minutes.
 - **Why:** Supports arbitrary goals without imposing AI/RAG topics. Structured checks prevent invented source skills and over-budget activities; semantic teaching quality still requires review. Existing saved lessons are preserved.
 - **Agent's role:** Participant selected the two extensions. Codex reviewed the starter kit and proposed integrating them into existing lessons rather than adding another workflow or automatic completion.
-- **Commits:** Resolve with `git log --grep='^Decision: D48$'`; fill hashes after implementation.
+- **Commits:** `d319bea`
 - **Looking back:** Live non-RAG testing generated source-skill connections and a 5+7+5+3-minute activity. Saved notes survived reload without completion. Generated code/prose still need review; prompts were tightened after spotting incomplete syntax and repetitive resume guidance. 226 Elixir tests and assets passed.
 ### D49. Check the starter contract and enforce log structure
 - **When:** Day 4, December 7, before adding the documentation check.
@@ -546,7 +546,7 @@ Entries were recorded during implementation. Field labels and commit references 
 - **Choice:** Normalize fields, preserve disclosed historical omissions, and check decision order, required fields, commit references and exact new trailers. Do not rewrite history.
 - **Why:** A repeatable check catches new omissions. Historical missing alternatives and trailers remain disclosed limitations that cannot honestly be repaired retroactively.
 - **Agent's role:** Participant required the audit. Codex compared the cloned README, stack tiers, work-log template and unchanged taxonomy with the application, then recorded implementation and submission gaps separately.
-- **Commits:** Resolve with `git log --grep='^Decision: D49$'`; fill hashes after implementation.
+- **Commits:** `d319bea`
 - **Looking back:** The log now follows the field structure, but historical entries without recorded alternatives are not claimed substantively compliant. Add this check at project start next time.
 
 ### D50. Preserve custom skills when generated catalogue identities disagree
@@ -557,7 +557,7 @@ Entries were recorded during implementation. Field labels and commit references 
 - **Choice:** Reject nonexistent IDs, prefer exact catalogue names, resolve explicit known aliases, and remove unrelated valid IDs from custom names.
 - **Why:** Keeps the requested subject without silently inventing taxonomy equivalence. Custom skills remain visibly distinct. This refines D42's overly broad ID-authoritative rule.
 - **Agent's role:** Codex caught the mismatch in a live non-RAG scenario requested by the participant and added a regression before correcting resolution.
-- **Commits:** Resolve with `git log --grep='^Decision: D50$'`; fill hashes after implementation.
+- **Commits:** `d319bea`
 - **Looking back:** Referential validity alone does not establish semantic identity. The new rule preserves the generated topic while still validating graph references.
 
 ## Traceability audit, December 7
