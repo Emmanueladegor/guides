@@ -640,5 +640,5 @@ This audit adds verified commit references and missing dates to existing entries
 - **Choice:** Run compilation, non-mutating formatting checks, Elixir tests, browser-hook tests, asset builds, launcher tests and decision-log validation on GitHub. Fetch full history and check the actual PR head for decision trails. Keep live OpenAI calls outside CI.
 - **Why:** Judges and contributors can inspect repeatable checks without an API key or access to the local machine. A single supported runtime keeps execution modest; cross-version and production deployment testing remain separate work.
 - **Agent's role:** The participant requested concrete improvements before submitting. Codex reviewed the AI boundary and test setup, identified the missing CI workflow, clarified unit versus integration evidence and the distinct CV intake/provider bounds, updated the completed demo status without exposing its unlisted URL, and preserved the demonstrated product behavior.
-- **Commits:** Pending the implementing commit, linked by the next normal commit.
+- **Commits:** `1fe0503`.
 - **Looking back:** Automating existing checks is a safer final change than restructuring large LiveViews immediately before submission. Add a runtime matrix and broader operational tests after the hackathon.
