@@ -8,12 +8,24 @@ defmodule GuidesWeb.JourneyLiveTest do
 
     for values <- [
           %{skills: "JS, SQL"},
-          %{level: "beginner", experience: "Built a small site"},
-          %{kind: "stack", goal: "Build an Elixir API"},
+          %{experience: "Built a small site"},
+          %{goal: "Build an Elixir API"},
           %{targets: "Elixir, Phoenix"},
           %{minutes: "20"},
           %{days: "3"}
         ] do
+      if Map.has_key?(values, :experience),
+        do:
+          view
+          |> element("button[phx-value-field=level][phx-value-choice=beginner]")
+          |> render_click()
+
+      if Map.has_key?(values, :goal),
+        do:
+          view
+          |> element("button[phx-value-field=kind][phx-value-choice=stack]")
+          |> render_click()
+
       view |> form("#journey-form", journey: values) |> render_submit()
     end
 
@@ -31,6 +43,33 @@ defmodule GuidesWeb.JourneyLiveTest do
     assert target =~ "/learn/"
     {:ok, lesson, _} = live(conn, target)
     assert has_element?(lesson, "h1", "Elixir")
+  end
+
+  test "single choices save before advancing and resume the detail question", %{
+    conn: conn,
+    user: user
+  } do
+    {:ok, view, _} = live(conn, "/start")
+    view |> form("#journey-form", journey: %{skills: "SQL"}) |> render_submit()
+
+    view
+    |> element("button[phx-value-field=level][phx-value-choice=beginner]")
+    |> render_click(%{"value" => ""})
+
+    assert has_element?(view, "#journey_experience")
+    refute has_element?(view, "button[phx-value-field=level]")
+    {:ok, resumed, _} = live(conn, "/start")
+    assert has_element?(resumed, "#journey_experience")
+    draft = Guides.Journey.get(Guides.Accounts.Scope.for_user(user))
+    assert draft.data["level"] == "beginner"
+    assert draft.data["detail"] == "experience"
+    refute has_element?(resumed, "#journey-recommendation")
+  end
+
+  test "choice events cannot skip steps or submit unsupported values", %{conn: conn} do
+    {:ok, view, _} = live(conn, "/start")
+    render_click(view, "choose", %{"field" => "days", "choice" => "3", "value" => ""})
+    assert has_element?(view, "#journey_skills")
   end
 
   test "blank skills cannot advance", %{conn: conn} do

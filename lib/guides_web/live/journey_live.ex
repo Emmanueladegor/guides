@@ -3,6 +3,7 @@ defmodule GuidesWeb.JourneyLive do
   alias Guides.{Journey, Learning, AI}
 
   @defaults %{
+    "detail" => "",
     "skills" => "",
     "experience" => "",
     "level" => "unknown",
@@ -86,22 +87,82 @@ defmodule GuidesWeb.JourneyLive do
     end
   end
 
+  def handle_event("choose", %{"field" => field, "choice" => value}, socket) do
+    allowed =
+      case {socket.assigns.stage, field} do
+        {1, "level"} -> value in ~w(unknown beginner intermediate advanced)
+        {2, "kind"} -> value in ~w(role project stack)
+        {4, "minutes"} -> value in ~w(10 20 30 60)
+        {5, "days"} -> value in ~w(2 3 5 7)
+        _ -> false
+      end
+
+    if allowed do
+      detail =
+        case field do
+          "level" -> "experience"
+          "kind" -> "goal"
+          _ -> ""
+        end
+
+      stage =
+        if field in ~w(minutes days), do: socket.assigns.stage + 1, else: socket.assigns.stage
+
+      persist(socket, %{field => value, "detail" => detail}, stage)
+    else
+      {:noreply, socket}
+    end
+  end
+
   def handle_event("save", %{"journey" => values}, socket),
     do: persist(socket, values, socket.assigns.stage)
+
+  def handle_event(
+        "next",
+        %{"journey" => values},
+        %{assigns: %{stage: 0, ai_enabled: true}} = socket
+      ) do
+    text = String.trim(values["skills"] || socket.assigns.data["skills"])
+
+    if text == "" do
+      {:noreply,
+       assign(socket, error: "Tell me about your current skills or upload your CV first.")}
+    else
+      {:noreply, saved} = persist(socket, values, 0)
+
+      if saved.assigns.saved and is_nil(saved.assigns.error) do
+        handle_event("generate_ai", %{"operation" => "discover_skills"}, saved)
+      else
+        {:noreply, saved}
+      end
+    end
+  end
+
+  def handle_event("manual", _, socket) do
+    case Journey.validate_stage(socket.assigns.data, socket.assigns.stage) do
+      :ok -> persist(socket, %{"detail" => ""}, min(socket.assigns.stage + 1, 6))
+      {:error, message} -> {:noreply, assign(socket, error: message)}
+    end
+  end
 
   def handle_event("next", %{"journey" => values}, socket) do
     data = Map.merge(socket.assigns.data, values)
 
     case Journey.validate_stage(data, socket.assigns.stage) do
-      :ok -> persist(socket, values, min(socket.assigns.stage + 1, 6))
+      :ok -> persist(socket, Map.put(values, "detail", ""), min(socket.assigns.stage + 1, 6))
       {:error, message} -> {:noreply, socket |> assign(data: data, error: message) |> put_form()}
     end
   end
 
-  def handle_event("back", _, socket), do: persist(socket, %{}, max(0, socket.assigns.stage - 1))
+  def handle_event("back", _, %{assigns: %{stage: stage, data: %{"detail" => detail}}} = socket)
+      when stage in [1, 2] and detail != "",
+      do: persist(socket, %{"detail" => ""}, stage)
+
+  def handle_event("back", _, socket),
+    do: persist(socket, %{"detail" => ""}, max(0, socket.assigns.stage - 1))
 
   def handle_event("edit", %{"stage" => stage}, socket) when stage in ~w(0 1 2 3 4 5),
-    do: persist(socket, %{}, String.to_integer(stage))
+    do: persist(socket, %{"detail" => ""}, String.to_integer(stage))
 
   def handle_event("close", _, socket), do: {:noreply, assign(socket, closed: true)}
   def handle_event("open", _, socket), do: {:noreply, assign(socket, closed: false)}

@@ -41,7 +41,7 @@ export default {
     const button = this.el.querySelector("[data-app-motion]")
     if (button) { button.setAttribute("aria-pressed", String(reduced)); button.textContent = reduced ? "Motion reduced" : "Reduce motion" }
     window.dispatchEvent(new CustomEvent("guides-motion-change", {detail: {reduced}}))
-    if (!reduced) {
+    if (!reduced && !this.el.querySelector("#guided-journey")) {
       this.lenis = new Lenis({autoRaf: false, duration: .7, anchors: true, prevent: node => !!node.closest("textarea, pre, [data-lenis-prevent]")})
       this.tick = seconds => this.lenis?.raf(seconds * 1000)
       this.lenis.on("scroll", ScrollTrigger.update)
@@ -53,7 +53,7 @@ export default {
     this.lenis?.off("scroll", ScrollTrigger.update)
     this.lenis?.destroy(); this.lenis = null
   },
-  updated() { this.applyTheme(); const b = this.el.querySelector("[data-app-motion]"); const r = this.reduced || this.motionQuery.matches; if (b) { b.setAttribute("aria-pressed", String(r)); b.textContent = r ? "Motion reduced" : "Reduce motion" } },
+  updated() { if (this.el.querySelector("#guided-journey") && this.lenis) this.stopScroll(); this.applyTheme(); const b = this.el.querySelector("[data-app-motion]"); const r = this.reduced || this.motionQuery.matches; if (b) { b.setAttribute("aria-pressed", String(r)); b.textContent = r ? "Motion reduced" : "Reduce motion" } },
   destroyed() {
     this.stopScroll()
     window.removeEventListener("guides-lesson-navigation", this.onLessonNavigation)

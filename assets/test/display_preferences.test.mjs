@@ -20,3 +20,11 @@ test('system reduced motion works without an on-screen motion button',()=>{
   instance.stopScroll()
   assert.equal(instance.lenis,null)
 })
+
+test('setup keeps native document scrolling even when motion is enabled',()=>{
+ globalThis.window={dispatchEvent(){}}
+ globalThis.CustomEvent=class {}
+ const instance={...hook,motionQuery:{matches:false},reduced:false,el:{querySelector:s=>s==='#guided-journey'?{}:null}}
+ instance.applyMotion()
+ assert.equal(instance.lenis,null)
+})

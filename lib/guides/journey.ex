@@ -13,7 +13,7 @@ defmodule Guides.Journey do
     Accounts.Scope
   }
 
-  @keys ~w(skills experience level kind goal targets minutes days)
+  @keys ~w(skills experience level kind goal targets minutes days detail)
   @aliases %{
     "js" => "JavaScript",
     "ts" => "TypeScript",

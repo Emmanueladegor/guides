@@ -5,13 +5,26 @@ const source = (await readFile(new URL('../js/journey_motion.js', import.meta.ur
 const {default: hook} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
 test('saving clears only when a persisted version arrives and stage changes reveal the next question',()=>{
   let cleared=0, revealed=0
-  const h={...hook,version:'1',stage:'0',el:{dataset:{version:'1',stage:'0'},classList:{remove:()=>cleared++}},reveal:()=>revealed++}
+  const h={...hook,version:'1',stage:'0',el:{dataset:{version:'1',stage:'0'},classList:{remove:()=>cleared++}},reveal:()=>revealed++,startPrompts:()=>{}}
   h.updated(); assert.equal(cleared,0)
   h.el.dataset.version='2';h.updated();assert.equal(cleared,1);assert.equal(revealed,0)
   h.el.dataset.stage='1';h.updated();assert.equal(revealed,1)
 })
 test('reduced motion skips tween but still focuses the new question',()=>{
  let focused=0,reverted=0
- const h={...hook,preference:{matches:true},animation:{revert:()=>reverted++},el:{querySelector:()=>({querySelector:()=>({focus:()=>focused++})})}}
+ globalThis.window={scrollY:200,scrollTo:()=>{}}
+ const h={...hook,reduced:()=>true,preference:{matches:true},animation:{revert:()=>reverted++},el:{getBoundingClientRect:()=>({top:20}),querySelector:()=>({querySelector:()=>({focus:()=>focused++})})}}
  h.reveal(true); assert.equal(focused,1);assert.equal(reverted,1)
+})
+
+test('typing suggestions never overwrite an answer, and reduced motion uses a static example',()=>{
+ const input={dataset:{typingPrompts:'First example|Second example'},value:'My own answer',placeholder:'',isConnected:true}
+ globalThis.document={activeElement:null}
+ const h={...hook,reduced:()=>false,el:{querySelector:()=>input,classList:{toggle(){}}}}
+ h.startPrompts();clearTimeout(h.promptTimer)
+ assert.equal(input.value,'My own answer')
+ assert.equal(input.placeholder,'First example')
+ h.reduced=()=>true;h.startPrompts()
+ assert.equal(input.placeholder,'First example')
+ assert.equal(input.value,'My own answer')
 })

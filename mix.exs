@@ -4,7 +4,7 @@ defmodule Guides.MixProject do
   def project do
     [
       app: :guides,
-      version: "0.20.0",
+      version: "0.21.0",
       elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
@@ -91,10 +91,10 @@ defmodule Guides.MixProject do
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["compile", "tailwind guides", "esbuild guides"],
+      "assets.build": ["compile", "tailwind guides", "esbuild guides js/pdf.worker.js"],
       "assets.deploy": [
         "tailwind guides --minify",
-        "esbuild guides --minify",
+        "esbuild guides js/pdf.worker.js --minify",
         "phx.digest"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]

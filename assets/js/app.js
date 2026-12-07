@@ -23,6 +23,7 @@ import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/guides"
+import CVImport from "./cv_import"
 import JourneyMotion from "./journey_motion"
 import LandingMotion from "./landing_motion"
 import StudyFlow from "./study_flow"
@@ -38,7 +39,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, JourneyMotion, LandingMotion, StudyFlow, WorkspaceNavigation, AuthMotion, LearningMotion, DisplayPreferences, LessonPosition, ConversationThread, SavedForm: {
+  hooks: {...colocatedHooks, CVImport, JourneyMotion, LandingMotion, StudyFlow, WorkspaceNavigation, AuthMotion, LearningMotion, DisplayPreferences, LessonPosition, ConversationThread, SavedForm: {
     mounted() { this.handleEvent("reset-saved-form", ({id}) => { if (id === this.el.id) this.el.reset() }) }
   }},
 })
