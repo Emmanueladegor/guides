@@ -1,38 +1,36 @@
-# Three-minute submission recording
+# Submission demo: 2 minutes 55 seconds
 
-Record real on-screen behavior with synthetic learner data. Use the configured personal API key privately. Never show credentials, client data, development mailbox tokens or private contact information. Keep the complete video within three minutes.
+The local review edit uses real browser recordings and real model results. It includes a separate, labelled missing-key test. Playback runs at normal speed; cuts remove waiting and switch between the typed, CV and failure examples. Narration uses a male HeyGen voice and the edit uses Remotion. The review export is 1920×1080, from 1600×900 screen captures. It is not native 4K.
 
-## 0:00 to 0:25: Starting point
+The video is awaiting participant review. Add the approved YouTube, Vimeo or Loom URL to the submission form after upload. A hosted application is not claimed here.
 
-Show the confirmed profile: current skills, proficiency, experience and goal. Briefly show an AI discovery result and correct a removable skill chip. Explain that confirmed skills and inferred suggestions remain distinct.
+| Time | On-screen capability | Evidence |
+| --- | --- | --- |
+| 0:00–0:10 | Opening | Landing page, Build my learning path, sign-in |
+| 0:10–0:26 | 1. Skill profile | Typed background, AI suggestions and review |
+| 0:26–0:44 | 1. Skill profile: CV extension | PDF import, processing and removable proposed skills |
+| 0:44–0:58 | 1. Skill profile | Experience and goal for a booking API |
+| 0:58–1:18 | 2. Gap analysis | Goal-specific recommendations, current and required levels |
+| 1:18–1:58 | 3. Learning path | Pace, acceptance, effort estimates, transfer explanation, twenty-minute activity, saved practice and quiz feedback |
+| 1:58–2:09 | 4. Progress check | Self-reported completion and next step |
+| 2:09–2:25 | 4. Progress check: path revision | Edit criteria, review, accept, then show completion reset for the changed step |
+| 2:25–2:36 | 5. Agent feature | Actual generated teaching content and generation state |
+| 2:36–2:45 | 5. Agent feature: failure | Separate missing-key test, retained answer and manual review route |
+| 2:45–2:55 | Closing | Earlier completion and saved exercise retained in history |
 
-## 0:25 to 0:55: Explain the gaps
+## Truthfulness and privacy
 
-Show a role or project goal and its AI proposal. On the comparison, point to a starter graph skill ID, current level, required level and the explanation. Custom entries are labelled. Do not imply that a missing profile entry proves someone lacks the skill.
+- The CV route is a separate optional-input example, not the origin of the typed booking-API profile.
+- The participant explicitly allowed processing their CV for this test. The PDF itself and private contact details are not displayed in the demo or committed to Git.
+- PDF text extraction happens in the browser. Email addresses and phone numbers are filtered from text sent for AI extraction; this is not a promise to remove every possible personal identifier.
+- Skill suggestions, path proposals and lessons use actual provider responses. Subsequent visits can reuse persisted results.
+- Completion is self-reported. Exercises are saved, not AI-graded. Knowledge-check feedback is distinct from completion.
+- The path revision demonstration uses a disposable test account. Changing a completed step's criteria reopened that step: progress changed from 1 of 4 to 0 of 4 while its previous work remained in history.
+- The failure demonstration uses an isolated environment without an API key. It does not alter the working learner environment or substitute fabricated model output.
+- No video has been uploaded as part of this preparation. Review the local export before publishing.
 
-## 0:55 to 1:25: Turn it into a path
+## Release checks
 
-Show ordered steps, approximate practice minutes, study pace and completion criteria. Accept the proposal explicitly. Open the saved AI-generated lesson and show a useful explanation or exercise tied to the goal. Videos are supplementary and can be omitted from the recording.
+On December 7: `mix precommit` passed 229 tests; JavaScript tests passed 25 tests; `mix assets.build` succeeded. Decision-log validation retains the explicitly disclosed historical trailer exceptions without rewriting history.
 
-## 1:25 to 2:00: Show evidence and progress
-
-Save a fictional practice answer, attempt the knowledge check and explicitly mark a step complete. Open Progress and reload. Show Done, the next focused session and the portable report. Clarify that completion is self-reported and quiz grading is separate.
-
-## 2:00 to 2:25: Change the path
-
-Use a prepared QA path with one completed step. Edit its completion criterion, review the draft, then accept. Show that changed criteria need fresh completion while earlier work stays in history. Do not skip the acceptance action.
-
-## 2:25 to 2:50: Show failure recovery
-
-Record a controlled failure on a separate QA environment with an intentionally invalid or missing test credential, never by changing the live learner environment. Label this clearly as a failure test. Show the configuration/authentication message and retained answer, then show recovery with the valid configuration or previously saved learning. Do not present a fake provider response as live AI output.
-
-## 2:50 to 3:00: Engineering evidence
-
-Show the repository's stack description and one short decision-log entry explaining a tested correction, such as provider exception recovery. State that core learning, persistence and AI orchestration run in Elixir/Phoenix, with Oban for durable jobs.
-
-## Before recording
-
-- Complete the end-to-end guide in `docs/qa/2026-12-07-end-to-end.md`.
-- Prepare the QA revision and failure scenes without touching the learner account.
-- Sanitize exported agent logs: remove secrets, local machine paths, personal emails and account IDs. Keep genuine configuration and Git history.
-- Check the current official submission form and deadline. The organizer's relaxed work-log cap is recorded as participant-supplied clarification, not independently verified Slack access.
+Keep the final export under three minutes. Check the uploaded version's playback, legibility and link access before submitting. The code, work log and agent configuration remain accessible in the public repository.

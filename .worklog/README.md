@@ -618,3 +618,15 @@ This audit adds verified commit references and missing dates to existing entries
 - **Agent's role:** The participant identified the visual bug and emphasized an LLM doing real work. Codex reproduced the flicker, wrote a failing persistence-event test, and separated real model operations from manual progress, saved questions and curated media in the README.
 - **Commits:** `4d703a7`.
 - **Looking back:** Save feedback belongs to the persistence lifecycle, not the question animation lifecycle. Keep explicit errors and reduced-motion support as the interface evolves.
+
+### D55. Show CV import and revision consequences within the submission demo
+
+- **When:** day 4
+- **Area:** submission evidence and release
+- **Context:** The participant requested CV upload and path revision in the final demo, labels for all five core capabilities, and the submission code on main. The video must remain under three minutes and be reviewed before upload.
+- **Options considered:** Add scenes to the existing cut and exceed the limit; accelerate playback; rewrite the narration and replace redundant footage while preserving normal playback.
+- **Choice:** A 2:55 Remotion edit with simple capability headings, a separate CV example, and a real revision that reopens a completed step while preserving history. Keep the missing-key test explicit. Fast-forward main to retain implementation history.
+- **Why:** The evidence covers both extensions and failure behavior without claiming unseen functionality. Shortening repeated scenes preserves readable interactions, though the video cannot show every setting. Full HD export uses existing 900p captures, not a claimed native 4K recording.
+- **Agent's role:** The participant insisted on smooth pacing, visible core capabilities, CV and revision evidence, and review before publication. Codex recorded the new interactions, tested the revision outcome, regenerated the narration and prepared the release checks and coverage table, and corrected the README CV text limit to match the existing 100 KB implementation.
+- **Commits:** Pending this documentation commit; its hash will be linked in the next normal commit.
+- **Looking back:** Keep the review gate and truthful test disclosures. With more time, capture native 1080p source footage and provide a separate longer tutorial rather than overloading the submission video.

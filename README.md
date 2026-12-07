@@ -22,7 +22,7 @@ Using AI tools is not evidence of AI engineering or deployment proficiency. Prop
 
 - **Transferable-skills explanations:** generated lessons connect confirmed existing skills to new concepts and explain what still needs learning. Source-skill references are validated.
 - **Short activities and resuming after a missed day:** activities use the saved session length, defaulting to 20 minutes. Timed actions add up to the timebox and include a stopping point and return instruction. Saved work survives missed days; estimates are effort guidance, not calendar deadlines or promises of mastery.
-- **Optional CV input:** text PDF/TXT extraction runs in the browser. The source file is not uploaded. Email addresses, phone numbers and URLs are filtered before extracted text is sent for AI skill discovery, with server-side filtering too. Maximum 2 MB, 10 pages and 16,000 UTF-8 bytes; oversized, scanned, encrypted and unsupported files receive an error. Review and edit proposed skill chips before confirming.
+- **Optional CV input:** text PDF/TXT extraction runs in the browser. The source file is not uploaded. Email addresses, phone numbers and URLs are filtered before extracted text is sent for AI skill discovery, with server-side filtering too. Maximum 2 MB, 10 pages and 100,000 UTF-8 bytes; oversized, scanned, encrypted and unsupported files receive an error. Review and edit proposed skill chips before confirming.
 - **Saved setup and navigation:** autosave, a stable saving spinner, confirmed saved state, explicit save/disconnection errors, retained answers when going back, and completed setup markers. Saved status follows a server acknowledgement of the latest field values.
 - **Visible skill comparisons and route maps:** current and required levels, gap labels, confirmed foundation, completed checks, current step, upcoming steps and a goal flag. The map updates with completion and reopening.
 - **Practice history and feedback:** save exercises, questions and quiz attempts; filter saved work and restore an exercise as a new draft. Submitted quiz choices show red crosses or green checks with explanations. Scores do not automatically complete lessons.
@@ -98,5 +98,6 @@ Automated provider tests use controlled fixtures; they do not claim to be live n
 
 - [Historical development notes](docs/release/development-history.md)
 - [Starter-kit audit](docs/release/starter-kit-audit-2026-12-07.md)
+- [Demo coverage and review status](docs/release/demo-script.md)
 
-Work is delivered in normal commits on `feat/learning-workspace`; history is not squashed or rewritten. Never include secrets, personal account identities or unsanitized agent logs in submission artifacts.
+The submission code is delivered on `main`, preserving the implementation commits and decision trailers without squashing or rewriting history. Never include secrets, personal account identities or unsanitized agent logs in submission artifacts.
