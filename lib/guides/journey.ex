@@ -160,7 +160,7 @@ defmodule Guides.Journey do
         known =
           if String.downcase(String.trim(data["skills"])) == "just starting",
             do: [],
-            else: skills(data["skills"], data["level"])
+            else: skills(data["skills"])
 
         profile = Profiles.get(scope)
 
@@ -227,7 +227,12 @@ defmodule Guides.Journey do
   def ai_context(data, "plan_path"),
     do: %{
       "text" =>
-        Jason.encode!(Map.take(data, ~w(skills experience level kind goal targets minutes days)))
+        Jason.encode!(
+          data
+          |> Map.take(~w(skills experience kind goal targets minutes days))
+          |> Map.put("experience_familiarity", data["level"])
+          |> Map.put("skill_profile", skills(data["skills"] || ""))
+        )
     }
 
   def apply_ai(scope, id, expected) do

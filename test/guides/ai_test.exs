@@ -52,10 +52,10 @@ defmodule Guides.AITest do
   test "explicit rediscovery replaces an obsolete prompt result", %{scope: scope} do
     context = %{"text" => "Built React and Supabase ecommerce"}
     {:ok, old} = AI.request(scope, "discover_skills", context, "old")
-    old |> Ecto.Changeset.change(status: "ready", prompt_version: "2") |> Guides.Repo.update!()
+    old |> Ecto.Changeset.change(status: "ready", prompt_version: "3") |> Guides.Repo.update!()
     {:ok, fresh} = AI.generate_cached(scope, "discover_skills", context)
     refute fresh.id == old.id
-    assert fresh.prompt_version == "3"
+    assert fresh.prompt_version == "4"
     {:ok, cached} = AI.generate_cached(scope, "discover_skills", context)
     assert cached.id == fresh.id
   end

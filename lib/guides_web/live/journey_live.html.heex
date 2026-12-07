@@ -223,7 +223,7 @@
                 {if @data["detail"] == "experience",
                   do: "Think of a project, work task or first tutorial. What did you do?",
                   else:
-                    "Choose what feels closest. Selecting an answer saves it and moves you forward."}
+                    "Choose what feels closest to your overall experience. This does not rate every skill in your CV."}
               </p>
               <div :if={@data["detail"] != "experience"} class="journey-choices">
                 <button
@@ -543,7 +543,9 @@
             <button phx-click="edit" phx-value-stage="2" class="journey-back">Adjust my goal</button>
           </div>
           <div :if={@stage == 6} id="journey-review">
-            <h1 tabindex="-1">Does this sound like you?</h1><p>
+            <h1 tabindex="-1">Does this sound like you?</h1><p class="fine-print">
+              Individual skill levels remain unconfirmed. Review them in your profile when you can assess each one.
+            </p><p>
               Confirm your answers before we put the practice path together.
             </p>
             <dl class="journey-review">
@@ -553,7 +555,7 @@
                 </dd><button phx-click="edit" phx-value-stage="0">Change skills</button>
               </div>
               <div>
-                <dt>Experience · {@data["level"]}</dt><dd>{@data["experience"]}</dd><button
+                <dt>Overall experience · {@data["level"]}</dt><dd>{@data["experience"]}</dd><button
                   phx-click="edit"
                   phx-value-stage="1"
                 >Change experience</button>

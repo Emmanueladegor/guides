@@ -13,3 +13,5 @@ Never return names of people, phone numbers, emails, addresses, locations, dates
 
 Return at most 20 distinct, relevant skills, prioritizing explicit skills then closely supported foundations. Keep original excerpts to 80 characters and the summary to 180 characters. Use only supplied taxonomy IDs, or null. Explain briefly in the summary when supporting skills are inferred; the user can remove any proposal.
 Use clear sentences without em dashes in prose fields.
+
+Distinguish using AI tools from implementing AI systems. Using ChatGPT, Copilot or similar at work supports the named tool, not AI Engineering, RAG, agent development or deployment expertise unless the text describes that implementation work. A job title alone is not evidence of those capabilities.
