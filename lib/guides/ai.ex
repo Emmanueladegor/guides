@@ -74,6 +74,7 @@ defmodule Guides.AI do
     Repo.one(
       from r in AgentRequest,
         where: r.user_id == ^user.id and r.operation == ^operation and r.context == ^context,
+        where: r.operation != "discover_skills" or r.prompt_version == "3",
         order_by: [desc: r.inserted_at, desc: r.id],
         limit: 1
     )
@@ -81,10 +82,6 @@ defmodule Guides.AI do
 
   def generate_cached(scope, operation, context) do
     case latest(scope, operation, context) do
-      %{status: "ready", prompt_version: version}
-      when operation == "discover_skills" and version != "3" ->
-        request(scope, operation, context, Ecto.UUID.generate())
-
       %{status: status} = request when status in ["ready", "queued", "running"] ->
         {:ok, request}
 

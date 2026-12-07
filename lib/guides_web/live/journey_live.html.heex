@@ -11,6 +11,22 @@
       aria-label="Build your learning path"
     >
       <header class="journey-header">
+        <button
+          :if={@stage > 0 || @data["detail"] == "review" || @ai_request}
+          id="journey-back"
+          type="button"
+          phx-click={if @stage == 0, do: "edit_skill_input", else: "back"}
+          class="journey-header-back"
+          aria-label={
+            if @stage == 0, do: "Back to my experience", else: "Back to previous question"
+          }
+        ><.icon name="hero-arrow-left" class="size-5" /> Back</button>
+        <.link
+          :if={@stage == 0 && @data["detail"] != "review" && !@ai_request}
+          id="journey-home"
+          navigate={~p"/"}
+          class="journey-header-back"
+        ><.icon name="hero-arrow-left" class="size-5" /> Home</.link>
         <div class="journey-stages" aria-label="Setup progress">
           <span class={@stage < 2 && "current"}>Skills</span><.icon
             name="hero-chevron-right"

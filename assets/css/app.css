@@ -555,3 +555,10 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 @media(max-width:720px){.journey-map .desktop-journey-map{display:none}.journey-map .mobile-journey-map{display:block;height:auto;max-height:64px;margin:4px 0 14px}.journey-map .map-node text{font-size:13px}}
 
 #journey-panel .thinking-dots i{animation:none}
+
+/* Keep journey navigation visible above long CV and skill reviews. */
+.journey-header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:auto 1fr auto;gap:16px;background:var(--g-surface);box-shadow:0 5px 20px rgb(34 16 52 / .04)}
+.journey-header .journey-stages{justify-self:center}
+.journey-header-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--g-soft);color:var(--g-ink);font-weight:600;cursor:pointer;box-shadow:0 3px 12px rgb(34 16 52 / .05)}
+.journey-header-back:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:480px){.journey-header{gap:6px;padding:10px 16px}.journey-header .journey-stages{grid-row:2;grid-column:1 / -1;font-size:12px}.journey-header .journey-close{grid-column:3;grid-row:1}}

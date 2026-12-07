@@ -10,6 +10,31 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
     :ok
   end
 
+  test "header back arrow returns from pending and failed extraction without extra calls", %{
+    conn: conn,
+    user: user
+  } do
+    {:ok, view, _} = live(conn, "/start")
+    assert has_element?(view, "#journey-home")
+    view |> form("#journey-form", journey: %{skills: "I built a React site"}) |> render_submit()
+    assert has_element?(view, "#journey-back .hero-arrow-left")
+    scope = Guides.Accounts.Scope.for_user(user)
+    [request] = Guides.AI.list_requests(scope)
+    view |> element("#journey-back") |> render_click()
+    assert has_element?(view, "#journey-form")
+    assert Guides.Journey.get(scope).data["skills"] == "I built a React site"
+
+    request
+    |> Ecto.Changeset.change(status: "failed", error_category: "invalid_output")
+    |> Guides.Repo.update!()
+
+    {:ok, failed, _} = live(conn, "/start")
+    assert has_element?(failed, "#journey-back")
+    failed |> element("#journey-back") |> render_click()
+    assert has_element?(failed, "#journey-form")
+    assert length(Guides.AI.list_requests(scope)) == 1
+  end
+
   test "inferred chips are labelled after reload and remain removable", %{conn: conn, user: user} do
     scope = Guides.Accounts.Scope.for_user(user)
 
@@ -27,6 +52,7 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
 
     {:ok, view, _} = live(conn, "/start")
     assert has_element?(view, ".skill-chip[data-flip-id=JavaScript]", "Inferred")
+    assert has_element?(view, "#journey-back")
     view |> element("button[aria-label='Remove JavaScript']") |> render_click()
     refute has_element?(view, "button[aria-label='Remove JavaScript']")
     assert Guides.AI.list_requests(scope) == []
@@ -106,7 +132,7 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
     view |> form("#journey-form", journey: %{skills: "SQL, Python"}) |> render_change()
     view |> element("button[phx-click=review_manual]") |> render_click()
     view |> element("#confirm-skills") |> render_click()
-    view |> element("button[phx-click=back]") |> render_click()
+    view |> element("#journey-back") |> render_click()
     assert has_element?(view, "#skill-review")
     assert has_element?(view, "button[aria-label='Remove Python']")
     assert Guides.AI.list_requests(Guides.Accounts.Scope.for_user(user)) == []
