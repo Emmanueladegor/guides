@@ -2,7 +2,7 @@
 
 The local review edit uses real browser recordings and real model results. It includes a separate, labelled missing-key test. Playback runs at normal speed; cuts remove waiting and switch between the typed, CV and failure examples. Narration uses a male HeyGen voice and the edit uses Remotion. The review export is 1920×1080, from 1600×900 screen captures. It is not native 4K.
 
-The participant approved the 2:55 v6 edit, and it was uploaded to YouTube as Unlisted. After identifying two editing discontinuities, a v7 cut restores chronological setup footage and is pending review before a new upload. Both retain the same length and five capability sections. The unlisted URL is shared directly, not published in this repository. A hosted application is not claimed here.
+The participant approved the corrected 2:55 v7 edit, which restores chronological setup footage. It has been uploaded to YouTube as Unlisted, with HD processing complete and no issues reported by the upload checks. All five capability sections remain present. Use the new link shared directly with the participant; it is not published in this repository. A hosted application is not claimed here.
 
 | Time | On-screen capability | Evidence |
 | --- | --- | --- |

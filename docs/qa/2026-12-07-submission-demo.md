@@ -20,4 +20,4 @@ This confirms that changed criteria require fresh completion. It does not claim 
 - `python3 scripts/check_worklog.py`: 55 structured decisions; historical trailer exceptions remain disclosed.
 - Remotion TypeScript check passed before export.
 
-The screen recording uses normal-speed footage, simple core-capability labels and a separate missing-key test. The target export is 2:55 at 1920×1080. The participant must review the local video before upload. The repository does not contain the video, private CV or test credentials.
+The screen recording uses normal-speed footage, simple core-capability labels and a separate missing-key test. The target export is 2:55 at 1920×1080. The participant reviewed and approved the corrected v7 cut. It has been uploaded as Unlisted with HD processing complete and no issues reported by YouTube. The repository does not contain the video, private CV or test credentials.

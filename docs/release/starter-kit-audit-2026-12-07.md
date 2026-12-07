@@ -37,7 +37,7 @@ The live lesson also exposed imperfect prose and a syntax-incomplete code exampl
 
 ## Final submission update
 
-The checklist above records the earlier audit state. The implementation is now on public `main`. The approved 2:55 demo was uploaded as unlisted; its URL is shared directly, not published in this repository. A later transition-edit correction is under review and will need a fresh upload if accepted. All five capability sections, CV import, path revision and the controlled missing-key case remain in the cut.
+The checklist above records the earlier audit state. The implementation is now on public `main`. The approved 2:55 demo was uploaded as unlisted; its URL is shared directly, not published in this repository. The participant also approved the corrected v7 edit; it has now been uploaded as Unlisted, with HD processing complete and no issues reported by YouTube. All five capability sections, CV import, path revision and the controlled missing-key case remain in the cut.
 
 GitHub Actions run 47869658522 passed compilation, formatting, 229 Elixir tests, 25 browser-hook tests, the launcher test, asset build and decision-history validation. Automated provider tests use controlled responses; live API evidence is separate.
 

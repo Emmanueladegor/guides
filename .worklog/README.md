@@ -664,5 +664,5 @@ This audit adds verified commit references and missing dates to existing entries
 - **Choice:** Add a README section distinguishing contextual suggestions, user review and proficiency, linked to the existing validator tests. Retain the approved demo as an unlisted upload and share its URL directly.
 - **Why:** Reviewers can check the rationale against code. This documents existing behavior without introducing a late product change or publishing the unlisted link in the repository.
 - **Agent's role:** The participant asked for this explanation and approved the video. Codex checked the label rendering and validator test before describing the behavior, and used the approved cut for upload.
-- **Commits:** Pending the first documentation commit.
+- **Commits:** `497bfc1`.
 - **Looking back:** Keep provenance labels and proficiency separate, and explain both in the product documentation.
