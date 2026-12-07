@@ -50,24 +50,26 @@ defmodule GuidesWeb.JourneyLive do
       when is_binary(text) and byte_size(text) <= 100_000 do
     clean = Guides.AI.SkillInput.redact(text)
 
-    if byte_size(clean) <= 16_000 and String.trim(clean) != "" do
+    if byte_size(clean) <= 100_000 and String.trim(clean) != "" do
       {:noreply, saved} =
         persist(socket, %{"source_text" => clean, "review_skills" => "", "detail" => ""}, 0)
 
-      if saved.assigns.error,
-        do: {:noreply, saved},
-        else: handle_event("generate_ai", %{"operation" => "discover_skills"}, saved)
+      {:noreply, result} =
+        if saved.assigns.error,
+          do: {:noreply, saved},
+          else: handle_event("generate_ai", %{"operation" => "discover_skills"}, saved)
+
+      {:reply, %{error: result.assigns.error}, result}
     else
-      {:noreply,
-       assign(socket,
-         error:
-           "This CV is too long to read in one go. Upload a shorter version with your skills and recent experience."
-       )}
+      error = "Choose a readable CV with up to 100 KB of extracted text, or paste your skills."
+      {:reply, %{error: error}, assign(socket, error: error)}
     end
   end
 
-  def handle_event("import_cv", _, socket),
-    do: {:noreply, assign(socket, error: "Choose a readable CV while on the skills step.")}
+  def handle_event("import_cv", _, socket) do
+    error = "Choose a readable CV while on the skills step, with up to 100 KB of extracted text."
+    {:reply, %{error: error}, assign(socket, error: error)}
+  end
 
   def handle_event("remove_skill", %{"name" => name}, %{assigns: %{stage: 0}} = socket) do
     names = review_names(socket) |> Enum.reject(&(&1 == name))

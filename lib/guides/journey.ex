@@ -35,7 +35,7 @@ defmodule Guides.Journey do
                  is_binary(value) and
                    case key do
                      "source_text" ->
-                       byte_size(value) <= 16_000
+                       byte_size(value) <= 100_000
 
                      key when key in ["skills", "review_skills", "inferred_skills"] ->
                        String.length(value) <= 2_500

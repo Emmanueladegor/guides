@@ -239,6 +239,17 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
     assert length(Guides.AI.list_requests(scope)) == 1
   end
 
+  test "CV text beyond sixteen kilobytes retains the final skills section", %{
+    conn: conn,
+    user: user
+  } do
+    {:ok, view, _} = live(conn, "/start")
+    text = String.duplicate("Delivered reporting dashboards. ", 700) <> " Final skills: SQL"
+    render_hook(view, "import_cv", %{"text" => text})
+    [request] = Guides.AI.list_requests(Guides.Accounts.Scope.for_user(user))
+    assert request.context["text"] == text
+  end
+
   test "back returns to confirmed editable chips without another AI call", %{
     conn: conn,
     user: user

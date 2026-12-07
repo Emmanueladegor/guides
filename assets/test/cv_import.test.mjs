@@ -23,3 +23,11 @@ test('upload sends the complete extracted text once without copying it into a sk
  assert.equal(calls.length,1);assert.equal(calls[0].event,'import_cv');assert.equal(calls[0].data.text,text)
  assert.equal(input.disabled,false);h.destroyed()
 })
+
+test('server rejection replaces the pending CV status',async()=>{
+ const input={files:[{name:'cv.txt',size:10,text:async()=> 'SQL work'}],addEventListener(){},removeEventListener(){}}
+ const status={textContent:''}
+ const h={...hook,el:{isConnected:true,querySelector:s=>s==='input'?input:status},pushEvent:(event,data,reply)=>reply({error:'Choose a shorter CV.'})}
+ h.mounted();await h.onFile()
+ assert.equal(status.textContent,'Choose a shorter CV.')
+})

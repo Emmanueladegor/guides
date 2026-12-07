@@ -569,3 +569,15 @@ This audit adds verified commit references and missing dates to existing entries
 - Older entries originally used narrative bullets and omitted explicit options, area, agent-role or retrospective fields. They now use the required field labels, with unrecorded details identified. Treat those as documentation gaps, not proof that alternatives were weighed. Do not invent historical deliberation to complete a template.
 - Future decisions must use the full supplied template, be logged with or before their first implementation, and have one exact `Decision: Dn` trailer per decision on every implementing commit. Commit hashes can be filled in by a subsequent documentation commit.
 - Audit method: read full commit bodies, map each decision to tagged commits, and inspect the work-log file history. The D27 exception was confirmed directly in its original commit.
+
+### D51. Align CV upload limits and acknowledge rejected imports
+
+- **When:** day 4
+- **Area:** input validation and failure feedback
+- **Context:** Recording rehearsal rejected an ordinary four-page PDF because its extracted text exceeded the server's 16 KB limit while the browser allowed 100 KB. The pending message remained after rejection.
+- **Options considered:** Keep the smaller limit and require shortened CVs; truncate documents and risk losing later skills; accept the complete bounded extraction consistently.
+- **Choice:** Allow up to 100 KB for CV draft text and skill discovery, retain 20 KB for other AI operations, and return an explicit import acknowledgement to the browser.
+- **Why:** Preserve later experience sections within the existing browser bound. Larger CVs cost more input tokens; request budgeting and document limits still apply.
+- **Agent's role:** The participant requested a real CV rehearsal and clean screen recording. The agent reproduced both failures before changing validation and status handling. The private CV remains outside git and public footage.
+- **Commits:** Fill after the implementation commit; locate using `git log --grep='^Decision: D51$'`.
+- **Looking back:** Aligning boundary limits is preferable to silent truncation. Regression tests use synthetic text, not the participant's CV.

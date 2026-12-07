@@ -41,7 +41,9 @@ export default {
         if (!this.el.isConnected) return
         if (new TextEncoder().encode(text).length > 100000) throw new Error("Choose a shorter CV with your recent experience and skills.")
         this.status.textContent = "Finding the skills in your experience…"
-        this.pushEvent("import_cv", {text})
+        this.pushEvent("import_cv", {text}, reply => {
+          if (this.el.isConnected) this.status.textContent = reply?.error || "CV received. Your skills will appear when the analysis finishes."
+        })
       } catch (error) {
         this.status.textContent = error.message?.startsWith("Choose") || error.message?.startsWith("Please") || error.message?.startsWith("I couldn’t") ? error.message : "This PDF couldn’t be read. Try an unlocked text PDF, or paste your experience."
       } finally { this.input.disabled = false; this.input.value = "" }

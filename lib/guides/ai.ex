@@ -5,7 +5,9 @@ defmodule Guides.AI do
   alias Guides.AI.{AgentRequest, GenerateWorker}
 
   def request(%Scope{user: user}, operation, %{"text" => text} = context, key)
-      when is_binary(text) and byte_size(text) <= 20_000 and is_binary(key) do
+      when is_binary(text) and is_binary(key) and
+             (byte_size(text) <= 20_000 or
+                (operation == "discover_skills" and byte_size(text) <= 100_000)) do
     Repo.transaction(fn ->
       Repo.one!(from u in Guides.Accounts.User, where: u.id == ^user.id, lock: "FOR UPDATE")
       existing = Repo.get_by(AgentRequest, user_id: user.id, idempotency_key: key)
