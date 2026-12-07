@@ -10,7 +10,15 @@ defmodule Guides.AI.Validator do
       {:ok,
        data
        |> Map.take(["question", "skills"])
-       |> Map.put("skills", Enum.reject(skills, &goal_only?(&1, context)))}
+       |> Map.put(
+         "skills",
+         skills
+         |> Enum.reject(
+           &(goal_only?(&1, context) or Guides.AI.SkillInput.contact?(&1["name"]) or
+               Guides.AI.SkillInput.contact?(&1["original"]))
+         )
+         |> Enum.uniq_by(&String.downcase(&1["name"]))
+       )}
     else
       {:error, :invalid_output}
     end

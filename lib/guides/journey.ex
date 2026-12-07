@@ -13,7 +13,7 @@ defmodule Guides.Journey do
     Accounts.Scope
   }
 
-  @keys ~w(skills experience level kind goal targets minutes days detail)
+  @keys ~w(skills experience level kind goal targets minutes days detail source_text review_skills)
   @aliases %{
     "js" => "JavaScript",
     "ts" => "TypeScript",
@@ -31,8 +31,13 @@ defmodule Guides.Journey do
       clean = Map.take(data, @keys)
 
       unless stage in 0..7 and
-               Enum.all?(clean, fn {_, value} ->
-                 is_binary(value) and String.length(value) <= 2000
+               Enum.all?(clean, fn {key, value} ->
+                 is_binary(value) and
+                   case key do
+                     "source_text" -> byte_size(value) <= 16_000
+                     key when key in ["skills", "review_skills"] -> String.length(value) <= 2_500
+                     _ -> String.length(value) <= 2_000
+                   end
                end),
              do: Repo.rollback(:invalid)
 
@@ -208,7 +213,11 @@ defmodule Guides.Journey do
     end)
   end
 
-  def ai_context(data, "discover_skills"), do: %{"text" => data["skills"] || ""}
+  def ai_context(data, "discover_skills"),
+    do: %{
+      "text" =>
+        if(data["source_text"] in [nil, ""], do: data["skills"] || "", else: data["source_text"])
+    }
 
   def ai_context(data, "plan_path"),
     do: %{

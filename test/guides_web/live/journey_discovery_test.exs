@@ -33,10 +33,80 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
              })
 
     send(view.pid, {:agent_request_updated, request.id})
-    assert has_element?(view, "#journey-ai", "SQL · unconfirmed")
+    assert has_element?(view, "#skill-review", "SQL")
     assert Guides.Journey.get(scope).stage == 0
     view |> element("button[phx-click=use_ai]") |> render_click()
     assert has_element?(view, "button[phx-value-field=level]")
     assert Guides.Journey.get(scope).data["skills"] == "SQL"
+  end
+
+  test "CV extraction excludes contact data and review edits never make another AI request", %{
+    conn: conn,
+    user: user
+  } do
+    {:ok, view, _} = live(conn, "/start")
+
+    text =
+      "QA Engineer qa@example.test +2348012345678\n" <>
+        String.duplicate("Built SQL reporting dashboards. ", 100)
+
+    render_hook(view, "import_cv", %{"text" => text})
+    scope = Guides.Accounts.Scope.for_user(user)
+    [request] = Guides.AI.list_requests(scope)
+    refute request.context["text"] =~ "qa@example.test"
+    refute request.context["text"] =~ "+2348012345678"
+    assert String.length(request.context["text"]) > 2000
+    assert Guides.Journey.get(scope).data["skills"] == ""
+
+    :ok =
+      Guides.AI.GenerateWorker.perform(%Oban.Job{args: %{"request_id" => request.id}, attempt: 1})
+
+    send(view.pid, {:agent_request_updated, request.id})
+    assert has_element?(view, "#skill-review")
+    view |> element("button[aria-label='Remove SQL']") |> render_click()
+    refute has_element?(view, "button[aria-label='Remove SQL']")
+    view |> form("#add-skill", %{"skill" => "Power Automate"}) |> render_submit()
+    assert has_element?(view, "button[aria-label='Remove Power Automate']")
+    assert length(Guides.AI.list_requests(scope)) == 1
+    {:ok, restored, _} = live(conn, "/start")
+    assert has_element?(restored, "button[aria-label='Remove Power Automate']")
+    restored |> element("#confirm-skills") |> render_click()
+    assert Guides.Journey.get(scope).data["skills"] == "Power Automate"
+    assert Guides.Journey.get(scope).stage == 1
+    assert length(Guides.AI.list_requests(scope)) == 1
+  end
+
+  test "back returns to confirmed editable chips without another AI call", %{
+    conn: conn,
+    user: user
+  } do
+    {:ok, view, _} = live(conn, "/start")
+    view |> form("#journey-form", journey: %{skills: "SQL, Python"}) |> render_change()
+    view |> element("button[phx-click=review_manual]") |> render_click()
+    view |> element("#confirm-skills") |> render_click()
+    view |> element("button[phx-click=back]") |> render_click()
+    assert has_element?(view, "#skill-review")
+    assert has_element?(view, "button[aria-label='Remove Python']")
+    assert Guides.AI.list_requests(Guides.Accounts.Scope.for_user(user)) == []
+  end
+
+  test "late roadmap output cannot replace or crash skill discovery", %{conn: conn, user: user} do
+    scope = Guides.Accounts.Scope.for_user(user)
+    {:ok, _} = Guides.Journey.save(scope, %{"skills" => "SQL", "goal" => "Build an API"}, 3, 0)
+    {:ok, view, _} = live(conn, "/start")
+    render_click(view, "generate_ai", %{"operation" => "plan_path"})
+    [request] = Guides.AI.list_requests(scope)
+    for _ <- 1..3, do: render_click(view, "back")
+
+    request
+    |> Ecto.Changeset.change(
+      status: "ready",
+      result: %{"summary" => "Plan", "requirements" => []}
+    )
+    |> Guides.Repo.update!()
+
+    send(view.pid, {:agent_request_updated, request.id})
+    assert has_element?(view, "#journey-form")
+    refute has_element?(view, "#skill-review")
   end
 end

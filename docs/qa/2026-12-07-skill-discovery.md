@@ -1,0 +1,13 @@
+# Editable CV skill discovery — v0.22
+
+Tested only with automation-qa@example.test and a synthetic CV. No learner-account resets or writes. Typeform's one-question-at-a-time and short contextual clarification patterns informed the flow: https://help.typeform.com/hc/en-us/articles/31042031941780-Clarify-with-AI
+
+- A synthetic CV longer than 2,000 characters put technical skills in its final section, with a fake phone/email in the header and Elixir/Phoenix explicitly described as future goals. Live OpenAI extraction returned Microsoft 365, Dynamics 365, SharePoint, Power Apps, Power Automate, SQL, Python, TypeScript, Azure OpenAI Service, Azure AI Search and REST API; no phone/email or future-goal skills appeared.
+- Review replaces input. Removed chips, added a custom skill, reloaded, confirmed, and returned with Back. Edits persisted without new AI requests. Added-field reset verified in the actual mobile browser.
+- Native scrolling reached the bottom controls. Actual CSS viewport 390×666 had scrollWidth 390. Short desktop 1365×600 had scrollWidth 1365. Earlier desktop review also inspected at approximately 1518×853.
+- Verified incoming GSAP styles during transition (clip-path, opacity, translate) and route drawing; focus moved to the new heading. Reduced-motion behavior covered by hook regression tests. This was browser viewport testing, not physical-device keyboard testing.
+- The existing shared testing cap remains $5. One live request reserved $0.05: ledger rose from $0.45 to $0.50; edits/animation made no paid requests. Reserved amounts are conservative, not exact provider billing.
+- `mix precommit`: 201 passing tests. Browser hooks: 16 passing tests. `mix assets.build`: successful.
+- Final review fixes have failing-then-passing tests: pre-transmission CV contact filtering, late roadmap result isolation, maximum-length UTF-8 skill lists, and Back restoring chips rather than defaulting to paid rediscovery.
+
+Limits: PDF/TXT only; no OCR or DOCX. File reading remains local; sanitized text is sent for AI extraction. Extracted text over 16,000 UTF-8 bytes receives an explicit shorter-CV request rather than silent truncation. AI proposals are still editable and require confirmation. Phone/email/URL filters do not claim complete personal-data anonymization.

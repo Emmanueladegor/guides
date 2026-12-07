@@ -64,4 +64,23 @@ defmodule Guides.JourneyTest do
     assert {:error, :profile_changed} = Journey.plan(scope, draft.version)
     assert Guides.StudyPreferences.get(scope).session_minutes == 45
   end
+
+  test "valid UTF-8 answers and twenty maximum-length skills remain saveable" do
+    scope = Scope.for_user(user_fixture())
+    names = Enum.map_join(1..20, ", ", &(String.duplicate("界", 117) <> "#{&1}"))
+
+    assert {:ok, draft} =
+             Journey.save(
+               scope,
+               %{
+                 "skills" => names,
+                 "review_skills" => names,
+                 "experience" => String.duplicate("界", 2000)
+               },
+               0,
+               0
+             )
+
+    assert draft.data["review_skills"] == names
+  end
 end

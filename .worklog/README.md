@@ -188,3 +188,10 @@
 - Apply Typeform’s one-question pattern: saved single choices reveal the next question; typed answers stay editable. Use native document scrolling in setup, GSAP entry/step motion, local typing examples and real request status.
 - Read PDF/TXT CVs locally with PDF.js; review a bounded text excerpt before saving or sending it through the existing capped discovery pipeline. Never upload the source file or accept extracted skills without review. Preserve the shared $5 ledger and learner data.
 - Verification: 195 Elixir and 15 JS checks pass; assets build. Browser covers mobile/short-height scroll to footer, animated prompts, PDF extraction/review/reload, explicit AI review and saved choice progression. Real clicks exposed reserved button-value collision; fixed with named choice payload. One live QA discovery reserves another $0.05; ledger $0.40/$5. Learner account untouched.
+
+## D33 — Extract CV skills directly; make corrections free and visible
+- Replace the raw-CV copy/truncation flow with server-redacted, bounded AI discovery and a durable editable chip review. Phone/email/URL output is excluded; custom Microsoft technologies remain valid. No model calls for chip add/remove, manual skill review or motion.
+- Replace stacked input/result panels with focused states and a responsive animated journey map; retain native scrolling, reduced motion and explicit confirmation before profile/path use. Typeform one-question flow informed the interaction, not its visual identity.
+- QA uses automation-qa only; synthetic long CV live extraction excluded contact details and future Elixir/Phoenix goals. Shared $5 ledger remains unchanged (50 cents reserved after this test); learner account untouched.
+- Final review fixed: client contact filtering before LiveView logs, late-roadmap response isolation, UTF-8/maximum skill-list bounds, and Back restoring saved chips; each reproduced RED→GREEN.
+- Validation: 201 Elixir and 16 JS tests; live synthetic CV and measured 390×666 / 1365×600 browser checks. Details: docs/qa/2026-12-07-skill-discovery.md.

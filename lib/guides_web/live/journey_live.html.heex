@@ -1,16 +1,11 @@
 <Layouts.app flash={@flash} current_scope={@current_scope}>
   <div id="guided-journey" class="guided-journey">
-    <div class="journey-intro">
-      <span class="guide-avatar">G!</span><p>
-        A little direction.<br /><strong>A path that starts with you.</strong>
-      </p>
-    </div>
     <section
       :if={!@closed}
       id="journey-panel"
       class="journey-panel"
       phx-hook="JourneyMotion"
-      data-stage={"#{@stage}-#{@data["detail"]}"}
+      data-stage={"#{@stage}-#{@data["detail"]}-#{if @ai_request, do: @ai_request.status, else: "idle"}"}
       data-version={@version}
       aria-label="Build your learning path"
     >
@@ -29,336 +24,476 @@
           class="size-5"
         /></button>
       </header>
-      <div id="journey-question" class="journey-question">
-        <div :if={@conflict} class="journey-error">
-          <.link navigate={~p"/gaps"}>Review current goal and skills</.link>
-          <button phx-click="replace_settings" class="journey-back">Replace settings with my reviewed setup answers</button>
-        </div>
-        <p :if={@error} role="alert" class="journey-error">
-          {@error} <button type="button" phx-click="reload">Reload saved answers</button>
-        </p>
-        <.form :if={@stage < 6} for={@form} id="journey-form" phx-change="save" phx-submit="next">
-          <div :if={@stage == 0}>
-            <h1 tabindex="-1">What have you worked with?</h1><p>
-              Tell me about something you’ve built or tools you already use. Starting from zero is welcome too.
-            </p>
-            <.input
-              field={@form[:skills]}
-              type="textarea"
-              label="Your current skills"
-              placeholder="I’ve built a dashboard with JavaScript and SQL…"
-              data-typing-prompts="I’ve built a dashboard with JavaScript and SQL…|I automate everyday tasks with Power Automate…|I’m just starting. Help me find my first step…"
-              maxlength="2000"
-              required
-            />
-            <div
-              :if={@ai_enabled}
-              id="journey-cv"
-              phx-hook="CVImport"
-              phx-update="ignore"
-              class="journey-cv"
-            >
-              <label class="cv-upload">Or upload your CV
-              <input type="file" accept=".pdf,.txt" aria-label="Upload CV (PDF or text)" /></label>
-              <small>PDF or TXT · up to 2 MB, 10 pages. Read on your device first.</small>
-              <p data-cv-status role="status"></p>
-              <div data-cv-review hidden>
-                <label for="cv-preview">Review the extracted text. Remove contact details or anything you don’t want to share.</label>
-                <textarea
-                  id="cv-preview"
-                  maxlength="2000"
-                  rows="5"
-                  class="textarea"
-                  aria-describedby="cv-review-note"
-                ></textarea>
-                <small id="cv-review-note">Up to 2,000 characters. “Use this text” saves it to your account. “Find my skills” sends it to OpenAI.</small>
-                <button type="button" data-cv-use class="learning-button secondary">Use this text</button>
-                <button type="button" data-cv-cancel class="journey-back">Discard</button>
-              </div>
-            </div>
-            <p class="journey-hint">
-              Your current skills are our starting point. We’ll ask about what you want to learn next.
-            </p>
-          </div>
-          <div :if={@stage == 1}>
-            <h1 tabindex="-1">
-              {if @data["detail"] == "experience",
-                do: "Tell me about one thing you’ve tried.",
-                else: "How familiar does this feel?"}
-            </h1><p>
-              {if @data["detail"] == "experience",
-                do: "A project, a work task, or a first tutorial—what did you do?",
-                else:
-                  "Choose what feels closest. Selecting an answer saves it and moves you forward."}
-            </p>
-            <div :if={@data["detail"] != "experience"} class="journey-choices">
-              <button
-                :for={
-                  {value, label} <- [
-                    {"unknown", "Not sure yet"},
-                    {"beginner", "Learning the basics"},
-                    {"intermediate", "Built with it"},
-                    {"advanced", "Use it confidently"}
-                  ]
-                }
-                type="button"
-                phx-click="choose"
-                phx-value-field="level"
-                phx-value-choice={value}
-              >{label}</button>
-            </div>
-            <.input
-              :if={@data["detail"] == "experience"}
-              field={@form[:experience]}
-              type="textarea"
-              label="A little about your experience"
-              placeholder="I’ve built two small apps, or I’m just getting started…"
-              data-typing-prompts="I’ve built two small apps for friends…|I followed a tutorial and changed a few things…|I use these tools at work to save time…"
-              maxlength="2000"
-              required
-            />
-          </div>
-          <div :if={@stage == 2}>
-            <h1 tabindex="-1">Where would you like to go?</h1><p>
-              Pick a direction, then describe what success would look like.
-            </p>
-            <div :if={@data["detail"] != "goal"} class="journey-choices">
-              <button
-                :for={
-                  {value, label} <- [
-                    {"role", "A new role"},
-                    {"project", "Build a project"},
-                    {"stack", "Learn a stack"}
-                  ]
-                }
-                type="button"
-                phx-click="choose"
-                phx-value-field="kind"
-                phx-value-choice={value}
-              >{label}</button>
-            </div>
-            <.input
-              :if={@data["detail"] == "goal"}
-              field={@form[:goal]}
-              type="textarea"
-              label={
-                case @data["kind"] do
-                  "role" -> "Which role do you want to prepare for?"
-                  "project" -> "What should your project do?"
-                  _ -> "Which stack, and what would you build with it?"
-                end
-              }
-              placeholder="Build my first API with Elixir and Phoenix"
-              data-typing-prompts="Build my first API with Elixir and Phoenix…|Prepare for a backend developer role…|Learn a new stack by building something useful…"
-              maxlength="500"
-              required
-            />
-          </div>
-          <div :if={@stage == 3}>
-            <h1 tabindex="-1">What should your path cover?</h1><p>
-              Ask me for suggestions below, or name the skills you want to work toward. You’ll review the path before starting.
-            </p>
-            <.input
-              field={@form[:targets]}
-              type="textarea"
-              label="Skills to work toward"
-              placeholder="Elixir, Phoenix, PostgreSQL"
-              maxlength="2000"
-              required
-            />
-            <p :if={!@data["_ai_requirements"]} class="journey-hint">
-              Start with one to three. The first draft targets intermediate familiarity and allocates 60 minutes of practice per gap—not a promise of mastery. You can edit these in the roadmap.
-            </p>
-          </div>
-          <div :if={@stage == 4}>
-            <h1 tabindex="-1">How long is a good session?</h1><p>
-              A small, repeatable session is a useful place to start.
-            </p>
-            <div class="journey-choices compact">
-              <button
-                :for={value <- [10, 20, 30, 60]}
-                type="button"
-                phx-click="choose"
-                phx-value-field="minutes"
-                phx-value-choice={value}
-              >{value} minutes</button>
-            </div>
-            <.input
-              field={@form[:minutes]}
-              type="number"
-              label="Minutes per session"
-              min="5"
-              max="180"
-              required
-            />
-          </div>
-          <div :if={@stage == 5}>
-            <h1 tabindex="-1">How many days fit your week?</h1><p>
-              You can change your rhythm later. Missing a day won’t erase your progress.
-            </p>
-            <div class="journey-choices compact">
-              <button
-                :for={value <- [2, 3, 5, 7]}
-                type="button"
-                phx-click="choose"
-                phx-value-field="days"
-                phx-value-choice={value}
-              >{value} days</button>
-            </div>
-            <.input
-              field={@form[:days]}
-              type="number"
-              label="Study days per week"
-              min="1"
-              max="7"
-              required
-            />
-          </div>
-          <footer class="journey-actions">
-            <button :if={@stage > 0} type="button" phx-click="back" class="journey-back">Back</button><button
-              :if={@stage not in [1, 2] || @data["detail"] in ["experience", "goal"]}
-              type="submit"
-              class="learning-button"
-              disabled={@ai_request && @ai_request.status in ["queued", "running"]}
-              phx-disable-with="Saving…"
-            >{if @stage == 0 && @ai_enabled, do: "Find my skills", else: "Continue"}
-            <.icon name="hero-arrow-right" class="size-4" /></button>
-          </footer>
-        </.form>
-        <aside
-          :if={@ai_enabled && (@stage in [3, 6] || (@stage == 0 && @ai_request))}
-          class="journey-ai"
-          id="journey-ai"
-        >
-          <button
-            :if={@stage != 0 || (@ai_request && @ai_request.status == "failed")}
-            type="button"
-            phx-click="generate_ai"
-            phx-value-operation={if @stage < 2, do: "discover_skills", else: "plan_path"}
-            class="learning-button secondary"
-            disabled={@ai_request && @ai_request.status in ["queued", "running"]}
-          >
+      <div class="journey-body">
+        <aside class="journey-map" aria-label="Your journey from skills to goal to learning path">
+          <h2>
             {if @stage < 2,
-              do: "Help identify my current skills",
-              else: "Suggest my roadmap with AI"}
-          </button>
-          <p>I’ll suggest a starting point. You choose what fits.</p>
-          <div :if={@ai_request} role="status">
-            <p :if={@ai_request.status in ["queued", "running"]}>
-              <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              {if @stage == 0,
-                do: "Reading your experience and identifying current skills…",
-                else: "Connecting your skills to your goal…"}
-            </p>
-            <p :if={@ai_request.status == "failed"}>
-              AI could not finish ({@ai_request.error_category}). Keep your answers and continue manually, or retry using the button above.
-            </p>
-            <div :if={@ai_request.status == "ready"}>
-              <p>{@ai_request.result["question"] || @ai_request.result["summary"]}</p>
-              <ul :if={@ai_request.operation == "discover_skills"}>
-                <li :for={skill <- @ai_request.result["skills"]}>
-                  {skill["name"]} · unconfirmed
-                </li>
-              </ul>
-              <ol :if={@ai_request.operation == "plan_path"}>
-                <li :for={r <- @ai_request.result["requirements"]}>
-                  <div>
-                    <strong>{r["name"]} · {r["minutes"]} min</strong><p>{r["why"]}</p><p>
-                      {r["outcome"]}
-                    </p><small>Done when: {r["criteria"]}</small>
-                  </div>
-                </li>
-              </ol>
-              <button type="button" phx-click="use_ai" class="learning-button secondary">Use these suggestions</button>
-              <p>
-                You can edit your answers to correct or remove suggestions before continuing.
+              do: "Start with what you know.",
+              else:
+                if(@stage < 6,
+                  do: "Give your skills a direction.",
+                  else: "Your next chapter, mapped."
+                )}
+          </h2>
+          <svg
+            class="desktop-journey-map"
+            viewBox="0 0 320 230"
+            role="img"
+            aria-label="Skills connect to your goal, then to your learning path"
+          >
+            <path class="map-track" d="M40 40 C40 70 40 85 40 115 S40 160 40 190" fill="none" />
+            <path
+              class="map-route"
+              d="M40 40 C40 70 40 85 40 115 S40 160 40 190"
+              fill="none"
+              pathLength="1"
+            />
+            <g class={[@stage < 2 && "map-active", "map-node"]}>
+              <circle cx="40" cy="40" r="18" /><text x="75" y="45">Your skills</text>
+            </g>
+            <g class={[@stage in 2..5 && "map-active", "map-node"]}>
+              <circle cx="40" cy="115" r="18" /><text x="75" y="120">
+                Your goal
+              </text>
+            </g>
+            <g class={[@stage >= 6 && "map-active", "map-node"]}>
+              <circle cx="40" cy="190" r="18" /><text x="75" y="195">Your path</text>
+            </g>
+          </svg>
+          <svg
+            class="mobile-journey-map"
+            viewBox="0 0 320 64"
+            role="img"
+            aria-label="Skills, then goal, then your path"
+          >
+            <path class="map-track" d="M30 18 H290" fill="none" />
+            <path class="map-route" d="M30 18 H290" fill="none" pathLength="1" />
+            <g class={[@stage < 2 && "map-active", "map-node"]}>
+              <circle cx="30" cy="18" r="10" /><text x="30" y="52" text-anchor="middle">
+                Skills
+              </text>
+            </g>
+            <g class={[@stage in 2..5 && "map-active", "map-node"]}>
+              <circle cx="160" cy="18" r="10" /><text x="160" y="52" text-anchor="middle">
+                Goal
+              </text>
+            </g>
+            <g class={[@stage >= 6 && "map-active", "map-node"]}>
+              <circle cx="290" cy="18" r="10" /><text x="290" y="52" text-anchor="middle">
+                Your path
+              </text>
+            </g>
+          </svg>
+          <div :if={@data["detail"] == "review" || @stage > 0} class="map-foundation">
+            <span :for={
+              name <-
+                Enum.take(
+                  if(@stage == 0,
+                    do: Enum.map(Journey.skills(@data["review_skills"] || ""), & &1["name"]),
+                    else: Enum.map(Journey.skills(@data["skills"]), & &1["name"])
+                  ),
+                  5
+                )
+            }>{name}</span>
+          </div>
+          <p :if={@stage >= 2 && @data["goal"] != ""} class="map-goal">{@data["goal"]}</p>
+        </aside>
+        <div id="journey-question" class="journey-question">
+          <div :if={@conflict} class="journey-error">
+            <.link navigate={~p"/gaps"}>Review current goal and skills</.link>
+            <button phx-click="replace_settings" class="journey-back">Replace settings with my reviewed setup answers</button>
+          </div>
+          <p :if={@error} role="alert" class="journey-error">
+            {@error} <button type="button" phx-click="reload">Reload saved answers</button>
+          </p>
+          <.form
+            :if={@stage < 6 && !(@stage == 0 && (@data["detail"] == "review" || @ai_request))}
+            for={@form}
+            id="journey-form"
+            phx-change="save"
+            phx-submit="next"
+          >
+            <div :if={@stage == 0}>
+              <h1 tabindex="-1">What have you worked with?</h1><p>
+                Tell me about something you’ve built or tools you already use. Starting from zero is welcome too.
+              </p>
+              <.input
+                field={@form[:skills]}
+                type="textarea"
+                label="Your current skills"
+                placeholder="I’ve built a dashboard with JavaScript and SQL…"
+                data-typing-prompts="I’ve built a dashboard with JavaScript and SQL…|I automate everyday tasks with Power Automate…|I’m just starting. Help me find my first step…"
+                maxlength="2000"
+                required
+              />
+              <div
+                :if={@ai_enabled}
+                id="journey-cv"
+                phx-hook="CVImport"
+                phx-update="ignore"
+                class="journey-cv"
+              >
+                <label class="cv-upload">Or upload your CV
+                <input type="file" accept=".pdf,.txt" aria-label="Upload CV (PDF or text)" /></label>
+                <small>PDF or TXT · up to 2 MB, 10 pages. AI extracts skills; you choose what stays. Phone numbers and emails are filtered before sending text.</small>
+                <p data-cv-status role="status"></p>
+              </div>
+              <p class="journey-hint">
+                Your experience is the starting point. Your goal comes next.
               </p>
             </div>
+            <div :if={@stage == 1}>
+              <h1 tabindex="-1">
+                {if @data["detail"] == "experience",
+                  do: "Tell me about one thing you’ve tried.",
+                  else: "How familiar does this feel?"}
+              </h1><p>
+                {if @data["detail"] == "experience",
+                  do: "A project, a work task, or a first tutorial—what did you do?",
+                  else:
+                    "Choose what feels closest. Selecting an answer saves it and moves you forward."}
+              </p>
+              <div :if={@data["detail"] != "experience"} class="journey-choices">
+                <button
+                  :for={
+                    {value, label} <- [
+                      {"unknown", "Not sure yet"},
+                      {"beginner", "Learning the basics"},
+                      {"intermediate", "Built with it"},
+                      {"advanced", "Use it confidently"}
+                    ]
+                  }
+                  type="button"
+                  phx-click="choose"
+                  phx-value-field="level"
+                  phx-value-choice={value}
+                >{label}</button>
+              </div>
+              <.input
+                :if={@data["detail"] == "experience"}
+                field={@form[:experience]}
+                type="textarea"
+                label="A little about your experience"
+                placeholder="I’ve built two small apps, or I’m just getting started…"
+                data-typing-prompts="I’ve built two small apps for friends…|I followed a tutorial and changed a few things…|I use these tools at work to save time…"
+                maxlength="2000"
+                required
+              />
+            </div>
+            <div :if={@stage == 2}>
+              <h1 tabindex="-1">Where would you like to go?</h1><p>
+                Pick a direction, then describe what success would look like.
+              </p>
+              <div :if={@data["detail"] != "goal"} class="journey-choices">
+                <button
+                  :for={
+                    {value, label} <- [
+                      {"role", "A new role"},
+                      {"project", "Build a project"},
+                      {"stack", "Learn a stack"}
+                    ]
+                  }
+                  type="button"
+                  phx-click="choose"
+                  phx-value-field="kind"
+                  phx-value-choice={value}
+                >{label}</button>
+              </div>
+              <.input
+                :if={@data["detail"] == "goal"}
+                field={@form[:goal]}
+                type="textarea"
+                label={
+                  case @data["kind"] do
+                    "role" -> "Which role do you want to prepare for?"
+                    "project" -> "What should your project do?"
+                    _ -> "Which stack, and what would you build with it?"
+                  end
+                }
+                placeholder="Build my first API with Elixir and Phoenix"
+                data-typing-prompts="Build my first API with Elixir and Phoenix…|Prepare for a backend developer role…|Learn a new stack by building something useful…"
+                maxlength="500"
+                required
+              />
+            </div>
+            <div :if={@stage == 3}>
+              <h1 tabindex="-1">What should your path cover?</h1><p>
+                Ask me for suggestions below, or name the skills you want to work toward. You’ll review the path before starting.
+              </p>
+              <.input
+                field={@form[:targets]}
+                type="textarea"
+                label="Skills to work toward"
+                placeholder="Elixir, Phoenix, PostgreSQL"
+                maxlength="2000"
+                required
+              />
+              <p :if={!@data["_ai_requirements"]} class="journey-hint">
+                Start with one to three. The first draft targets intermediate familiarity and allocates 60 minutes of practice per gap—not a promise of mastery. You can edit these in the roadmap.
+              </p>
+            </div>
+            <div :if={@stage == 4}>
+              <h1 tabindex="-1">How long is a good session?</h1><p>
+                A small, repeatable session is a useful place to start.
+              </p>
+              <div class="journey-choices compact">
+                <button
+                  :for={value <- [10, 20, 30, 60]}
+                  type="button"
+                  phx-click="choose"
+                  phx-value-field="minutes"
+                  phx-value-choice={value}
+                >{value} minutes</button>
+              </div>
+              <.input
+                field={@form[:minutes]}
+                type="number"
+                label="Minutes per session"
+                min="5"
+                max="180"
+                required
+              />
+            </div>
+            <div :if={@stage == 5}>
+              <h1 tabindex="-1">How many days fit your week?</h1><p>
+                You can change your rhythm later. Missing a day won’t erase your progress.
+              </p>
+              <div class="journey-choices compact">
+                <button
+                  :for={value <- [2, 3, 5, 7]}
+                  type="button"
+                  phx-click="choose"
+                  phx-value-field="days"
+                  phx-value-choice={value}
+                >{value} days</button>
+              </div>
+              <.input
+                field={@form[:days]}
+                type="number"
+                label="Study days per week"
+                min="1"
+                max="7"
+                required
+              />
+            </div>
+            <footer class="journey-actions">
+              <button :if={@stage > 0} type="button" phx-click="back" class="journey-back">Back</button><button
+                :if={@stage not in [1, 2] || @data["detail"] in ["experience", "goal"]}
+                type="submit"
+                class="learning-button"
+                disabled={@ai_request && @ai_request.status in ["queued", "running"]}
+                phx-disable-with="Saving…"
+              >{if @stage == 0 && @ai_enabled, do: "Find my skills", else: "Continue"}
+              <.icon name="hero-arrow-right" class="size-4" /></button>
+            </footer>
+            <button :if={@stage == 0} type="button" phx-click="review_manual" class="journey-back">I’ve listed my skills — review without AI</button>
+            <button
+              :if={@stage == 0}
+              type="button"
+              phx-click="start_beginner"
+              class="journey-back"
+            >I’m just starting</button>
+          </.form>
+          <div :if={@stage == 0 && @data["detail"] == "review"} id="skill-review">
+            <h1 tabindex="-1">This is your starting point.</h1>
+            <p>Keep what fits. Remove anything with the ×, or add a skill I missed.</p>
+            <p :if={@ai_request && @ai_request.result} class="skill-summary">
+              {@ai_request.result["question"]}
+            </p>
+            <div class="skill-chips" aria-label="Your editable skills">
+              <span
+                :for={
+                  name <- Enum.map(Journey.skills(@data["review_skills"] || ""), & &1["name"])
+                }
+                class="skill-chip"
+              >
+                {name}<button
+                  type="button"
+                  phx-click="remove_skill"
+                  phx-value-name={name}
+                  aria-label={"Remove #{name}"}
+                ><.icon name="hero-x-mark" class="size-4" /></button>
+              </span>
+            </div>
+            <p :if={(@data["review_skills"] || "") == ""}>
+              A clean slate. Add a skill below, or start as a beginner.
+            </p>
+            <.form
+              for={to_form(%{"skill" => ""})}
+              id="add-skill"
+              phx-hook="SavedForm"
+              phx-submit="add_skill"
+              class="add-skill-form"
+            >
+              <.input
+                name="skill"
+                value=""
+                type="text"
+                label="Add a skill"
+                placeholder="e.g. Power Automate"
+                maxlength="120"
+                required
+              />
+              <button type="submit" class="learning-button secondary">Add</button>
+            </.form>
+            <p class="journey-hint">
+              Edits save automatically. Adding or removing skills uses no AI tokens.
+            </p>
+            <button
+              :if={(@data["review_skills"] || "") == ""}
+              type="button"
+              phx-click="start_beginner"
+              class="journey-back"
+            >I’m just starting</button>
+            <div class="journey-actions">
+              <button type="button" phx-click="edit_skill_input" class="journey-back">Back</button>
+              <button
+                id="confirm-skills"
+                type="button"
+                phx-click="use_ai"
+                class="learning-button"
+                disabled={(@data["review_skills"] || "") == ""}
+              >Continue with these skills <.icon name="hero-arrow-right" class="size-4" /></button>
+            </div>
           </div>
-          <button
-            :if={@ai_request && @ai_request.status == "failed"}
-            type="button"
-            phx-click="manual"
-            class="journey-back"
-          >Continue with my own skill list</button>
-        </aside>
+          <aside
+            :if={
+              @ai_enabled &&
+                (@stage in [3, 6] || (@stage == 0 && @ai_request && @data["detail"] != "review"))
+            }
+            class="journey-ai"
+            id="journey-ai"
+          >
+            <button
+              :if={@stage != 0 || (@ai_request && @ai_request.status == "failed")}
+              type="button"
+              phx-click="generate_ai"
+              phx-value-operation={if @stage < 2, do: "discover_skills", else: "plan_path"}
+              class="learning-button secondary"
+              disabled={@ai_request && @ai_request.status in ["queued", "running"]}
+            >
+              {if @stage < 2,
+                do: "Help identify my current skills",
+                else: "Suggest my roadmap with AI"}
+            </button>
+            <h1 :if={@stage == 0} tabindex="-1">Let’s find your strengths.</h1>
+            <div :if={@ai_request} role="status">
+              <p :if={@ai_request.status in ["queued", "running"]}>
+                <span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                {if @stage == 0,
+                  do: "Reading your experience and identifying current skills…",
+                  else: "Connecting your skills to your goal…"}
+              </p>
+              <p :if={@ai_request.status == "failed"}>
+                AI could not finish ({@ai_request.error_category}). Keep your answers and continue manually, or retry using the button above.
+              </p>
+              <div :if={@ai_request.status == "ready"}>
+                <p>{@ai_request.result["question"] || @ai_request.result["summary"]}</p>
+                <ul :if={@ai_request.operation == "discover_skills"}>
+                  <li :for={skill <- @ai_request.result["skills"]}>
+                    {skill["name"]} · unconfirmed
+                  </li>
+                </ul>
+                <ol :if={@ai_request.operation == "plan_path"}>
+                  <li :for={r <- @ai_request.result["requirements"]}>
+                    <div>
+                      <strong>{r["name"]} · {r["minutes"]} min</strong><p>{r["why"]}</p><p>
+                        {r["outcome"]}
+                      </p><small>Done when: {r["criteria"]}</small>
+                    </div>
+                  </li>
+                </ol>
+                <button type="button" phx-click="use_ai" class="learning-button secondary">Use these suggestions</button>
+                <p>
+                  You can edit your answers to correct or remove suggestions before continuing.
+                </p>
+              </div>
+            </div>
+            <button
+              :if={@stage == 0 && @ai_request && @ai_request.status == "failed"}
+              type="button"
+              phx-click="edit_skill_input"
+              class="journey-back"
+            >Back to my experience</button>
+          </aside>
 
-        <div :if={@stage == 6} id="journey-review">
-          <h1 tabindex="-1">Does this sound like you?</h1><p>
-            Confirm your answers before we put the practice path together.
-          </p>
-          <dl class="journey-review">
-            <div>
-              <dt>Current skills</dt><dd>
-                {Enum.map_join(Journey.skills(@data["skills"]), ", ", & &1["name"])}
-              </dd><button phx-click="edit" phx-value-stage="0">Change skills</button>
-            </div>
-            <div>
-              <dt>Experience · {@data["level"]}</dt><dd>{@data["experience"]}</dd><button
-                phx-click="edit"
-                phx-value-stage="1"
-              >Change experience</button>
-            </div>
-            <div>
-              <dt>Your {@data["kind"]} goal</dt><dd>{@data["goal"]}</dd><button
-                phx-click="edit"
-                phx-value-stage="2"
-              >Change goal</button>
-            </div>
-            <div>
-              <dt>Target skills</dt><dd>{@data["targets"]}</dd><button
+          <div :if={@stage == 6} id="journey-review">
+            <h1 tabindex="-1">Does this sound like you?</h1><p>
+              Confirm your answers before we put the practice path together.
+            </p>
+            <dl class="journey-review">
+              <div>
+                <dt>Current skills</dt><dd>
+                  {Enum.map_join(Journey.skills(@data["skills"]), ", ", & &1["name"])}
+                </dd><button phx-click="edit" phx-value-stage="0">Change skills</button>
+              </div>
+              <div>
+                <dt>Experience · {@data["level"]}</dt><dd>{@data["experience"]}</dd><button
+                  phx-click="edit"
+                  phx-value-stage="1"
+                >Change experience</button>
+              </div>
+              <div>
+                <dt>Your {@data["kind"]} goal</dt><dd>{@data["goal"]}</dd><button
+                  phx-click="edit"
+                  phx-value-stage="2"
+                >Change goal</button>
+              </div>
+              <div>
+                <dt>Target skills</dt><dd>{@data["targets"]}</dd><button
+                  phx-click="edit"
+                  phx-value-stage="3"
+                >Change targets</button>
+              </div>
+              <div>
+                <dt>Your rhythm</dt><dd>
+                  {@data["minutes"]} minutes · {@data["days"]} days a week
+                </dd><button phx-click="edit" phx-value-stage="4">Change pace</button>
+              </div>
+            </dl>
+            <button
+              id="journey-plan"
+              phx-click="plan"
+              class="learning-button"
+              phx-disable-with="Preparing…"
+            >Show my practice path <.icon name="hero-arrow-right" class="size-4" /></button>
+          </div>
+          <div :if={@stage == 7 && @path} id="journey-recommendation">
+            <h1 tabindex="-1">Here’s a place to begin.</h1><p>
+              {if @path.path.source == "ai",
+                do:
+                  "AI-proposed requirements, reviewed by you and compared with your confirmed skills.",
+                else:
+                  "Built from your confirmed answers with local planning rules. This path uses your manually chosen requirements."}
+            </p>
+            <article class="journey-path">
+              <span class="journey-badge">1 · Suggested practice path</span><h2>
+                {@path.path.title}
+              </h2><p>
+                Focus on the gaps between your current skills and the target levels in this path.
+              </p><ol>
+                <li :for={step <- @path.version.steps}>
+                  <strong>{step["title"]}</strong><span>{step["minutes"]} min practice</span>
+                </li>
+              </ol><p>
+                {Learning.total_minutes(@path.version.steps)} minutes total · Flexible around your schedule
+              </p>
+            </article>
+            <div class="journey-actions">
+              <button
+                id="journey-accept"
+                phx-click="accept"
+                class="learning-button"
+                phx-disable-with="Opening…"
+              >Yes, start this path <.icon name="hero-arrow-right" class="size-4" /></button><button
                 phx-click="edit"
                 phx-value-stage="3"
-              >Change targets</button>
+                class="journey-back"
+              >Suggest a different focus</button>
             </div>
-            <div>
-              <dt>Your rhythm</dt><dd>
-                {@data["minutes"]} minutes · {@data["days"]} days a week
-              </dd><button phx-click="edit" phx-value-stage="4">Change pace</button>
-            </div>
-          </dl>
-          <button
-            id="journey-plan"
-            phx-click="plan"
-            class="learning-button"
-            phx-disable-with="Preparing…"
-          >Show my practice path <.icon name="hero-arrow-right" class="size-4" /></button>
-        </div>
-        <div :if={@stage == 7 && @path} id="journey-recommendation">
-          <h1 tabindex="-1">Here’s a place to begin.</h1><p>
-            {if @path.path.source == "ai",
-              do:
-                "AI-proposed requirements, reviewed by you and compared with your confirmed skills.",
-              else:
-                "Built from your confirmed answers with local planning rules. This path uses your manually chosen requirements."}
-          </p>
-          <article class="journey-path">
-            <span class="journey-badge">1 · Suggested practice path</span><h2>
-              {@path.path.title}
-            </h2><p>
-              Focus on the gaps between your current skills and the target levels in this path.
-            </p><ol>
-              <li :for={step <- @path.version.steps}>
-                <strong>{step["title"]}</strong><span>{step["minutes"]} min practice</span>
-              </li>
-            </ol><p>
-              {Learning.total_minutes(@path.version.steps)} minutes total · Flexible around your schedule
-            </p>
-          </article>
-          <div class="journey-actions">
-            <button
-              id="journey-accept"
-              phx-click="accept"
-              class="learning-button"
-              phx-disable-with="Opening…"
-            >Yes, start this path <.icon name="hero-arrow-right" class="size-4" /></button><button
-              phx-click="edit"
-              phx-value-stage="3"
-              class="journey-back"
-            >Suggest a different focus</button>
+            <.link navigate={~p"/roadmap/#{@path.path.id}"} class="journey-detail-link">Review gaps, estimates and completion criteria</.link>
+            <button phx-click="edit" phx-value-stage="0" class="journey-back">Edit my answers</button>
           </div>
-          <.link navigate={~p"/roadmap/#{@path.path.id}"} class="journey-detail-link">Review gaps, estimates and completion criteria</.link>
-          <button phx-click="edit" phx-value-stage="0" class="journey-back">Edit my answers</button>
         </div>
       </div>
       <p id="journey-save-status" class="journey-save-status" role="status">

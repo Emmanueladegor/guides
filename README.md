@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.21.0 conversational setup
+## Current version: 0.22.0 editable AI skill discovery
 
 Start at `/start` after signing in: short skills, experience, goal and rhythm questions save to your account; review the answers, build a local practice path, then explicitly accept it to open the classroom. `/continue` resumes accepted learning or setup. The main menu is Learn, My path and Progress; editing tools live under Edit my plan.
 
@@ -146,8 +146,8 @@ Start at `/start`: enter existing skills, ask AI to identify them, review and us
 
 AI never treats a proposed skill as confirmed without your action. Changing the learning context invalidates stale proposals. The shared $5 test guard reserves $0.05 per attempt, including failures; cached responses and saved lessons avoid repeat calls. See the setup guide for limitations. Historical version notes above describe those releases, not current AI availability.
 
-### Conversational setup (v0.21)
+### Conversational setup (v0.22)
 
-Run `npm ci --prefix assets` and `mix assets.build`, then refresh `/start`. The build includes a same-origin PDF.js worker. Skills can be typed or extracted from a text PDF/TXT CV (2 MB, 10 pages maximum). Extraction happens on the device; review up to 2,000 characters before saving and requesting AI discovery. Scanned/password-protected PDFs and DOCX are not supported; paste text instead. The source file is not uploaded. Saved answer text and AI requests follow existing account persistence.
+Run `npm ci --prefix assets` and `mix assets.build`, then refresh `/start`. The build includes a same-origin PDF.js worker. Skills can be typed or extracted from a text PDF/TXT CV (2 MB, 10 pages maximum). Text extraction happens on the device. Choosing a CV requests AI skill extraction directly; the browser filters phone numbers, emails and URLs before transmission, and the server filters again before storing/sending the text. Up to 16,000 UTF-8 bytes of extracted text are accepted without truncation; longer CVs receive an explicit error. Review the resulting skill chips, remove any with ×, or add custom skills. Edits persist across reloads and make no AI calls. Confirm the reviewed list to continue. Typed skill lists also have a no-AI review option. Scanned/password-protected PDFs and DOCX are not supported; paste text instead. The source file is not uploaded. Saved answer text and AI requests follow existing account persistence.
 
-Single choices save and advance; Back and reload retain the current question. Setup uses native page scrolling, reduced-motion-aware GSAP transitions and local typing examples. AI discovery still requires explicit review; the shared $5 cap is unchanged.
+Single choices save and advance; Back and reload retain the current question. Setup uses native page scrolling, a responsive journey map, reduced-motion-aware GSAP question transitions and local typing examples. Pending extraction and editable results replace the input screen instead of appearing below it. AI discovery still requires explicit review; the shared $5 cap is unchanged.

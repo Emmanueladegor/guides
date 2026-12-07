@@ -4,6 +4,8 @@ defmodule GuidesWeb.JourneyLive do
 
   @defaults %{
     "detail" => "",
+    "source_text" => "",
+    "review_skills" => "",
     "skills" => "",
     "experience" => "",
     "level" => "unknown",
@@ -39,14 +41,123 @@ defmodule GuidesWeb.JourneyLive do
      |> load_path(draft && draft.path_id)}
   end
 
+  def handle_event(
+        "import_cv",
+        %{"text" => text},
+        %{assigns: %{stage: 0, ai_enabled: true}} = socket
+      )
+      when is_binary(text) and byte_size(text) <= 100_000 do
+    clean = Guides.AI.SkillInput.redact(text)
+
+    if byte_size(clean) <= 16_000 and String.trim(clean) != "" do
+      {:noreply, saved} =
+        persist(socket, %{"source_text" => clean, "review_skills" => "", "detail" => ""}, 0)
+
+      if saved.assigns.error,
+        do: {:noreply, saved},
+        else: handle_event("generate_ai", %{"operation" => "discover_skills"}, saved)
+    else
+      {:noreply,
+       assign(socket,
+         error:
+           "This CV is too long to read in one go. Upload a shorter version with your skills and recent experience."
+       )}
+    end
+  end
+
+  def handle_event("import_cv", _, socket),
+    do: {:noreply, assign(socket, error: "Choose a readable CV while on the skills step.")}
+
+  def handle_event("remove_skill", %{"name" => name}, %{assigns: %{stage: 0}} = socket) do
+    names = review_names(socket) |> Enum.reject(&(&1 == name))
+    persist(socket, %{"review_skills" => Enum.join(names, ", ")}, 0)
+  end
+
+  def handle_event("add_skill", %{"skill" => name}, %{assigns: %{stage: 0}} = socket) do
+    names =
+      Journey.skills(Enum.join(review_names(socket) ++ [String.trim(name)], ", "))
+      |> Enum.map(& &1["name"])
+
+    if valid_names?(names) do
+      {:noreply, saved} = persist(socket, %{"review_skills" => Enum.join(names, ", ")}, 0)
+
+      {:noreply,
+       if(saved.assigns.error,
+         do: saved,
+         else: push_event(saved, "reset-saved-form", %{id: "add-skill"})
+       )}
+    else
+      {:noreply,
+       assign(socket,
+         error: "Add up to 20 skill names, each under 120 characters. Leave contact details out."
+       )}
+    end
+  end
+
+  def handle_event("confirm_skills", _, %{assigns: %{stage: 0}} = socket) do
+    names = review_names(socket)
+
+    if names != [] and valid_names?(names) do
+      {:noreply, saved} =
+        persist(
+          socket,
+          %{"skills" => Enum.join(names, ", "), "source_text" => "", "detail" => ""},
+          1
+        )
+
+      {:noreply, assign(saved, ai_request: nil)}
+    else
+      {:noreply,
+       assign(socket, error: "Add at least one skill, or go back and choose ‘Just starting’.")}
+    end
+  end
+
+  def handle_event("edit_skill_input", _, socket),
+    do: persist(assign(socket, ai_request: nil), %{"detail" => "", "source_text" => ""}, 0)
+
+  def handle_event("start_beginner", _, %{assigns: %{stage: 0}} = socket),
+    do:
+      persist(
+        assign(socket, ai_request: nil),
+        %{
+          "skills" => "Just starting",
+          "source_text" => "",
+          "review_skills" => "",
+          "level" => "beginner",
+          "detail" => "experience"
+        },
+        1
+      )
+
+  def handle_event("review_manual", _, %{assigns: %{stage: 0}} = socket) do
+    names = Journey.skills(socket.assigns.data["skills"]) |> Enum.map(& &1["name"])
+
+    if valid_names?(names),
+      do:
+        persist(
+          assign(socket, ai_request: nil),
+          %{"review_skills" => Enum.join(names, ", "), "detail" => "review"},
+          0
+        ),
+      else:
+        {:noreply,
+         assign(socket,
+           error: "Use short skill names separated by commas, or ask AI to read your experience."
+         )}
+  end
+
   def handle_event("generate_ai", %{"operation" => operation}, socket)
       when operation in ["discover_skills", "plan_path"] do
-    if socket.assigns.ai_enabled do
+    allowed =
+      (operation == "discover_skills" and socket.assigns.stage == 0) or
+        (operation == "plan_path" and socket.assigns.stage in [3, 6])
+
+    if socket.assigns.ai_enabled and allowed do
       context = Journey.ai_context(socket.assigns.data, operation)
 
       case AI.generate_cached(socket.assigns.current_scope, operation, context) do
         {:ok, request} ->
-          {:noreply, assign(socket, ai_request: request, error: nil)}
+          {:noreply, assign(socket, ai_request: request, error: nil) |> prepare_review()}
 
         _ ->
           {:noreply,
@@ -57,6 +168,9 @@ defmodule GuidesWeb.JourneyLive do
        assign(socket, error: "AI is unavailable. Your answers are saved; continue manually.")}
     end
   end
+
+  def handle_event("use_ai", _, %{assigns: %{stage: 0, data: %{"detail" => "review"}}} = socket),
+    do: handle_event("confirm_skills", %{}, socket)
 
   def handle_event("use_ai", _, socket) do
     case socket.assigns.ai_request &&
@@ -128,7 +242,8 @@ defmodule GuidesWeb.JourneyLive do
       {:noreply,
        assign(socket, error: "Tell me about your current skills or upload your CV first.")}
     else
-      {:noreply, saved} = persist(socket, values, 0)
+      {:noreply, saved} =
+        persist(socket, Map.merge(values, %{"source_text" => "", "detail" => ""}), 0)
 
       if saved.assigns.saved and is_nil(saved.assigns.error) do
         handle_event("generate_ai", %{"operation" => "discover_skills"}, saved)
@@ -158,8 +273,17 @@ defmodule GuidesWeb.JourneyLive do
       when stage in [1, 2] and detail != "",
       do: persist(socket, %{"detail" => ""}, stage)
 
+  def handle_event("back", _, %{assigns: %{stage: 1}} = socket), do: reopen_skills(socket)
+
   def handle_event("back", _, socket),
-    do: persist(socket, %{"detail" => ""}, max(0, socket.assigns.stage - 1))
+    do:
+      persist(
+        assign(socket, ai_request: nil),
+        %{"detail" => ""},
+        max(0, socket.assigns.stage - 1)
+      )
+
+  def handle_event("edit", %{"stage" => "0"}, socket), do: reopen_skills(socket)
 
   def handle_event("edit", %{"stage" => stage}, socket) when stage in ~w(0 1 2 3 4 5),
     do: persist(socket, %{"detail" => ""}, String.to_integer(stage))
@@ -237,7 +361,7 @@ defmodule GuidesWeb.JourneyLive do
   def handle_info({:agent_request_updated, id}, socket) do
     if socket.assigns.ai_request && socket.assigns.ai_request.id == id do
       {:ok, request} = AI.get_request(socket.assigns.current_scope, id)
-      {:noreply, assign(socket, ai_request: request)}
+      {:noreply, assign(socket, ai_request: request) |> prepare_review()}
     else
       {:noreply, socket}
     end
@@ -250,7 +374,50 @@ defmodule GuidesWeb.JourneyLive do
       ai_request:
         AI.latest(socket.assigns.current_scope, op, Journey.ai_context(socket.assigns.data, op))
     )
+    |> prepare_review()
   end
+
+  defp prepare_review(
+         %{
+           assigns: %{
+             stage: 0,
+             ai_request:
+               %{status: "ready", operation: "discover_skills", result: result} = request
+           }
+         } = socket
+       ) do
+    if socket.assigns.data["detail"] == "review" or
+         request.context != Journey.ai_context(socket.assigns.data, "discover_skills") do
+      socket
+    else
+      names =
+        result["skills"]
+        |> Enum.reject(
+          &(Guides.AI.SkillInput.contact?(&1["name"]) or
+              Guides.AI.SkillInput.contact?(&1["original"]))
+        )
+        |> Enum.map_join(", ", & &1["name"])
+
+      {:noreply, updated} = persist(socket, %{"review_skills" => names, "detail" => "review"}, 0)
+      updated
+    end
+  end
+
+  defp prepare_review(socket), do: socket
+
+  defp reopen_skills(socket) do
+    review = socket.assigns.data["review_skills"]
+    detail = if is_binary(review) and review != "", do: "review", else: ""
+    persist(assign(socket, ai_request: nil), %{"detail" => detail}, 0)
+  end
+
+  defp review_names(socket),
+    do: Journey.skills(socket.assigns.data["review_skills"] || "") |> Enum.map(& &1["name"])
+
+  defp valid_names?(names),
+    do:
+      length(names) <= 20 and
+        Enum.all?(names, &(String.length(&1) <= 120 and not Guides.AI.SkillInput.contact?(&1)))
 
   defp persist(socket, values, stage) do
     data = Map.merge(socket.assigns.data, values)
