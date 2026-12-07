@@ -579,5 +579,17 @@ This audit adds verified commit references and missing dates to existing entries
 - **Choice:** Allow up to 100 KB for CV draft text and skill discovery, retain 20 KB for other AI operations, and return an explicit import acknowledgement to the browser.
 - **Why:** Preserve later experience sections within the existing browser bound. Larger CVs cost more input tokens; request budgeting and document limits still apply.
 - **Agent's role:** The participant requested a real CV rehearsal and clean screen recording. The agent reproduced both failures before changing validation and status handling. The private CV remains outside git and public footage.
-- **Commits:** Fill after the implementation commit; locate using `git log --grep='^Decision: D51$'`.
+- **Commits:** `935f367`.
 - **Looking back:** Aligning boundary limits is preferable to silent truncation. Regression tests use synthetic text, not the participant's CV.
+
+### D52. Separate skill identity from level comparison
+
+- **When:** day 4
+- **Area:** interface
+- **Context:** The participant identified cramped, uneven Current and Required labels in the gap review. Long skill names and status badges competed for the same row.
+- **Options considered:** Shrink the existing three-column row; place level comparisons in a full-width row with equal columns and separate status badges.
+- **Choice:** Use equal current/required cells, distinct tinted labels, and a separate skill/status row that stacks on small screens.
+- **Why:** Preserve readable values and consistent alignment without making skill names smaller. The trade-off is slightly taller cards.
+- **Agent's role:** The participant flagged the issue during recording. Codex adjusted the shared comparison component and checked responsive rendering.
+- **Commits:** Fill after the implementation commit.
+- **Looking back:** Comparison values deserve their own space, especially for long catalogue names.

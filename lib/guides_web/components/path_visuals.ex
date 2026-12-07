@@ -34,10 +34,13 @@ defmodule GuidesWeb.PathVisuals do
                                                                                             "Custom skill · added beyond the graph"}</small>
           </div>
           <div class="level-comparison">
-            <span><small>Current</small>{gap.current || "Not listed"}</span><.icon
+            <span class="level-current"><small>Current</small><span class="level-value">{gap.current ||
+              "Not listed"}</span></span><.icon
               name="hero-arrow-right"
               class="size-4"
-            /><span><small>Required</small>{gap.requirement["level"]}</span>
+            /><span class="level-required"><small>Required</small><span class="level-value">{gap.requirement[
+              "level"
+            ]}</span></span>
           </div>
           <span class={"gap-status gap-#{gap.status}"}>{case gap.status do
             :covered -> "Covered by self-report"

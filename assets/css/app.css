@@ -603,10 +603,15 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 .comparison-counts > span { padding: .5rem .75rem; background: #f0e9f8; color: #40265f; border-radius: .6rem; font-size: .85rem; }
 .comparison-counts strong { font-size: 1.1rem; }
 .comparison-list { list-style: none; margin: 0 0 1rem; padding: 0; }
-.comparison-list > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 1fr) auto; align-items: center; gap: .7rem 1rem; padding: 1rem 0; border-top: 1px solid #d8c9f2; }
+.comparison-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .85rem 1rem; padding: 1.25rem 0; border-top: 1px solid #d8c9f2; }
 .skill-provenance { display: block; font-size: .73rem; opacity: .8; margin-top: .3rem; }
-.level-comparison { display: flex; align-items: center; gap: 1rem; font-size: .9rem; text-transform: capitalize; }
-.level-comparison small { display: block; font-size: .7rem; opacity: .75; text-transform: uppercase; letter-spacing: .06em; }
+.level-comparison { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 1fr); align-items: center; gap: .75rem; font-size: .9rem; }
+.level-comparison > span:not(.hero-arrow-right) { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; min-width: 0; padding: .8rem 1rem; border: 1px solid var(--g-line); border-radius: .65rem; background: var(--g-surface); }
+.level-comparison small { display: inline-block; padding: .22rem .5rem; border-radius: .3rem; font-size: .65rem; font-weight: 750; line-height: 1.4; text-transform: uppercase; letter-spacing: .07em; }
+.level-current small { color: #244b64; background: #e4eff6; }
+.level-required small { color: #593096; background: #eee3ff; }
+.level-value { font-weight: 600; line-height: 1.4; text-transform: capitalize; overflow-wrap: anywhere; }
+.comparison-list .gap-status { grid-column: 2; grid-row: 1; align-self: start; max-width: 12rem; white-space: normal; }
 .comparison-reason { grid-column: 1 / -1; font-size: .86rem; line-height: 1.5; margin: 0; }
 .session-focus { border-left: 4px solid #7c3ed0; }
 .session-focus .learning-button { margin-top: .75rem; }
@@ -614,7 +619,7 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 .progress-report label { display: block; margin-top: 1rem; font-size: .85rem; }
 .progress-report textarea { width: 100%; padding: 1rem; margin: .5rem 0 1rem; border: 1px solid #bca3dd; border-radius: .7rem; font: .82rem/1.6 ui-monospace, monospace; resize: vertical; }
 .progress-report [data-copy-status] { min-height: 1.5em; }
-@media (max-width: 850px) { .comparison-list > li { grid-template-columns: minmax(0, 1fr); } .comparison-list .gap-status { justify-self: start; } }
+@media (max-width: 650px) { .comparison-list > li { grid-template-columns: minmax(0, 1fr); } .comparison-list .gap-status { grid-column: 1; grid-row: 2; justify-self: start; } .level-comparison { grid-row: 3; gap: .5rem; } .level-comparison > span:not(.hero-arrow-right) { padding: .65rem; } }
 
 /* Completed setup chapters follow the current stage, including backward navigation. */
 .journey-stages .setup-stage{display:inline-flex;align-items:center;gap:5px}
