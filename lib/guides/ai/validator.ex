@@ -18,6 +18,9 @@ defmodule Guides.AI.Validator do
                Guides.AI.SkillInput.contact?(&1["original"]))
          )
          |> Enum.uniq_by(&String.downcase(&1["name"]))
+         |> Enum.map(fn skill ->
+           if skill["basis"] == "inferred", do: Map.put(skill, "level", "unknown"), else: skill
+         end)
        )}
     else
       {:error, :invalid_output}

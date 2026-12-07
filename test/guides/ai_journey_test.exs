@@ -2,6 +2,26 @@ defmodule Guides.AIJourneyTest do
   use Guides.DataCase, async: true
   alias Guides.AI.Validator
 
+  test "inferred foundations stay proposals without an assumed proficiency" do
+    skill = %{
+      "name" => "JavaScript",
+      "original" => "built a React site",
+      "skill_id" => nil,
+      "level" => "advanced",
+      "basis" => "inferred"
+    }
+
+    assert {:ok, result} =
+             Validator.validate(
+               "discover_skills",
+               %{"question" => "Supporting skills to review", "skills" => [skill]},
+               %{"text" => "I built a React site"}
+             )
+
+    assert hd(result["skills"])["level"] == "unknown"
+    assert hd(result["skills"])["basis"] == "inferred"
+  end
+
   test "explicit learning goals are not current skills" do
     skills =
       Enum.map([{"JavaScript", "JS"}, {"Elixir", "Elixir"}], fn {name, original} ->

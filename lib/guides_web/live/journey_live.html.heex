@@ -316,7 +316,12 @@
                 class="skill-chip"
                 data-flip-id={name}
               >
-                {name}<button
+                {name}<small :if={
+                  Enum.any?(
+                    Journey.skills(@data["inferred_skills"] || ""),
+                    &(String.downcase(&1["name"]) == String.downcase(name))
+                  )
+                }>Inferred</small><button
                   type="button"
                   phx-click="remove_skill"
                   phx-value-name={name}
@@ -394,7 +399,7 @@
                   else: "Connecting your skills to your goal…"}
               </p>
               <p :if={@ai_request.status == "failed"}>
-                AI could not finish ({@ai_request.error_category}). Keep your answers and continue manually, or retry using the button above.
+                Your answers are saved, but your guide could not finish this request. Try again above, or go back to edit your answers.
               </p>
               <div :if={@ai_request.status == "ready"}>
                 <p>{@ai_request.result["question"] || @ai_request.result["summary"]}</p>

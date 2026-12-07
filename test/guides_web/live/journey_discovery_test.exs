@@ -10,6 +10,28 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
     :ok
   end
 
+  test "inferred chips are labelled after reload and remain removable", %{conn: conn, user: user} do
+    scope = Guides.Accounts.Scope.for_user(user)
+
+    {:ok, _} =
+      Guides.Journey.save(
+        scope,
+        %{
+          "detail" => "review",
+          "review_skills" => "React, JavaScript",
+          "inferred_skills" => "JavaScript"
+        },
+        0,
+        0
+      )
+
+    {:ok, view, _} = live(conn, "/start")
+    assert has_element?(view, ".skill-chip[data-flip-id=JavaScript]", "Inferred")
+    view |> element("button[aria-label='Remove JavaScript']") |> render_click()
+    refute has_element?(view, "button[aria-label='Remove JavaScript']")
+    assert Guides.AI.list_requests(scope) == []
+  end
+
   test "primary action saves prose, shows real pending status, and waits for reviewed skills", %{
     conn: conn,
     user: user

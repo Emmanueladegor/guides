@@ -14,6 +14,14 @@ defmodule Guides.OpenAIProviderTest do
     Req.Test.stub(__MODULE__, fn conn ->
       assert conn.body_params["max_completion_tokens"] == 2000
       assert conn.body_params["reasoning_effort"] == "none"
+      schema = conn.body_params["response_format"]["json_schema"]["schema"]
+      assert schema["properties"]["skills"]["maxItems"] == 20
+      fields = schema["properties"]["skills"]["items"]["properties"]
+      assert fields["name"]["maxLength"] == 120
+      assert fields["original"]["maxLength"] == 80
+      assert schema["properties"]["question"]["maxLength"] == 180
+      assert nil in fields["skill_id"]["enum"]
+      assert 999_999 not in fields["skill_id"]["enum"]
 
       Req.Test.json(conn, %{
         "choices" => [

@@ -13,7 +13,7 @@ defmodule Guides.Journey do
     Accounts.Scope
   }
 
-  @keys ~w(skills experience level kind goal targets minutes days detail source_text review_skills)
+  @keys ~w(skills experience level kind goal targets minutes days detail source_text review_skills inferred_skills)
   @aliases %{
     "js" => "JavaScript",
     "ts" => "TypeScript",
@@ -34,9 +34,14 @@ defmodule Guides.Journey do
                Enum.all?(clean, fn {key, value} ->
                  is_binary(value) and
                    case key do
-                     "source_text" -> byte_size(value) <= 16_000
-                     key when key in ["skills", "review_skills"] -> String.length(value) <= 2_500
-                     _ -> String.length(value) <= 2_000
+                     "source_text" ->
+                       byte_size(value) <= 16_000
+
+                     key when key in ["skills", "review_skills", "inferred_skills"] ->
+                       String.length(value) <= 2_500
+
+                     _ ->
+                       String.length(value) <= 2_000
                    end
                end),
              do: Repo.rollback(:invalid)

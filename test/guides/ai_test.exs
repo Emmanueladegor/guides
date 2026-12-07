@@ -10,6 +10,17 @@ defmodule Guides.AITest do
     %{scope: Scope.for_user(user_fixture())}
   end
 
+  test "explicit rediscovery replaces an obsolete prompt result", %{scope: scope} do
+    context = %{"text" => "Built React and Supabase ecommerce"}
+    {:ok, old} = AI.request(scope, "discover_skills", context, "old")
+    old |> Ecto.Changeset.change(status: "ready", prompt_version: "2") |> Guides.Repo.update!()
+    {:ok, fresh} = AI.generate_cached(scope, "discover_skills", context)
+    refute fresh.id == old.id
+    assert fresh.prompt_version == "3"
+    {:ok, cached} = AI.generate_cached(scope, "discover_skills", context)
+    assert cached.id == fresh.id
+  end
+
   test "duplicate key reuses durable request", %{scope: scope} do
     assert {:ok, first} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one")
     assert {:ok, second} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one")

@@ -398,7 +398,20 @@ defmodule GuidesWeb.JourneyLive do
         )
         |> Enum.map_join(", ", & &1["name"])
 
-      {:noreply, updated} = persist(socket, %{"review_skills" => names, "detail" => "review"}, 0)
+      {:noreply, updated} =
+        persist(
+          socket,
+          %{
+            "review_skills" => names,
+            "detail" => "review",
+            "inferred_skills" =>
+              result["skills"]
+              |> Enum.filter(&(&1["basis"] == "inferred"))
+              |> Enum.map_join(", ", & &1["name"])
+          },
+          0
+        )
+
       updated
     end
   end

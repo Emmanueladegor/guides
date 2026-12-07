@@ -81,8 +81,15 @@ defmodule Guides.AI do
 
   def generate_cached(scope, operation, context) do
     case latest(scope, operation, context) do
-      %{status: status} = request when status in ["ready", "queued", "running"] -> {:ok, request}
-      _ -> request(scope, operation, context, Ecto.UUID.generate())
+      %{status: "ready", prompt_version: version}
+      when operation == "discover_skills" and version != "3" ->
+        request(scope, operation, context, Ecto.UUID.generate())
+
+      %{status: status} = request when status in ["ready", "queued", "running"] ->
+        {:ok, request}
+
+      _ ->
+        request(scope, operation, context, Ecto.UUID.generate())
     end
   end
 

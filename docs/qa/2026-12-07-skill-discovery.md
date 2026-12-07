@@ -18,3 +18,12 @@ Limits: PDF/TXT only; no OCR or DOCX. File reading remains local; sanitized text
 - Actual browser checks on automation-qa: DOM reports the Lenis owner; removing a chip produces live Flip transforms that clear on completion; mobile width 390 has no horizontal overflow; wheel scrolling reaches Continue; Next from the bottom returns the focused heading to the viewport.
 - Distinct entry, directional question and bounded choice/chip timelines. Map progress changes by chapter, not by every saved answer. Queued/running AI status shares one visual phase.
 - 201 Elixir tests and 19 JS tests passed. Regression checks include one owner across patches, reduced-motion cleanup and no competing native scroll when Lenis handles question navigation. No paid AI request was needed for these motion checks.
+
+# CV extraction and inference — v0.24
+- Reproduced failures before fixes: unconstrained output schema, inferred proficiency, lost inference labels, old-prompt cache reuse.
+- Existing learner failure: 15,277-character input, two failed attempts, invalid_output. Rejected raw output was not stored; exact violated rule cannot be reconstructed.
+- Live existing OpenAI worker, QA account only: synthetic CV with over 30 named technologies and skills at its end returned 20 proposals, first attempt, 495 completion tokens. Contact details and future Elixir/Phoenix goals absent.
+- Exact React/Supabase ecommerce input returned React.js and Supabase explicitly plus JavaScript, HTML, CSS and API inferred; first attempt, 210 completion tokens. All inferred levels unknown.
+- Kept 2,000 output-token bound and 32,000-byte payload bound, two-attempt limit and five-cent reservation. Ledger increased from 65 to 75 cents. No learner-account writes or reset.
+- Live provider verification used durable QA requests through the running worker; chip labels/removal/reload covered by LiveView tests, not a new manual browser pass.
+- Final verification: mix precommit passes all 204 tests, including formatting and warnings checks. No JS behavior changed.
