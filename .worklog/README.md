@@ -652,5 +652,5 @@ This audit adds verified commit references and missing dates to existing entries
 - **Choice:** Publish eight original message excerpts with UTC timestamps and an explicit selection disclaimer. Exclude private paths, account identifiers, CV content, tool output and internal reasoning. Update the dated audit with current release status and ignore Python test caches.
 - **Why:** Authentic corrections demonstrate how the participant steered the agent without exposing unrelated personal data. A selective export offers less context than a full transcript, so outcomes remain linked to code and test evidence.
 - **Agent's role:** The participant asked whether everything was covered. Codex compared the starter checklist, found the pending export, selected and reviewed native messages, and kept historical work-log omissions visible.
-- **Commits:** Pending the first commit carrying this export.
+- **Commits:** `1a6142e`.
 - **Looking back:** Export privacy-reviewed evidence during development rather than waiting for the submission audit. Never reconstruct missing historical records.
