@@ -628,5 +628,5 @@ This audit adds verified commit references and missing dates to existing entries
 - **Choice:** A 2:55 Remotion edit with simple capability headings, a separate CV example, and a real revision that reopens a completed step while preserving history. Keep the missing-key test explicit. Fast-forward main to retain implementation history.
 - **Why:** The evidence covers both extensions and failure behavior without claiming unseen functionality. Shortening repeated scenes preserves readable interactions, though the video cannot show every setting. Full HD export uses existing 900p captures, not a claimed native 4K recording.
 - **Agent's role:** The participant insisted on smooth pacing, visible core capabilities, CV and revision evidence, and review before publication. Codex recorded the new interactions, tested the revision outcome, regenerated the narration and prepared the release checks and coverage table, and corrected the README CV text limit to match the existing 100 KB implementation.
-- **Commits:** Pending this documentation commit; its hash will be linked in the next normal commit.
+- **Commits:** `87bd13e`.
 - **Looking back:** Keep the review gate and truthful test disclosures. With more time, capture native 1080p source footage and provide a separate longer tutorial rather than overloading the submission video.
