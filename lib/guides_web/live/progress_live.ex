@@ -46,8 +46,8 @@ defmodule GuidesWeb.ProgressLive do
         <.navigation active="progress" /><section class="learning-main">
           <%= if @summary do %>
             <header class="path-heading">
-              <h1>Look how far you've come.</h1><p>
-                {@summary.path.title} · Your completed work, next step and evidence.
+              <h1>Your progress</h1><p class="goal-summary">
+                {@summary.path.title}
               </p><div id="progress-summary" class="progress-summary">
                 <strong>{@summary.completed} of {@summary.total} steps complete</strong><span>About {@summary.remaining_minutes} minutes remaining</span><progress
                   value={@summary.completed}
@@ -107,7 +107,7 @@ defmodule GuidesWeb.ProgressLive do
               <%= if is_nil(@summary.next) do %>
                 <div class="next-step-card" id="path-complete">
                   <div>
-                    <h2>Every step, completed.</h2><p>
+                    <h2>All steps marked complete</h2><p>
                       You've marked all the steps complete. Review your saved evidence and revisit anything you want to practice. This isn't a certification of mastery.
                     </p><.link navigate={~p"/roadmap"} class="learning-button">Review your path</.link>
                   </div>
@@ -155,7 +155,7 @@ defmodule GuidesWeb.ProgressLive do
             </div>
           <% else %>
             <div class="learning-empty" id="progress-empty">
-              <h1>Your progress starts with one step.</h1><p>
+              <h1>No progress yet</h1><p>
                 Accept a learning path, then work through a lesson. Your completed steps and saved evidence will appear here.
               </p><.link navigate={~p"/roadmap"} class="learning-button">Open learning path</.link>
             </div>

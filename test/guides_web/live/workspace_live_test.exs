@@ -9,6 +9,31 @@ defmodule GuidesWeb.WorkspaceLiveTest do
   describe "authenticated workspace" do
     setup :register_and_log_in_user
 
+    test "planning and lesson results are not rendered as skill discovery", %{
+      conn: conn,
+      user: user
+    } do
+      requests =
+        for operation <- ["plan_path", "lesson"] do
+          Guides.Repo.insert!(%Guides.AI.AgentRequest{
+            user_id: user.id,
+            operation: operation,
+            context: %{"text" => "Internal generation context"},
+            idempotency_key: Ecto.UUID.generate(),
+            status: "ready",
+            result: %{"summary" => "Saved result"}
+          })
+        end
+
+      {:ok, view, _} = live(conn, "/workspace")
+      assert has_element?(view, "#workspace")
+
+      for request <- requests do
+        send(view.pid, {:agent_request_updated, request.id})
+        refute has_element?(view, "#requests-#{request.id}")
+      end
+    end
+
     test "signed in learner opens the workspace", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/workspace")
       assert has_element?(view, "#workspace")

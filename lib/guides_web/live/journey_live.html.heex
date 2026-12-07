@@ -61,7 +61,7 @@
               else:
                 if(@stage < 6,
                   do: "Give your skills a direction.",
-                  else: "Your next chapter, mapped."
+                  else: "Review your learning path."
                 )}
           </h2>
           <svg
@@ -586,7 +586,7 @@
             >Show my practice path <.icon name="hero-arrow-right" class="size-4" /></button>
           </div>
           <div :if={@stage == 7 && @path} id="journey-recommendation">
-            <h1 tabindex="-1">Here’s a place to begin.</h1><p>
+            <h1 tabindex="-1">Review your learning path.</h1><p>
               {if @path.path.source == "ai",
                 do:
                   "AI-proposed requirements, reviewed by you and compared with your confirmed skills.",
@@ -603,11 +603,7 @@
               proposed
             />
             <article class="journey-path">
-              <span class="journey-badge">1 · Suggested practice path</span><h2>
-                {@path.path.title}
-              </h2><p>
-                Focus on the gaps between your current skills and the target levels in this path.
-              </p><ol>
+              <h2>Practice steps</h2><p class="goal-summary">{@path.path.title}</p><ol>
                 <li :for={step <- @path.version.steps}>
                   <strong>{step["title"]}</strong><span>{step["minutes"]} min practice</span>
                 </li>
@@ -639,7 +635,7 @@
       </p>
     </section>
     <div :if={@closed} class="journey-paused">
-      <h1>Your next step can wait.</h1><p>Your saved answers are here when you’re ready.</p><button
+      <h1>Setup paused</h1><p>Your answers are saved. Resume setup to continue.</p><button
         id="journey-resume"
         phx-click="open"
         class="learning-button"

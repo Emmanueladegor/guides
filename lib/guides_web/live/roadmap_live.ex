@@ -248,13 +248,16 @@ defmodule GuidesWeb.RoadmapLive do
                         do: "AI-assisted roadmap · reviewed requirements",
                         else: "Manual path · AI disconnected"
                       )}</span><span>Version {@data.version.number}</span>
-                </div><h1>{@data.path.title}</h1><p :if={@data.path.goal != @data.path.title}>
+                </div><h1>Your learning path</h1><p class="goal-summary">{@data.path.title}</p><p
+                  :if={@data.path.goal != @data.path.title}
+                  class="goal-summary"
+                >
                   {@data.path.goal}
                 </p><div class="path-actions">
                   <span id="path-total"><.icon name="hero-clock" class="size-4" />
                   About {Learning.total_minutes(@data.version.steps)} minutes · {length(
                     @data.version.steps
-                  )} steps</span>
+                  )} {if length(@data.version.steps) == 1, do: "step", else: "steps"}</span>
                   <%= if @data.path.active_version == @data.version.number do %>
                     <span id="accepted-path" class="status-label">Accepted</span>
                   <% else %>
@@ -412,11 +415,11 @@ defmodule GuidesWeb.RoadmapLive do
                       height="750"
                       loading="lazy"
                     /><figcaption>Photo: Vlada Karpovich / Pexels</figcaption>
-                  </figure><h2>Make room for learning</h2><.link
+                  </figure><h2>Review your plan</h2><.link
                     navigate={~p"/gaps"}
                     class="text-action"
                   >Review goals & gaps</.link><p>
-                    Try one focused session at a time. If you miss a day, your place will still be here.
+                    Adjust the goal, requirements or pace as your needs change. Your saved work stays available.
                   </p><p class="preview-notice">
                     {if @data.path.source == "preview",
                       do:

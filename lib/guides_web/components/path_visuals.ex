@@ -13,7 +13,7 @@ defmodule GuidesWeb.PathVisuals do
       aria-label="Current skills compared with goal requirements"
     >
       <span class="gap-label">YOUR SKILLS → YOUR GOAL</span>
-      <h2>See exactly what to build on.</h2>
+      <h2>Current and required skills</h2>
       <p>
         Compared with your confirmed profile today. Levels are self-reported; unknown means we still need your input.
       </p>

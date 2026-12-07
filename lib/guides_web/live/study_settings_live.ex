@@ -60,7 +60,7 @@ defmodule GuidesWeb.StudySettingsLive do
         <.navigation active="pace" />
         <section class="learning-main">
           <header class="path-heading">
-            <h1>Make learning fit your week.</h1>
+            <h1>Your learning schedule</h1>
             <p>Choose a pace you can return to. A missed day never erases the work you've done.</p>
           </header>
           <div class="pace-layout">
@@ -72,7 +72,7 @@ defmodule GuidesWeb.StudySettingsLive do
               class="pace-form"
               phx-hook="StudyFlow"
             >
-              <h2>Your study rhythm</h2>
+              <h2>Study schedule</h2>
               <p class="section-description">
                 One session per study day. These are planning preferences, not a schedule or a deadline.
               </p>
@@ -83,7 +83,7 @@ defmodule GuidesWeb.StudySettingsLive do
               </ol>
               <div id="study-step-minutes" data-study-step class="study-flow-panel">
                 <h3>How much time feels right?</h3>
-                <p class="section-description">A little focused time is a good place to begin.</p>
+                <p class="section-description">Choose how many minutes you can spend per session.</p>
                 <.input
                   field={@form[:session_minutes]}
                   type="number"
@@ -143,7 +143,7 @@ defmodule GuidesWeb.StudySettingsLive do
             </.form>
             <aside class="pace-explanation">
               <.icon name="hero-clock" class="size-7" />
-              <h2>A guide, not a countdown.</h2>
+              <h2>How estimates work</h2>
               <p>
                 Your roadmap uses this pace to estimate sessions and weeks. Progress uses only the effort left on unfinished steps.
               </p>

@@ -162,7 +162,7 @@ defmodule GuidesWeb.GoalsLive do
           <header class="path-heading">
             <h1>
               {if @live_action == :gaps,
-                do: "What stands between you and your goal?",
+                do: "Your learning gaps",
                 else: "Choose a direction."}
             </h1><p>Start with a role, a project or a new stack. Your choices stay editable.</p>
           </header>
@@ -206,7 +206,9 @@ defmodule GuidesWeb.GoalsLive do
             <% else %>
               <section class="goal-summary">
                 <div>
-                  <h2>{@goal.title}</h2><p>{@goal.kind} goal · saved by you</p>
+                  <h2>Your goal</h2><p class="goal-summary">{@goal.title}</p><p>
+                    {@goal.kind} goal · saved by you
+                  </p>
                 </div><.link navigate={~p"/goals"} class="text-action">Edit goal</.link>
               </section>
               <GuidesWeb.PathVisuals.comparison id="goal-skill-comparison" gaps={@gaps} />

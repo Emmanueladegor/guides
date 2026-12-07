@@ -42,7 +42,7 @@ defmodule GuidesWeb.WorkspaceLive do
            as: :profile
          )
      )
-     |> stream(:requests, requests)}
+     |> stream(:requests, Enum.filter(requests, &(&1.operation == "discover_skills")))}
   end
 
   def handle_params(params, _url, socket) do
@@ -217,7 +217,14 @@ defmodule GuidesWeb.WorkspaceLive do
             &(&1.status in ["queued", "running"])
           )
 
-        {:noreply, socket |> stream_insert(:requests, request) |> assign(:busy, busy)}
+        socket = assign(socket, :busy, busy)
+
+        socket =
+          if request.operation == "discover_skills",
+            do: stream_insert(socket, :requests, request),
+            else: socket
+
+        {:noreply, socket}
 
       _ ->
         {:noreply, socket}

@@ -641,3 +641,11 @@ html[data-guides-theme="dark"] .landing-hero h1 span,html[data-guides-theme="dar
 .sidebar-goal details[open] .goal-expand::after{content:"Hide full goal";font-size:11px}
 .sidebar-goal p{margin:6px 0 0;font-size:13px;font-weight:400;line-height:1.6}
 .workspace-nav[data-collapsed="true"] .sidebar-goal{display:none}
+
+/* Keep page titles distinct from long learner-authored goals. */
+.learning-main .path-heading h1{font-size:clamp(26px,2.4vw,32px);line-height:1.2;font-weight:600;letter-spacing:-.025em;text-wrap:wrap}
+.guides-app .goal-summary{font-size:16px;font-weight:400;line-height:1.65;letter-spacing:normal;max-width:75ch;overflow-wrap:anywhere;text-wrap:wrap;color:var(--g-muted)}
+.path-heading .goal-summary{margin-top:16px}
+.journey-path .goal-summary{margin:12px 0 24px}
+.roadmap-resume h2{font-size:22px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:650px){.guides-app .goal-summary{font-size:14px}.learning-main .path-heading h1{font-size:26px}}
