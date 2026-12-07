@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.27.0 AI-led goal-to-roadmap journey
+## Current version: 0.28.0 AI-led goal-to-roadmap journey
 
 Start at `/start` after signing in: short skills, experience, goal and rhythm questions save to your account; review the answers, build a local practice path, then explicitly accept it to open the classroom. `/continue` resumes accepted learning or setup. The main menu is Learn, My path and Progress; editing tools live under Edit my plan.
 
@@ -157,3 +157,7 @@ Single choices save and advance; Back and reload retain the current question. Se
 The guided path review, roadmap and goals screen show current versus required proficiency, gap status and starter-graph IDs versus custom skills. Comparison uses the confirmed profile and only appears on a roadmap associated with the current goal. Unknown levels remain unconfirmed. Path completion does not silently raise skill proficiency.
 
 Progress includes a focused-session suggestion using saved study pace and a copyable report of accepted-path progress, criteria and activity counts. Raw saved answers are excluded. Copying, estimates and comparison make no LLM calls. See the [end-to-end test guide](docs/qa/2026-12-07-end-to-end.md).
+
+### Reliability review (v0.28)
+
+Unexpected AI adapter exceptions and invalid return shapes now fail cleanly without leaving requests running. Plain-language recovery messages preserve saved answers. See the [focused Elixir review](docs/release/elixir-review-2026-12-07.md) and [three-minute demo checklist](docs/release/demo-script.md). User acceptance and recording remain pending.

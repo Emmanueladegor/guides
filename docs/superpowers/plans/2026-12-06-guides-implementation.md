@@ -19,7 +19,7 @@
 - Preserve account isolation and evidence provenance; model output is untrusted data.
 - One active path per account; on-demand lessons; no arbitrary code execution.
 - Keep original starter files; sources outside this repository remain read-only.
-- Solo entry using coding agents. Record real decisions under 200 work-log lines before/with implementation, use Decision: Dn commit trailers, preserve history.
+- Solo entry using coding agents. Record real decisions before/with implementation; the organizer relaxed the line cap per participant clarification on December 7, use Decision: Dn commit trailers, preserve history.
 - Deadline: 9 December 2026 at 09:00 CET / 09:00 Lagos. Target submission: 8 December evening.
 - Recommendations below are implementation defaults, not claims that services are already configured.
 

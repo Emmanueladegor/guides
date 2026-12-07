@@ -336,7 +336,9 @@ defmodule GuidesWeb.WorkspaceLive do
                             <% request.error_category == "disabled" && !@discovery_enabled -> %>
                               Your message is saved. Live AI is not connected in this preview. You can add and confirm your skills in the profile panel.
                             <% true -> %>
-                              Your message is saved, but your guide couldn't respond. Add your skills manually in the profile panel, or try again.
+                              Your message is saved. {Guides.AI.Failure.message(
+                                request.error_category
+                              )} You can also add your skills in the profile panel.
                           <% end %>
                         </p>
                         <button

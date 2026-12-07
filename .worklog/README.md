@@ -195,3 +195,14 @@
 - Bring current versus required levels, gap status and starter-graph provenance into journey and matching roadmap. Scope comparisons to the goal that produced the path; keep custom skills explicit and unknown proficiency unconfirmed. No learner data changes.
 - Add a pace-based next-session timebox, completion target and copyable progress report. Elixir derives reports from accepted versions; exclude raw saved answers and separate exercises, quiz attempts and self-reported completion. Clipboard failures select text and explain manual copying. Correct AI source label.
 - Regression checks cover account isolation, stale goal mismatch, raw-answer exclusion, AI-failure answer preservation, revision history and clipboard rejection. QA browser verified graph IDs, current/required levels, session timebox and successful report copy; 390px page has no horizontal overflow. No new AI requests. Validation details in docs/qa/2026-12-07-end-to-end.md.
+
+## D40: Contain provider exceptions and document idiomatic Elixir choices
+- **Context:** Participant shared organizer guidance emphasizing idiomatic core code, agent steering and graceful AI failure. They also relayed removal of the work-log line cap.
+- **Finding:** A test adapter exception reproduced an uncaught error after an AI request became running. Unexpected adapter return shapes had the same failure boundary weakness.
+- **Options:** Rescue the entire Oban job, depend only on job retries, or contain unexpected adapter failures at the provider call.
+- **Choice:** Narrow provider-call rescue and result-shape checks return a terminal provider_error. Keep database errors and process supervision visible to Oban. Existing transient response retries remain bounded.
+- **Why:** A failed external call must not block future learner requests or expose raw provider details. Broad rescue would conceal database and implementation failures.
+- **Agent role:** Inspected supervision and context boundaries, wrote a failing reproduction, applied the narrow fix and verified new requests are allowed afterward. Participant supplied the judging emphasis and prioritized reliability over more decorative features.
+- **UX:** Shared actionable explanations cover missing configuration, rejected credentials, timeouts and invalid output. Saved answers and practice remain available.
+- **Validation:** 214 Elixir tests and asset build pass. No learner account writes, live API calls or deliberate production failures. The release includes a focused review document and a three-minute recording checklist; live recording remains pending.
+- **Log policy:** Preserve useful decision detail rather than compressing to 200 lines. Retain the original challenge document unchanged; record the organizer clarification as supplied by the participant.

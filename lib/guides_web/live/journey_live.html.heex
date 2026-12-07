@@ -424,7 +424,7 @@
                   else: "Connecting your skills to your goal…"}
               </p>
               <p :if={@ai_request.status == "failed"}>
-                Your answers are saved, but your guide could not finish this request. Try again above, or go back to edit your answers.
+                Your answers are saved. {Guides.AI.Failure.message(@ai_request.error_category)} Go back to edit your answers or retry when the issue is resolved.
               </p>
               <div :if={@ai_request.status == "ready"}>
                 <p>{@ai_request.result["question"] || @ai_request.result["summary"]}</p>

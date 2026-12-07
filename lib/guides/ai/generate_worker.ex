@@ -12,10 +12,22 @@ defmodule Guides.AI.GenerateWorker do
     end
   end
 
+  # Contain adapter failures at the external boundary. Database and process failures
+  # remain visible to Oban and supervision; do not rescue the whole job.
+  defp call_provider(provider, request) do
+    case provider.generate(request.operation, request.context, model: request.model) do
+      {:ok, data, usage} when is_map(data) and is_map(usage) -> {:ok, data, usage}
+      {:error, category} when is_atom(category) -> {:error, category}
+      _ -> {:error, :provider_error}
+    end
+  rescue
+    _ -> {:error, :provider_error}
+  end
+
   defp generate(request, attempt) do
     request = request |> change(status: "running", attempts: attempt) |> Repo.update!()
     provider = Application.get_env(:guides, :ai_provider, Guides.AI.DisabledProvider)
-    result = provider.generate(request.operation, request.context, model: request.model)
+    result = call_provider(provider, request)
 
     outcome =
       with {:ok, data, usage} <- result,

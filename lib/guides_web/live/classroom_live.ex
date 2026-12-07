@@ -388,7 +388,7 @@ defmodule GuidesWeb.ClassroomLive do
                 Your guide is preparing this lesson. You can keep working below; the result will be saved.
               </p>
               <p :if={@ai_request && @ai_request.status == "failed"}>
-                Lesson generation is unavailable ({@ai_request.error_category}). Your practice brief and saved work are safe.
+                {Guides.AI.Failure.message(@ai_request.error_category)} Your practice brief and saved work are safe.
               </p>
               <button
                 phx-click="generate_lesson"

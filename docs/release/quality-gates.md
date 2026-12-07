@@ -34,4 +34,4 @@ Exercise desktop and mobile sidebar, back/forward, refresh, reconnect, invalid i
 
 Rehearse offline now with clearly labelled sample data. Reserve final recording until live integration is verified. Later live testing uses a small fixed request set and records usage; do not repeatedly regenerate for visual changes.
 
-Submission gate: public repo; Elixir/Phoenix stack named; reproducible README; decision log under 200 lines; sanitized agent files/logs; unchanged git history; screen recording under 3 minutes. Deadline: 9 December 2026 at 09:00 CET (09:00 Lagos).
+Submission gate: public repo; Elixir/Phoenix stack named; reproducible README; clear decision log (organizer relaxed the line cap, per participant clarification on December 7); sanitized agent files/logs; unchanged git history; screen recording under 3 minutes. Deadline: 9 December 2026 at 09:00 CET (09:00 Lagos).

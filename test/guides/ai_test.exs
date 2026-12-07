@@ -21,6 +21,26 @@ defmodule Guides.AITest do
     assert cached.id == fresh.id
   end
 
+  test "unexpected provider failures terminate requests and unblock later work", %{scope: scope} do
+    for input <- ["crash", "unexpected"] do
+      {:ok, req} = AI.request(scope, "discover_skills", %{"text" => input}, input)
+
+      assert :ok =
+               Guides.AI.GenerateWorker.perform(%Oban.Job{
+                 args: %{"request_id" => req.id},
+                 attempt: 2
+               })
+
+      {:ok, stored} = AI.get_request(scope, req.id)
+      assert stored.status == "failed"
+      assert stored.error_category == "provider_error"
+      assert stored.result == nil
+      refute inspect(stored) =~ "private provider exception"
+    end
+
+    assert {:ok, _} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "after-crash")
+  end
+
   test "duplicate key reuses durable request", %{scope: scope} do
     assert {:ok, first} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one")
     assert {:ok, second} = AI.request(scope, "discover_skills", %{"text" => "SQL"}, "one")
