@@ -591,5 +591,5 @@ This audit adds verified commit references and missing dates to existing entries
 - **Choice:** Use equal current/required cells, distinct tinted labels, and a separate skill/status row that stacks on small screens.
 - **Why:** Preserve readable values and consistent alignment without making skill names smaller. The trade-off is slightly taller cards.
 - **Agent's role:** The participant flagged the issue during recording. Codex adjusted the shared comparison component and checked responsive rendering.
-- **Commits:** Fill after the implementation commit.
+- **Commits:** `a32c7db`.
 - **Looking back:** Comparison values deserve their own space, especially for long catalogue names.
