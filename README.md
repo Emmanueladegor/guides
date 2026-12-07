@@ -22,7 +22,7 @@ Using AI tools is not evidence of AI engineering or deployment proficiency. Prop
 
 - **Transferable-skills explanations:** generated lessons connect confirmed existing skills to new concepts and explain what still needs learning. Source-skill references are validated.
 - **Short activities and resuming after a missed day:** activities use the saved session length, defaulting to 20 minutes. Timed actions add up to the timebox and include a stopping point and return instruction. Saved work survives missed days; estimates are effort guidance, not calendar deadlines or promises of mastery.
-- **Optional CV input:** text PDF/TXT extraction runs in the browser. The source file is not uploaded. Email addresses, phone numbers and URLs are filtered before extracted text is sent for AI skill discovery, with server-side filtering too. Maximum 2 MB, 10 pages and 100,000 UTF-8 bytes; oversized, scanned, encrypted and unsupported files receive an error. Review and edit proposed skill chips before confirming.
+- **Optional CV input:** text PDF/TXT extraction runs in the browser. The source file is not uploaded. Email addresses, phone numbers and URLs are filtered before extracted text is sent for AI skill discovery, with server-side filtering too. Intake limits are 2 MB, 10 pages and 100,000 UTF-8 bytes. AI discovery also has a smaller 32,000-byte total request limit, including prompts and the skill catalogue, so some accepted documents must be shortened before AI analysis; oversized, scanned, encrypted and unsupported files receive an error. Review and edit proposed skill chips before confirming.
 - **Saved setup and navigation:** autosave, a stable saving spinner, confirmed saved state, explicit save/disconnection errors, retained answers when going back, and completed setup markers. Saved status follows a server acknowledgement of the latest field values.
 - **Visible skill comparisons and route maps:** current and required levels, gap labels, confirmed foundation, completed checks, current step, upcoming steps and a goal flag. The map updates with completion and reopening.
 - **Practice history and feedback:** save exercises, questions and quiz attempts; filter saved work and restore an exercise as a new draft. Submitted quiz choices show red crosses or green checks with explanations. Scores do not automatically complete lessons.
@@ -77,11 +77,16 @@ Automatic browser refresh is off by default because the embedded preview browser
 
 ## Automated checks
 
+The release suite passed **229 Elixir tests** (unit, database integration and LiveView interaction tests) and **25 JavaScript unit tests**. Tests cover response validation, account isolation, saved progress, revised completion criteria and AI failure recovery. Live OpenAI walkthroughs are recorded separately; passing mocked provider tests does not prove a live service is available.
+
+[GitHub Actions](https://github.com/Emmanueladegor/guides/actions/workflows/ci.yml) runs the checks on pushes and pull requests using an isolated PostgreSQL 17 service. CI receives no OpenAI key. It also checks formatting without modifying source, tests the startup launcher with fake credentials, and validates decision trailers against full Git history.
+
 ```sh
 mix precommit
 node --test assets/test/*.test.mjs
 mix assets.build
 python3 scripts/check_worklog.py
+python3 -m unittest discover -s scripts/tests
 ```
 
 Automated provider tests use controlled fixtures; they do not claim to be live network calls. Live provider walkthroughs and the controlled missing-key recording are separate evidence. `GET /health` checks that the web process responds, not external-provider availability.

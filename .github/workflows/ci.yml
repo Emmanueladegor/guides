@@ -1,0 +1,75 @@
+name: Checks
+
+on:
+  push:
+    branches: [main, feat/learning-workspace]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Elixir, browser hooks and work log
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MIX_ENV: test
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGHOST: localhost
+      AI_PROVIDER: disabled
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Audit actual decision-bearing commits, not GitHub's synthetic PR merge.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: '29'
+          elixir-version: '1.20.5'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: assets/package-lock.json
+      - name: Install locked dependencies
+        run: |
+          mix deps.get --check-locked
+          npm ci --prefix assets
+      - name: Compile with warnings as errors
+        run: mix compile --warnings-as-errors
+      - name: Check formatting without changing files
+        run: mix format --check-formatted
+      - name: Run Elixir unit and integration tests
+        run: mix test
+      - name: Run browser-hook unit tests
+        run: node --test assets/test/*.test.mjs
+      - name: Build browser assets
+        run: mix assets.build
+      - name: Test the API launcher without real credentials
+        run: python3 -m unittest discover -s scripts/tests
+      - name: Verify decision history
+        run: python3 scripts/check_worklog.py
+      - name: Verify checks left tracked files unchanged
+        run: git diff --exit-code

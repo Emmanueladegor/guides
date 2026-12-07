@@ -2,7 +2,7 @@
 
 The local review edit uses real browser recordings and real model results. It includes a separate, labelled missing-key test. Playback runs at normal speed; cuts remove waiting and switch between the typed, CV and failure examples. Narration uses a male HeyGen voice and the edit uses Remotion. The review export is 1920×1080, from 1600×900 screen captures. It is not native 4K.
 
-The video is awaiting participant review. Add the approved YouTube, Vimeo or Loom URL to the submission form after upload. A hosted application is not claimed here.
+The participant approved the 2:55 edit, and it was uploaded to YouTube as Unlisted. Its URL is shared directly for the submission rather than published in this repository. A hosted application is not claimed here.
 
 | Time | On-screen capability | Evidence |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ The video is awaiting participant review. Add the approved YouTube, Vimeo or Loo
 - Completion is self-reported. Exercises are saved, not AI-graded. Knowledge-check feedback is distinct from completion.
 - The path revision demonstration uses a disposable test account. Changing a completed step's criteria reopened that step: progress changed from 1 of 4 to 0 of 4 while its previous work remained in history.
 - The failure demonstration uses an isolated environment without an API key. It does not alter the working learner environment or substitute fabricated model output.
-- No video has been uploaded as part of this preparation. Review the local export before publishing.
+- The approved video is Unlisted. Keep the watch URL out of public repository changes unless the participant asks to publish it.
 
 ## Release checks
 

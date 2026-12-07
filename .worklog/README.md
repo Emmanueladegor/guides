@@ -630,3 +630,15 @@ This audit adds verified commit references and missing dates to existing entries
 - **Agent's role:** The participant insisted on smooth pacing, visible core capabilities, CV and revision evidence, and review before publication. Codex recorded the new interactions, tested the revision outcome, regenerated the narration and prepared the release checks and coverage table, and corrected the README CV text limit to match the existing 100 KB implementation.
 - **Commits:** `87bd13e`.
 - **Looking back:** Keep the review gate and truthful test disclosures. With more time, capture native 1080p source footage and provide a separate longer tutorial rather than overloading the submission video.
+
+### D56. Run the submission checks on GitHub
+
+- **When:** day 4
+- **Area:** testing and delivery
+- **Context:** The participant asked whether tests were included and requested a final code review before submission. Tests existed locally, but the public repository had no automated checks on pushes or pull requests.
+- **Options considered:** Rely on recorded local test results; add a read-only GitHub Actions workflow with an isolated PostgreSQL service; add a broader deployment pipeline.
+- **Choice:** Run compilation, non-mutating formatting checks, Elixir tests, browser-hook tests, asset builds, launcher tests and decision-log validation on GitHub. Fetch full history and check the actual PR head for decision trails. Keep live OpenAI calls outside CI.
+- **Why:** Judges and contributors can inspect repeatable checks without an API key or access to the local machine. A single supported runtime keeps execution modest; cross-version and production deployment testing remain separate work.
+- **Agent's role:** The participant requested concrete improvements before submitting. Codex reviewed the AI boundary and test setup, identified the missing CI workflow, clarified unit versus integration evidence and the distinct CV intake/provider bounds, updated the completed demo status without exposing its unlisted URL, and preserved the demonstrated product behavior.
+- **Commits:** Pending the implementing commit, linked by the next normal commit.
+- **Looking back:** Automating existing checks is a safer final change than restructuring large LiveViews immediately before submission. Add a runtime matrix and broader operational tests after the hackathon.
