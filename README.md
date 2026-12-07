@@ -4,7 +4,7 @@ A conversational adaptive learning workspace for developers working toward a rol
 
 **Stack:** Elixir, Phoenix, LiveView, Ecto and PostgreSQL. Built for Proxify’s far-distance challenge.
 
-## Current version: 0.25.0 AI-led goal-to-roadmap journey
+## Current version: 0.26.0 AI-led goal-to-roadmap journey
 
 Start at `/start` after signing in: short skills, experience, goal and rhythm questions save to your account; review the answers, build a local practice path, then explicitly accept it to open the classroom. `/continue` resumes accepted learning or setup. The main menu is Learn, My path and Progress; editing tools live under Edit my plan.
 

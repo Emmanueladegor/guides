@@ -177,7 +177,7 @@
                   else: "How familiar does this feel?"}
               </h1><p>
                 {if @data["detail"] == "experience",
-                  do: "A project, a work task, or a first tutorial—what did you do?",
+                  do: "Think of a project, work task or first tutorial. What did you do?",
                   else:
                     "Choose what feels closest. Selecting an answer saves it and moves you forward."}
               </p>
@@ -257,7 +257,7 @@
                 required
               />
               <p :if={!@data["_ai_requirements"]} class="journey-hint">
-                Start with one to three. The first draft targets intermediate familiarity and allocates 60 minutes of practice per gap—not a promise of mastery. You can edit these in the roadmap.
+                Start with one to three. The first draft targets intermediate familiarity and allocates 60 minutes of practice per gap. This is practice time, not a promise of mastery. You can edit these in the roadmap.
               </p>
             </div>
             <div :if={@stage == 4}>
@@ -314,7 +314,7 @@
               >{if @stage == 0 && @ai_enabled, do: "Find my skills", else: "Continue"}
               <.icon name="hero-arrow-right" class="size-4" /></button>
             </footer>
-            <button :if={@stage == 0} type="button" phx-click="review_manual" class="journey-back">I’ve listed my skills — review without AI</button>
+            <button :if={@stage == 0} type="button" phx-click="review_manual" class="journey-back">Review my listed skills without AI</button>
             <button
               :if={@stage == 0}
               type="button"
@@ -433,12 +433,24 @@
                     {skill["name"]} · unconfirmed
                   </li>
                 </ul>
-                <ol :if={@ai_request.operation == "plan_path"}>
+                <GuidesWeb.PathVisuals.route
+                  :if={@ai_request.operation == "plan_path"}
+                  id="proposed-gap-route"
+                  steps={@ai_request.result["requirements"]}
+                  proposed
+                />
+                <h2 :if={@ai_request.operation == "plan_path"} class="gap-label">
+                  GAPS · WHY THESE STEPS MATTER
+                </h2>
+                <ol :if={@ai_request.operation == "plan_path"} class="gap-details">
                   <li :for={r <- @ai_request.result["requirements"]}>
                     <div>
                       <strong>{r["name"]} · {r["minutes"]} min</strong><p>{r["why"]}</p><p>
                         {r["outcome"]}
-                      </p><small>Done when: {r["criteria"]}</small>
+                      </p><small class="done-criterion"><.icon
+                        name="hero-check-circle"
+                        class="size-5"
+                      /> <span><strong>Done when:</strong> {r["criteria"]}</span></small>
                     </div>
                   </li>
                 </ol>
@@ -448,7 +460,7 @@
                   phx-click="use_ai"
                   class="learning-button"
                 >Continue with this direction <.icon name="hero-arrow-right" class="size-4" /></button>
-                <p>
+                <p class="route-guidance">
                   Go back to adjust your goal if this direction does not fit. You can review individual gaps in the roadmap.
                 </p>
               </div>
@@ -464,6 +476,11 @@
           <div :if={@stage == 3 && @ai_enabled && @data["_ai_requirements"]} id="saved-ai-focus">
             <h1 tabindex="-1">Your recommended learning focus.</h1>
             <p>{@data["_ai_summary"]}</p>
+            <GuidesWeb.PathVisuals.route
+              id="saved-gap-route"
+              steps={@data["_ai_requirements"]}
+              proposed
+            />
             <ol class="journey-path">
               <li :for={requirement <- @data["_ai_requirements"]}>
                 <div>
@@ -526,6 +543,11 @@
                 else:
                   "Built from your confirmed answers with local planning rules. This path uses your manually chosen requirements."}
             </p>
+            <GuidesWeb.PathVisuals.route
+              id="recommended-gap-route"
+              steps={@path.version.steps}
+              proposed
+            />
             <article class="journey-path">
               <span class="journey-badge">1 · Suggested practice path</span><h2>
                 {@path.path.title}

@@ -502,6 +502,11 @@ defmodule GuidesWeb.ClassroomLive do
             </footer>
           </article>
           <aside class="lesson-coach">
+            <GuidesWeb.PathVisuals.route
+              id="classroom-route"
+              steps={@progress.steps}
+              current={@data.step["key"]}
+            />
             <h2>Your lesson companion</h2><p id="coach-status">
               Live tutoring is not connected yet. Save a question here for later; nothing is sent or answered automatically.
             </p><.form
@@ -519,10 +524,9 @@ defmodule GuidesWeb.ClassroomLive do
                 required
                 maxlength="20000"
               /><button class="learning-button secondary" phx-disable-with="Saving…">Save question</button>
-            </.form><details class="lesson-resources">
-              <summary>Lesson resources</summary><p>
-                This preview is complete without a video. Relevant YouTube discovery will be connected later.
-              </p>
+            </.form><details class="lesson-resources" open>
+              <summary>Lesson resources</summary>
+              <GuidesWeb.PathVisuals.video topic={@data.step["title"]} />
             </details><h3>Your saved work</h3>
             <div class="history-filters" role="group" aria-label="Filter saved work">
               <button

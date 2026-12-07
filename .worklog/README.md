@@ -35,34 +35,34 @@
 - **Agent role:** Proposed durability boundaries and failure tests; participant emphasized real agent behavior and failure handling.
 - **Commits:** Implementation pending; use Decision: D3.
 - **Looking back:** Real provider evaluation pending secure API configuration.
-## D4 — Authentication visual direction and motion
+## D4 : Authentication visual direction and motion
 - Decision: use an ultramarine/citrus editorial auth layout with self-hosted DM Sans.
 - Why: distinct identity while preserving standard, stable auth controls.
 - Motion: GSAP DrawSVG and ScrollTrigger; Lenis shares one ticker with teardown and reduced-motion handling.
 - Initial validation: asset build succeeded; 126 tests passed. Browser inspection initially timed out.
 - Follow-up: browser auth flow and manual motion control verified; D6 supersedes the initial palette.
-## D5 — Profile confirmation and build-only AI
+## D5 : Profile confirmation and build-only AI
 - Decision: persist account-owned skill profiles with optimistic versions and explicit confirmation; taxonomy remains read-only.
 - Why: synonyms and custom skills must be reviewable, and stale tabs must not overwrite newer work.
 - Agent role: implement and test contexts, streamed request history, confirmation and failure fallback.
 - User steering: live LLM integration comes last; DisabledProvider prevents network calls even if credentials exist.
 - Validation: profile tests failed before implementation; browser verified signup, saved message failure, manual taxonomy skill and profile reload.
-## D6 — Gamma color reference
+## D6 : Gamma color reference
 - Decision: user requested colors from https://gamma.app/. Sampled live CSS: navy #002253, action #0540ad, vivid blue #0740df, sky #63acf7, cream #faf9f5.
 - Why: use the requested reference palette while preserving Gu!des layouts and accessible stationary controls.
 - Motion: manual reduction removes Lenis/GSAP styles and persists across auth navigation; re-enabling restores scroll movement. OS preference switching not browser-emulated.
 - Final milestone validation: 133 tests pass; asset build and diff checks pass. Desktop/mobile captures reviewed; no material visual regressions. See docs/qa-checklist.md for limits.
-## D7 — Testable learning flow before live AI
+## D7 : Testable learning flow before live AI
 - Decision: add an explicitly opt-in Elixir sample path and authored sample lessons, labelled preview throughout; no generated or personalized claims.
 - Why: participant requests working roadmap, classroom and progress now with LLM disconnected. Production generation remains pending.
 - Data: immutable path versions with validated ordered steps, scoped ownership, explicit acceptance and version checks. Preview steps live in versioned JSON, not taxonomy parent links.
 - Completion: self-reported, separate from quiz scores and submitted evidence; preserve history across revisions and require review when criteria change.
 - Roadmap milestone: 138 tests pass; local migration/assets succeed; browser verifies opt-in draft and explicit acceptance.
-## D8 — Saved classroom content and honest evidence
+## D8 : Saved classroom content and honest evidence
 - Decision: persist one sample lesson per step/criteria fingerprint; keep quiz keys server-side and score submitted choices deterministically.
 - Why: saved content stays usable without AI; exercise storage, quiz results and self-reported completion are separate evidence types. Code is never executed.
 - Validation: 143 tests pass; browser checked quiz result and saved exercise. Coach questions persist without claiming a response.
-## D9 — Completion, revisions and display modes
+## D9 : Completion, revisions and display modes
 - Decision: completion/reopening append events; progress counts current step criteria only. Revisions are drafts until accepted, with stale-version rejection.
 - Why: preserve evidence and explain denominator changes; avoid treating quiz results or page visits as mastery.
 - UI steering: participant requests GSAP/Lenis motion, light/dark modes, lemon-green/orange accents and licensed Pexels photography. Extend Gamma base rather than replacing navigation.
@@ -72,14 +72,14 @@
 - Browser: accepted revision preserves history, completion changes remaining effort, display choice persists, manual motion control removes/restores Lenis. Real mobile hardware and live OS preference changes remain unverified.
 - Agent practice: Codex implemented the slice and a separate review agent checked code and captures. UI verdict: ship captured layouts; two functional findings fixed with regression coverage.
 - Remaining: real goal/gap/path/lesson generation, provider-failure evaluation and hosted deployment are pending. Sample content is not a completed live agent feature.
-## D10 — Preserve reading orientation across lesson navigation
+## D10 : Preserve reading orientation across lesson navigation
 - Browser finding: Next/Previous lesson patched content but retained the old scroll position, hiding the new heading on mobile.
 - Choice: a lesson-identity hook moves focus and scroll only when the lesson changes; the existing Lenis owner handles an immediate jump, with native scrolling under reduced motion. Saving work does not reposition the page.
 - Navigation hover now differs from the selected page and applies only to hover-capable devices, preventing a second apparent active item.
 - Validation: 150 Elixir tests and 2 JavaScript navigation tests pass; assets build. Browser replay verified heading focus/visibility on desktop and mobile, with motion enabled and reduced.
 - Full journey: workspace → roadmap → classroom → progress at measured 1440px and 390px; saved exercise/quiz/completion, reopening/history, question reload, themes and scroll-linked photography checked. No measured page overflow.
 - Limits: real device touch/keyboard and live OS preference changes untested. Unattributed MutationObserver console errors persist without observed flow failure. LLM remains disconnected.
-## D11 — Local console isolation and conversation workspace
+## D11 : Local console isolation and conversation workspace
 - Diagnostic: no MutationObserver usage in the app bundle; script-free JSON/plain HTML controls were clean. Removing Phoenix's hidden browser-reload frame stopped new errors; restoring it reproduced the error. An early page error listener did not receive it, so the underlying browser/frame integration stack remains unidentified.
 - Mitigation: automatic browser reload is opt-in with GUIDES_BROWSER_RELOAD=1; server code reload remains enabled. This affects development only. No errors are suppressed and production behavior is unchanged.
 - Workspace: preserve the approved palette, add an independently scrolling central conversation with stationary composer, persistent left navigation and a saved learning board on the right. Mobile switches between conversation/board/profile.
@@ -87,7 +87,7 @@
 - New messages follow the bottom; reading earlier messages does not trigger an automatic jump. Disabled AI requests show connection pending instead of a futile retry.
 - Verification: 152 Elixir tests and 3 JavaScript tests pass; assets build. Browser checked desktop/mobile panels, saved message follow, profile draft retention and dark mode. Fresh workspace tab has no console errors with reload frame disabled.
 - Remaining live AI work: goal suggestions, editable generated gaps, personalized path/lesson generation, tutor and real provider failure evaluation. User explicitly keeps the LLM disconnected.
-## D12 — Saved goals, gap comparison and manual roadmap fallback
+## D12 : Saved goals, gap comparison and manual roadmap fallback
 - User request: goal-selection and gap-analysis screens connected to roadmap, keeping AI disconnected and current visual design.
 - Choice: store role/project/stack intent plus user-confirmed requirements. Match starter graph identities (or exact custom names) against confirmed profile levels. Distinguish missing, below-target, unconfirmed and covered-by-self-report; never claim mastery or infer taxonomy prerequisites.
 - Offline flow: user supplies skill, target level, practice criteria and estimate. Uncovered requirements become an explicitly manual draft. No AI suggestions, explanations or quizzes are fabricated; accepted manual paths open practice briefs with evidence and self-reported completion.
@@ -96,104 +96,102 @@
 - Validation: 158 Elixir tests and 3 JS tests pass. Browser verified desktop goal save, graph/custom gap comparison, mobile manual draft acceptance, practice completion, old-path evidence and system-theme persistence. No browser console errors during this flow.
 - Regression fixed: accepting a revision must not unset its own selected-path flag. Failing test reproduced it before the fix.
 - Limit: requirements and study estimates are manual fallback choices, not validated curricula. AI goal suggestions and personalized teaching remain deferred by participant request.
-## D13 — Learning pace without progress penalties
+## D13 : Learning pace without progress penalties
 - Scope: implement the approved plan's study-time preference while live AI remains disconnected.
 - Choice: account-owned minutes per session and study days per week, with version checks and database bounds. Start values are explicitly unsaved; concurrent tabs cannot silently overwrite preferences.
 - Estimates: round total/remaining effort up to sessions, then weeks assuming one session per study day. They are approximate effort, not calendar finish dates, reminders or automatic lesson splitting.
 - Integrity: preference saves do not write learning paths, lessons or evidence. Completed work stays complete; missed days never reset progress.
 - UI: extend the established Gamma palette and shared LearningMotion/Lenis lifecycle; native labelled numeric inputs, saved/unsaved states, responsive form and sun/moon controls.
 - Verification: domain and UI tests failed before implementation. Browser verified save/reload, full-path versus remaining estimates, desktop light and narrow-screen dark forms; measured no horizontal overflow and no console errors. Automated release totals recorded in QA notes.
-## D14 — Progressive study setup and compact workspace navigation
+## D14 : Progressive study setup and compact workspace navigation
 - User steering: softer text fields, rising step transitions, collapsible sidebar, gradients and a more spacious outline/content/companion classroom.
 - Choice: progressively enhance the existing saved pace form into minutes → days → review. Validate each field before advancing; keep both inputs mounted, preserve Back values, and persist only on explicit Save. GSAP entrance has reduced-motion and teardown handling; existing Lenis remains the only scroll owner.
 - Navigation: remember expanded/compact mode locally across workspace, roadmap and classroom, with labelled icon controls. Narrow screens use a scrollable icon strip rather than compressing lesson text.
 - Presentation: soften input borders/shadows, retain visible keyboard focus, broaden workspace surface, add restrained palette gradients, widen classroom and keep its outline/lesson footer accessible.
 - Browser regression: LiveView could replace panel nodes after Save and reveal two steps. Added failing replacement-node test, refreshed panel references and stable IDs, then verified only Review remains visible after Save.
 - Validation: full Elixir suite and JS checks; browser reviewed desktop classroom, mobile workspace and dark/reduced-motion study flow, Back retention and collapsed navigation. No console errors observed. No AI or videos fabricated; LLM remains disconnected.
-## D15 — Workspace resume and classroom orientation
+## D15 : Workspace resume and classroom orientation
 - User request: continue Creatify/Udacity-inspired refinement with AI disconnected.
 - Choice: direct resume card on the learning board; saved goal takes precedence over older profile intent. Conversation width, composer and artifact styling follow the existing design.
 - Classroom: show position in the course and real self-reported completion in the outline; update on completion/reopening. Add accessible anchors to learning, practice, quiz (when present) and completion without hiding content or changing evidence semantics.
 - Verification: new outline test failed before implementation. Browser tested board → resume → classroom, mobile anchors/focus, completion 1/2 → 2/2 → reopening 1/2, preserved evidence, desktop light and narrow dark layouts. No observed console errors or horizontal page overflow.
 - Release: 166 Elixir tests, 6 JS tests and asset build. Live AI, generated teaching and video search remain disconnected.
-## D16 — Resume classroom work without overwriting drafts
+## D16 : Resume classroom work without overwriting drafts
 - Choice: lesson-keyed transient LiveView drafts for exercises/questions during classroom navigation. Explicit Save remains the persistence boundary; leaving or refreshing loses unsaved drafts and the exercise form states this.
 - Saved exercises can be copied into an empty editor. Restore looks up entries within the current account and lesson, rejects other entry kinds and refuses to overwrite nonempty drafts. Original evidence stays immutable.
 - Presentation: expandable saved-work history, bounded code wrapping, clear empty history and completed-board state. Restore uses the existing Lenis scroll owner and focuses the editor.
 - Verification: draft navigation test failed before implementation. Browser verified lesson isolation, draft recovery, save/restore and overwrite protection on desktop and narrow layout; no observed console errors or horizontal overflow.
 - Release: 168 Elixir tests, 7 JS tests and asset build. No LLM connection or provider testing; no generated teaching claimed.
-## D17 — Softer controls and left navigation at every size
+## D17 : Softer controls and left navigation at every size
 - User correction: remove colored textbox borders, reduce heavy blue, retain a left sidebar instead of horizontal navigation.
 - Choice: borderless soft-shadow inputs, neutral focus shadows, slate-blue actions and pale selected surfaces. Mobile mounts a compact left rail; expansion overlays content instead of squeezing it.
 - Verification: failing mobile-default hook test now passes. Browser checked vertical rail, expand/collapse, board → classroom, zero-width field borders, shadows, desktop layout and no mobile page overflow; no console errors observed. LLM remains disconnected.
-## D18 — Find saved classroom work by type
+## D18 : Find saved classroom work by type
 - Ruling: refine saved evidence retrieval while provider-dependent features remain deferred under the user’s LLM-last instruction.
 - Choice: All, Exercises, Questions and Activity filters within the existing companion. Reads stay account/lesson scoped; switching lessons resets the filter. All writes refresh the selected category without changing saved evidence or progress semantics.
 - UX: native pressed buttons, wrapping controls, category-specific empty states; retain borderless fields, quiet colors and left sidebar.
 - Verification: failing filter test first, then 169 Elixir tests and 8 JS checks. Browser verified empty Questions, save → visible question, exercise isolation, expanded saved text, desktop/mobile layouts and no console errors or horizontal overflow. LLM remains disconnected.
-## D19 — Review manual path changes without losing evidence
+## D19 : Review manual path changes without losing evidence
 - Choice: edit effort and completion criteria on manual roadmaps, then review a version before explicit acceptance. Keep server-owned keys/outcomes and optimistic revision checks; reject invalid estimates and stale tabs.
 - Progress history resolves readable lesson titles across versions. Changed criteria require fresh completion; unchanged criteria preserve it. Editor receives keyboard focus, fields retain borderless shadows.
 - Verification: failing LiveView tests before implementation; desktop revision 50→55 minutes retained 1/2 completion, mobile cancel did not save. Progress titles and classroom resume verified, no overflow at 390px or observed console errors. Full suite 172 Elixir / 8 JS passes. LLM remains disconnected.
-## D20 — Prepare release and real-mail configuration without enabling AI
+## D20 : Prepare release and real-mail configuration without enabling AI
 - Choice: Phoenix-generated release/migration helpers and environment-only Resend sender configuration. Production requires mail settings rather than silently capturing login mail; development/test adapters stay local. No provider account provisioned or mail sent.
 - Verification: configurable-sender test failed before implementation, then passed with the 172-test suite; production assets/release assembled locally. Generated output excluded from git. A local macOS build is not a hosted/Linux deployment.
 - Handoff: document runtime/database TLS requirements, hosted acceptance checks and all deferred LLM capabilities. DisabledProvider remains the default even with API environment values.
-## D21 — Make orientation consistent across the learning journey
+## D21 : Make orientation consistent across the learning journey
 - User feedback: overall design/menu still unsatisfactory. Review found changing navigation, duplicated header links and a buried next action.
 - Choice: shared grouped left menu, compact account disclosure and one header for display controls. Preserve classroom outline, panel draft behavior and established palette. Mobile expanded menu is bounded to the viewport.
 - Accepted roadmaps expose the next lesson and completed/current/upcoming states; draft revisions do not inherit active-path progress. Test failed before implementation, then 173 Elixir tests and 8 JS checks passed.
 - Browser: desktop workspace/roadmap, mobile sidebar preferences/account menu, continuation to classroom and dark/light modes verified. No observed console errors or horizontal overflow; viewport reset. Model integration is the next phase; DisabledProvider stays enabled.
-## D22 — Explicit OpenAI skill-discovery activation
+## D22 : Explicit OpenAI skill-discovery activation
 - User authorized connecting OpenAI. API credentials are not configured locally; subscription eligibility and key setup remain user-owned. No account identity or credential recorded.
 - Choice: AI_PROVIDER=openai opt-in with required key/model; default remains disabled and tests ignore shell activation. Hidden-input terminal launcher stores no secret file and prevents a second server on the same port.
 - Workspace labels discovery enablement honestly and permits explicit retry of earlier disabled requests. Other generation operations remain deferred. Test failed before implementation; 174 Elixir tests pass. No live API request claimed.
-## D23 — Introduce the product before the workspace
+## D23 : Introduce the product before the workspace
 - User requested an Attio-inspired app preview, GSAP/Lenis landing page, signed-in welcome and sun/moon-only display controls. Built a public LiveView homepage with four explicitly illustrative tour screens and account-aware signup/return actions.
 - Motion uses scoped GSAP cleanup and the existing single Lenis owner. Removed visible motion controls; OS reduced-motion still suppresses smoothing/animation. Optional-control guards prevent hook errors.
 - Verification: landing tests failed before implementation; 176 Elixir / 9 JS checks pass. Desktop/mobile tour, anchor focus, welcome and route return reviewed with no console errors or horizontal overflow. No live AI calls made or claimed.
-## D24 — Richer workspace color roles
+## D24 : Richer workspace color roles
 - User requested purple, green and orange. Violet owns actions, aubergine owns navigation, citrus marks selected destinations, green marks progress and orange warms highlights. Keep readable lesson surfaces and borderless fields.
 - Shared tokens cover light/dark modes; sidebar colors also apply to mobile and the illustrative public tour. No model integration changes.
 - Verification: 176 Elixir tests and asset build pass. Public tour reviewed on desktop and mobile in light/dark themes; no console errors or horizontal overflow observed. This pass changes presentation only.
-## D25 — Keep quality evidence tied to the five capabilities
+## D25 : Keep quality evidence tied to the five capabilities
 - User prioritizes offline testing before spending API credits. Added a release checklist mapping existing tests to demo gates, WCAG 2.2 AA and OWASP ASVS references, and a three-minute rehearsal sequence.
 - Verification: 176 Elixir tests and 9 JavaScript checks pass without live model calls. Full manual standards audit and real-agent demo remain explicitly pending; automated passes are not certification.
-## D26 — Guided entry before the learning workspace
+## D26 : Guided entry before the learning workspace
 - User testing exposed a misleading tour CTA, crowded navigation and inconsistent auth. Researched staged questions, progressive disclosure, answer review and modal accessibility; recorded the revised journey in docs/product/guided-journey.md.
 - Next design uses resumable skills/goal questions, explicit path choice, then a focused classroom. Auth/OAuth and durable draft requirements are specified, not claimed implemented. Keep LLM disconnected for interaction tests.
-## D27 — Implement the focused offline journey
+## D27 : Implement the focused offline journey
 - Added authenticated, durable skills/goal/rhythm questions, review, local practice path and explicit acceptance into classroom. Three main nav items replace the crowded menu; login uses branded SVG motion and a single password form with email recovery.
 - GSAP animates question changes; OS reduced-motion remains respected. Mobile sidebar contrast and save status corrected. LLM remains disconnected; target selection and practice estimates are explicitly manual.
 - Final review: fixed stale settings overwrite with baseline checks and explicit replacement; fixed post-plan version race by returning the transaction snapshot. Regression tests observed RED before fixes. 182 Elixir and 11 JS tests pass; desktop/mobile browser flow checked. Google OAuth and generated recommendations remain pending.
-## D28 — Fresh learner entry and bounded API testing
+## D28 : Fresh learner entry and bounded API testing
 - Reset only the synthetic learner’s learning records at their request; preserved login and created separate QA credentials outside the repo. Default login now resumes /continue, which sends fresh users to /start.
 - User authorized a $5 total test cap. Reserve five cents per attempt atomically in shared persistent storage, at most 100 calls; restrict model/request/output size and fail closed. No refunds for uncertain calls, no reset with account data.
 - Regression tests cover fresh entry, transport blocked at budget exhaustion and model rejection. API key and live call are pending local setup; no live connection is claimed.
-## D29 — Repair API launcher before key entry
+## D29 : Repair API launcher before key entry
 - Single-quote the literal $5 notice so strict Bash does not expand a missing positional argument. A PTY regression test reproduces the failure then verifies startup with mock executables, no network and no exposed credentials.
-## D30 — Verify the live connection without contaminating learner data
+## D30 : Verify the live connection without contaminating learner data
 - One live skill-discovery request from a separate QA account succeeded on its first attempt, persisted across reload and reserved $0.05 of the $5 allowance. No further paid request was sent.
 - Read-only checks found zero profiles, goals, paths, journey drafts or AI requests on the learner test account. Found an unresolved quality issue: a target language was included among proposed skills; proposals were not confirmed.
-## D31 — Connect reviewed AI planning and saved lessons
+## D31 : Connect reviewed AI planning and saved lessons
 - Separate current experience from aspirations in discovery prompts and clause filtering. Add validated roadmap proposals and on-demand lessons with explanations, examples, exercises and server-graded quizzes. Learners review proposals and accept paths before lessons.
 - Preserve the shared $5 guard. Cache by owner/operation/context, invalidate proposals when skills change, and check lesson fingerprints. Final review found three regressions; failing tests preceded fixes. Keep model output as escaped data and quiz keys server-side.
 - Live QA: discovery excluded the desired stack; roadmap failed validation then succeeded on explicit retry; lesson succeeded and quiz persisted at 2/2. Seven total attempts reserve $0.35, leaving $4.65. Learner account remains fresh. 192 Elixir tests pass. Desktop and 390px mobile checked; no console errors or horizontal overflow observed. Tutoring/video discovery remain pending.
-## D32 — Conversational setup and local CV reading
-- Apply Typeform’s one-question pattern: saved single choices reveal the next question; typed answers stay editable. Use native document scrolling in setup, GSAP entry/step motion, local typing examples and real request status.
-- Read PDF/TXT CVs locally with PDF.js; review a bounded text excerpt before saving or sending it through the existing capped discovery pipeline. Never upload the source file or accept extracted skills without review. Preserve the shared $5 ledger and learner data.
-- Verification: 195 Elixir and 15 JS checks pass; assets build. Browser covers mobile/short-height scroll to footer, animated prompts, PDF extraction/review/reload, explicit AI review and saved choice progression. Real clicks exposed reserved button-value collision; fixed with named choice payload. One live QA discovery reserves another $0.05; ledger $0.40/$5. Learner account untouched.
-## D33 — Extract CV skills directly; make corrections free and visible
-- Replace the raw-CV copy/truncation flow with server-redacted, bounded AI discovery and a durable editable chip review. Phone/email/URL output is excluded; custom Microsoft technologies remain valid. No model calls for chip add/remove, manual skill review or motion.
-- Replace stacked input/result panels with focused states and a responsive animated journey map; retain native scrolling, reduced motion and explicit confirmation before profile/path use. Typeform one-question flow informed the interaction, not its visual identity.
-- QA uses automation-qa only; synthetic long CV live extraction excluded contact details and future Elixir/Phoenix goals. Shared $5 ledger remains unchanged (50 cents reserved after this test); learner account untouched.
-- Final review fixed: client contact filtering before LiveView logs, late-roadmap response isolation, UTF-8/maximum skill-list bounds, and Back restoring saved chips; each reproduced RED→GREEN.
-- Validation: 201 Elixir and 16 JS tests; live synthetic CV and measured 390×666 / 1365×600 browser checks. Details: docs/qa/2026-12-07-skill-discovery.md.
-## D34 — One coordinated GSAP and Lenis motion system
+## D32 : Conversational setup and local CV reading
+- Apply Typeform’s one-question pattern: saved single choices reveal the next question; typed answers stay editable. Use native document scrolling in setup, GSAP entry/step motion, local typing examples and real request status. Read PDF/TXT CVs locally with PDF.js; review a bounded text excerpt before saving or sending it through the existing capped discovery pipeline. Never upload the source file or accept extracted skills without review. Preserve the shared $5 ledger and learner data. Verification: 195 Elixir and 15 JS checks pass; assets build. Browser covers mobile/short-height scroll to footer, animated prompts, PDF extraction/review/reload, explicit AI review and saved choice progression. Real clicks exposed reserved button-value collision; fixed with named choice payload. One live QA discovery reserves another $0.05; ledger $0.40/$5. Learner account untouched.
+## D33 : Extract CV skills directly; make corrections free and visible
+- Replace the raw-CV copy/truncation flow with server-redacted, bounded AI discovery and a durable editable chip review. Phone/email/URL output is excluded; custom Microsoft technologies remain valid. No model calls for chip add/remove, manual skill review or motion. Replace stacked input/result panels with focused states and a responsive animated journey map; retain native scrolling, reduced motion and explicit confirmation before profile/path use. Typeform one-question flow informed the interaction, not its visual identity. QA uses automation-qa only; synthetic long CV live extraction excluded contact details and future Elixir/Phoenix goals. Shared $5 ledger remains unchanged (50 cents reserved after this test); learner account untouched. Final review fixed: client contact filtering before LiveView logs, late-roadmap response isolation, UTF-8/maximum skill-list bounds, and Back restoring saved chips; each reproduced RED→GREEN. Validation: 201 Elixir and 16 JS tests; live synthetic CV and measured 390×666 / 1365×600 browser checks. Details: docs/qa/2026-12-07-skill-discovery.md.
+## D34 : One coordinated GSAP and Lenis motion system
 - User asked for authored experience beyond literal suggestions. Use one GSAP-driven Lenis owner for journey navigation, directional question timelines, bounded choice staggers, Flip chip reflow and chapter-based map progress. Preserve native touch/nested controls and reduced motion; no extra LLM calls. QA confirmed real Flip transforms, Lenis wheel scrolling to mobile Continue, incoming heading focus and return to the top after long review. Regression tests cover owner reuse, reduced motion and no competing native scroll.
-## D35 — Align discovery contracts and propose supported foundations
+## D35 : Align discovery contracts and propose supported foundations
 - Failed full-CV request had invalid_output; raw rejected response was not retained, so its exact violation is unknown. Reproduced schema/validator mismatch: constrain count, lengths and taxonomy IDs in structured output; concise excerpts keep the existing token bound. Permit closely supported inferred foundations from completed projects; label durable editable chips and force unknown proficiency. Explicit re-analysis bypasses obsolete prompt results; no automatic paid refresh. Live QA only: a 14k synthetic CV returned 20 skills on attempt one, excluding contacts/aspirations; React/Supabase ecommerce returned six proposals, four inferred. Two attempts reserve $0.10; shared ledger $0.75/$5. Learner records untouched. Regression checks cover schema bounds, inference proficiency, durable removable labels and old-cache replacement. Full validation recorded in docs/qa/2026-12-07-skill-discovery.md.
-## D36 — Visible journey back navigation
+## D36 : Visible journey back navigation
 - Add a sticky header arrow for skill review, pending/failed extraction and later questions; initial input has Home. Back preserves typed skills and makes no paid request. LiveView regressions reproduced before fix. Full suite exposed same-second old-prompt cache ordering; exclude obsolete discovery versions from lookup. 205 tests and asset build pass. No learner data writes or AI calls.
-## D37 — Goal-led AI planning and stable saving feedback
+## D37 : Goal-led AI planning and stable saving feedback
 - Goal submission automatically requests a proposal; review leads to study time and a saved roadmap. Back reuses reviewed focus; goal changes clear obsolete targets. Manual target entry remains for disconnected mode. Debounced inputs and a settled, fixed-layout save state stop per-keystroke swaps. Live QA browser completed goal → real proposal → pace → roadmap; learner untouched. 206 Elixir and 19 JS tests pass; assets build.
+## D38: Connected gaps, honest progress and curated video resources
+- Add GSAP milestone routes to proposed focus, accepted roadmap and classroom, with visible gap labels, current/done/upcoming states and a destination flag. Completion criteria use green check icons without claiming completion. Guidance is smaller and italic. Respect reduced motion and do not replay on unchanged saves.
+- Embed publisher-verified supplementary YouTube videos for RAG and AI engineering/OpenAI lessons. Curated matching is explicit; unmatched topics have no fabricated video. Extended video time is separate from practice estimates. Preserve all learner data and make no additional LLM requests.
+- Remove em dashes from interface copy and decision logs at user request. Five capabilities remain profile, reasoned gaps, timed path, persisted progress and real model discovery/planning/lessons; live tutoring remains honestly disconnected.

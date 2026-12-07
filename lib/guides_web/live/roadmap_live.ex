@@ -284,6 +284,12 @@ defmodule GuidesWeb.RoadmapLive do
                 minutes={Learning.total_minutes(@data.version.steps)}
                 preference={@study_preference}
               />
+              <GuidesWeb.PathVisuals.route
+                id="roadmap-route"
+                steps={if @progress, do: @progress.steps, else: @data.version.steps}
+                current={@progress && @progress.current && @progress.current["key"]}
+                proposed={is_nil(@progress)}
+              />
               <div class="roadmap-body">
                 <section>
                   <div :if={@revision_changes} class="revision-preview" id="revision-preview">
@@ -327,7 +333,9 @@ defmodule GuidesWeb.RoadmapLive do
                             true -> "Upcoming"
                           end}
                         </p><p>{step["outcome"]}</p><dl>
-                          <dt>Why this step</dt><dd>{step["why"]}</dd><dt>You'll be done when</dt><dd>
+                          <dt class="gap-label">GAP · Why this step</dt><dd>{step["why"]}</dd><dt class="done-criterion">
+                            <.icon name="hero-check-circle" class="size-5" /> You'll be done when
+                          </dt><dd>
                             {step["criteria"]}
                           </dd><dt>Before you start</dt><dd>
                             {if step["requires"] == [],

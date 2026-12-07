@@ -34,3 +34,13 @@ Limits: PDF/TXT only; no OCR or DOCX. File reading remains local; sanitized text
 - No target-skills input in the connected flow; previously chosen targets cleared when goal changed. Back to accepted focus covered by regression, with no duplicate AI request.
 - Desktop roadmap visually inspected. Mobile was not re-tested in this pass. Saving state now settles after server acknowledgement and a quiet interval; both labels retain a shared layout footprint.
 - 206 Elixir tests and 19 JS tests passed; assets built. User learner data untouched.
+
+## D38: Route, progress and video resource verification
+
+- 209 Elixir tests and 20 JavaScript tests pass; assets build and diff whitespace checks pass.
+- Browser QA on automation-qa verified the proposed gap map, connected milestones, practice minutes and goal flag. Existing classroom showed current and upcoming work. Marking the QA step complete changed its route label to Done; reopening restored You are here. Learner account was not changed. No new model requests were needed.
+- Component tests cover proposed versus completed state and safe curated embeds. Matching rejects unrelated titles, including Storage, rather than accidentally treating them as RAG.
+- Resource sources: IBM Technology https://www.youtube.com/watch?v=T-D1OfcDW1M and freeCodeCamp publisher page https://www.freecodecamp.org/news/learn-ai-engineering-with-openai-and-javascript (embeds Yjy837dDvOY). These are curated supplementary resources, not live search results. The older extended course is labelled with its year and separate time commitment.
+- Browser limitation: opening the YouTube embed directly returned error 153 because it lacks an embedding page referrer. In-app iframe supplies strict-origin-when-cross-origin and a Watch on YouTube fallback; actual in-app playback has not been verified in this pass.
+- Hackathon coverage: current profile and goal retained; gap reasons highlighted; ordered route includes estimates and criteria; persisted self-reported completion drives done/current/upcoming states; real LLM discovery, planning and lessons remain the existing agent work. Live tutoring is still explicitly disconnected.
+- User copy preference: no em dashes in edited interface text, decision log or future model prose instructions. Existing saved generated content is preserved.

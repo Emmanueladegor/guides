@@ -574,7 +574,7 @@ defmodule GuidesWeb.WorkspaceLive do
               type="textarea"
               label="Your goal or interests"
               maxlength="2000"
-              placeholder="A role, a project, a new stack—or still exploring."
+              placeholder="A role, a project, a new stack, or still exploring."
             />
             <.button phx-disable-with="Saving…">Confirm profile</.button>
           </.form>
