@@ -513,6 +513,29 @@
                 </p>
               </div>
             </div>
+            <details
+              :if={@stage == 3 && @ai_request && @ai_request.status == "failed"}
+              class="manual-focus-recovery"
+            >
+              <summary>Continue without AI</summary>
+              <p>
+                Your goal and experience are saved. If you know a skill you want to learn, add it below to create an editable practice path. This option does not analyse your goal with AI.
+              </p>
+              <.form for={@form} id="manual-focus-form" phx-submit="next">
+                <.input
+                  field={@form[:targets]}
+                  type="textarea"
+                  label="Skills to practise"
+                  placeholder="For example: RAG, OpenAI API"
+                  maxlength="2000"
+                  required
+                />
+                <button type="submit" class="learning-button">Create a manual path</button>
+              </.form>
+              <p>
+                If you need help choosing skills, retry later. You can close setup and return to these answers.
+              </p>
+            </details>
             <button
               :if={@stage == 0 && @ai_request && @ai_request.status == "failed"}
               type="button"

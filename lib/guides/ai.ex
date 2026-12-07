@@ -74,7 +74,7 @@ defmodule Guides.AI do
     Repo.one(
       from r in AgentRequest,
         where: r.user_id == ^user.id and r.operation == ^operation and r.context == ^context,
-        where: r.operation != "discover_skills" or r.prompt_version == "4",
+        where: r.prompt_version == "5",
         order_by: [desc: r.inserted_at, desc: r.id],
         limit: 1
     )

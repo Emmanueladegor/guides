@@ -69,6 +69,54 @@ defmodule GuidesWeb.JourneyDiscoveryTest do
     assert length(Guides.AI.list_requests(scope)) == 1
   end
 
+  test "failed planning keeps answers and offers a complete no-AI path", %{conn: conn, user: user} do
+    scope = Guides.Accounts.Scope.for_user(user)
+
+    data = %{
+      "skills" => "JavaScript",
+      "experience" => "Built dashboards and use AI tools",
+      "level" => "intermediate",
+      "kind" => "role",
+      "goal" => "Deploy AI services",
+      "targets" => "",
+      "minutes" => "30",
+      "days" => "3"
+    }
+
+    {:ok, _} = Guides.Journey.save(scope, data, 3, 0)
+
+    {:ok, request} =
+      Guides.AI.request(
+        scope,
+        "plan_path",
+        Guides.Journey.ai_context(data, "plan_path"),
+        "failure-test"
+      )
+
+    request
+    |> Ecto.Changeset.change(status: "failed", error_category: "timeout")
+    |> Guides.Repo.update!()
+
+    {:ok, view, _} = live(conn, "/start")
+    assert has_element?(view, "#journey-ai", "Your answers are saved")
+    assert has_element?(view, "#manual-focus-form")
+    view |> form("#manual-focus-form", journey: %{targets: "RAG, OpenAI API"}) |> render_submit()
+
+    for values <- [%{minutes: "30"}, %{days: "3"}] do
+      view |> form("#journey-form", journey: values) |> render_submit()
+    end
+
+    view |> element("#journey-plan") |> render_click()
+    assert has_element?(view, "#journey-recommendation", "manually chosen requirements")
+    assert length(Guides.AI.list_requests(scope)) == 1
+    assert Guides.Journey.get(scope).data["goal"] == "Deploy AI services"
+
+    assert {:error, {:live_redirect, %{to: target}}} =
+             view |> element("#journey-accept") |> render_click()
+
+    assert target =~ "/learn/"
+  end
+
   test "header back arrow returns from pending and failed extraction without extra calls", %{
     conn: conn,
     user: user
